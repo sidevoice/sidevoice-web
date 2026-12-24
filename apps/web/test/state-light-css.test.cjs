@@ -109,11 +109,9 @@ test("the floating card's conversation picker wears the same dot, placed by the 
   const bodies = (selector) => rules(sheet).filter((rule) => rule.selector === selector).map((rule) => rule.body).join(" ");
   // (The title card's and the picture's picker, .card-panel.conversations: the avatar's list beside it is the room's own, room.css.)
   assert.match(bodies(".card-panel.conversations .conversation-avatar"), /position: relative; flex: none; width: 30px; height: 30px;/);
-  assert.match(bodies(".card-panel.conversations .participant-row"), /--row-ground: var\(--card-ground\);.*--dot-ring: var\(--row-ground\)/);
-  assert.match(bodies(".card-panel.conversations .participant-row[data-selected]"), /--row-ground: var\(--row-chosen, var\(--sv-accent-soft\)\); background: var\(--row-ground\)/);
-  // Light: the chosen row is the selected tint, no edge, and the dot is ringed in it.
-  assert.match(bodies(".call-card"), /--row-edge: transparent; --row-chosen: var\(--sv-selected\)/);
-  assert.match(bodies(".call-card"), /--card-ground: rgb\(22 25 31 \/ 92%\);.*background: var\(--card-ground\)/);
+  assert.match(bodies(".card-panel.conversations .participant-row"), /--row-ground: var\(--sv-bg\);.*--dot-ring: var\(--row-ground\)/);
+  assert.match(bodies(".card-panel.conversations .participant-row[data-selected]"), /--row-ground: var\(--sv-selected\); background: var\(--row-ground\)/);
+  assert.match(bodies(".call-card, .picture-card"), /background: var\(--sv-bg\)/);
 });
 
 // T41 (operator's screenshot of the rail): a row in the rail is just its creature, and the count is a badge on the heading's

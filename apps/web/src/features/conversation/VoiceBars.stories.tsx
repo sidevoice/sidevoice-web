@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { VoiceBars, type WaveformPhase } from "./VoiceBars";
 import { TryTake } from "../settings/TryTake";
 import { takeColumns } from "../settings/take-audio";
@@ -13,8 +13,8 @@ import "../settings/turn-try.css";
 /* The voice drawn as bars: one component, three variants. Was five copies (T20): the live waveform (VoiceWaveform), the
  * pill's five bars (now a drawing of its own, TurnMark: Product/Conversation/TurnPill), the call bar's five bars (MicWave), the floating card's five bars (its YourWave, a copy of
  * MicWave's CSS at another size) and a try's take (TryTake's own SVG, which re-declared the waveform's pitch). Each variant keeps
- * the render path its place needs (the wave moves by transforms only, the meter reads a level the runtime writes with no
- * render: desktop#149); the pitch, the rounded bar, reduced motion and the labels are written once. A synthetic voice stands in for
+ * the render path its place needs (the wave and the meter move by transforms only: desktop#149); the pitch, the rounded bar,
+ * reduced motion and the labels are written once. A synthetic voice stands in for
  * the microphone. Under prefers-reduced-motion the wave is five still bars: emulate the media query in the browser's devtools to
  * see them. */
 
@@ -25,17 +25,6 @@ const speech = () => {
   return gate * Math.max(0, Math.min(1, Math.abs(Math.sin(now / 190) * Math.sin(now / 610)) * 1.15));
 };
 
-/** Stands in for the runtime: writes the level as `--mic-level` on the element every frame, as it does on #mic-control. */
-function MicLevel({ children }: { children: ReactNode }) {
-  const node = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    let frame = 0;
-    const tick = () => { node.current?.style.setProperty("--mic-level", speech().toFixed(3)); frame = requestAnimationFrame(tick); };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, []);
-  return <span ref={node} style={{ display: "inline-flex", color: "var(--sv-accent)" }}>{children}</span>;
-}
 
 /** The last five readings, ten a second, as the floating card samples its microphone. */
 function useReadings() {
@@ -88,8 +77,7 @@ export const Variants: Story = {
   render: () => (
     <div style={{ display: "grid", gridTemplateColumns: "minmax(160px, max-content) minmax(0, 1fr)", gap: "22px 28px", alignItems: "center" }}>
       <Label>wave · what was said, scrolling</Label><VoiceBars variant="wave" phase="listening" level={speech} />
-      <Label>meter · from --mic-level (call bar, 22px)</Label><MicLevel><VoiceBars variant="meter" /></MicLevel>
-      <Label>meter · from readings (floating card, 16px)</Label><CardMeter />
+      <Label>meter · the last readings (floating card, 16px)</Label><CardMeter />
       <Label>take · a recording, drawn once</Label><div style={{ width: 320, height: 40, color: "var(--sv-accent)" }}><VoiceBars variant="take" columns={takeColumns(TAKE, 64)} /></div>
     </div>
   ),

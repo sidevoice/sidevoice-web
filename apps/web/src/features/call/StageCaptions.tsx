@@ -3,7 +3,6 @@ import { cn } from "@sidevoice/ui";
 import { receiptView } from "../../state/room-session-state.js";
 import { Bubble, BubbleFoot, DeliveryMark, type Speaker } from "../conversation/Bubble";
 import { takeTurn } from "../conversation/turn-handover";
-import { BalloonTail } from "./BalloonTail";
 import { LitText } from "./LitText";
 import { PagedText } from "./PagedText";
 import "./stage-voice.css";
@@ -15,8 +14,8 @@ import "./stage-voice.css";
  *
  * `look`: what they stand in. The desktop app's floating card is over whatever is on the screen, so there they are the transcript's
  * bubbles (Bubble), with what is a caption's own inside: the reply a page at a time, lit as it is said; the person's words cut at as many
- * lines. Its avatar shows two (`lower-third`); its title card and its picture of the stage three, the reply's with a tail up to the
- * creature (`card`). The room's stage writes them straight on the page (`page`, decided 2026-12-22): the same contents, large, with no box. */
+ * lines. Its avatar shows two (`lower-third`), its title card three (`card`). The stage, the room's and the picture-in-picture's, writes them
+ * straight on the page (`page`, decided 2026-12-22): the same contents, large, with no box. */
 
 /** Bubbles, three lines a page or two, or ink on the page. The layer that holds them says it too (`data-look`), which stage-voice.css
  *  reads. */
@@ -33,17 +32,16 @@ function Caption({ speaker, look, className, ...rest }: ComponentPropsWithRef<"d
 }
 
 /** The agent's reply: a page of lines at a time (PagedText, following the last word heard), its words lit as the voice says them
- *  (LitText), and a tail up to the creature over it (`tail`: the picture's, under the creature; none docked, nor in the other looks).
+ *  (LitText).
  *  `leaving`: it lifts away (its time over, a newer turn over it). Never read: the transcript is the reply's text for assistive tech,
  *  and the stage says the agent's state. */
-export function AgentCaption({ text, spoken, leaving = false, tail = true, look = "card" }: { text: string; spoken: number; leaving?: boolean; tail?: boolean;
+export function AgentCaption({ text, spoken, leaving = false, look = "card" }: { text: string; spoken: number; leaving?: boolean;
   look?: CaptionsLook }) {
   return (
     <Caption speaker="agent" look={look} data-leaving={leaving || undefined} aria-hidden="true">
       <PagedText measure={text} follow=".lit-heard" lines={replyLines(look)} fixed>
         <LitText text={text} spoken={spoken} />
       </PagedText>
-      {tail && look === "card" && <BalloonTail shape="card" />}
     </Caption>
   );
 }

@@ -10,8 +10,8 @@ vi.mock("../../services/room-session-controller.js", () => ({}));
 /* The microphone's group on the room's bar (decided, operator 2026-12-03: A, the small caret before the microphone, and the meter):
  * the devices' caret at the pill's start, then the level's meter (drawn, never a stop, unseen by a screen reader, which reads the one
  * meter), then the microphone; the panel opens from the caret by a click and from the keyboard. Its look is the CSS's
- * (test/dock-mic-css.test.cjs), its width at every moment the browser's (e2e/dock-mic-widths.spec.mjs). The floating card keeps
- * today's 44px button with its bars, no meter. */
+ * (test/dock-mic-css.test.cjs), its width at every moment the browser's (e2e/dock-mic-widths.spec.mjs). The floating card's
+ * bar is the same. */
 
 afterEach(() => {
   cleanup();
@@ -78,9 +78,8 @@ test("⋮ holds Connection statistics alone (the devices are the caret's)", () =
   expect([...menu.querySelectorAll(".call-menu-panel button")].map((item) => item.id)).toEqual(["stats-open"]);
 });
 
-test("the floating card keeps today's 44px button with its five bars, and no meter", () => {
+test("the floating card's bar is the same group: the caret, the meter and the microphone", () => {
   bar(true);
-  expect(meter()).toBeNull();
+  expect(meter()).not.toBeNull();
   expect(stops()).toEqual(["audio-devices-toggle", "mute"]);
-  expect(trigger()!.querySelectorAll(".mic-wave i")).toHaveLength(5);
 });

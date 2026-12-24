@@ -37,7 +37,7 @@ function tile(extra: Partial<SessionFacts> = {}) {
   render(<RoomStoreContext.Provider value={store}><CallLayoutContext.Provider value={createCallLayoutStore(null)}><CallStage /></CallLayoutContext.Provider></RoomStoreContext.Provider>);
   return store;
 }
-const lit = () => litPart(document.querySelector(".stage-captions .vcap.agent:not(.meas)")!).played ?? "";
+const lit = () => litPart(document.querySelector(".stage-captions .vcap.agent")!).played ?? "";
 
 test("the words go on and the stage around them is not drawn again", () => {
   tile();
@@ -54,7 +54,7 @@ test("with captions off nothing ticks, and turned on mid-reply they find the wor
   localStorage.setItem(CAPTIONS_KEY, "off");
   tile();
   act(() => { vi.advanceTimersByTime(3000); });
-  expect(document.querySelector(".stage-captions .vcap.agent:not(.meas)")).toBeNull();
+  expect(document.querySelector(".stage-captions .vcap.agent")).toBeNull();
   // Nothing is drawn, nothing keeps time: no interval for the words.
   expect(vi.getTimerCount()).toBe(0);
   act(() => setCaptions(true));

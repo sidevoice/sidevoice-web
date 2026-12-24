@@ -210,7 +210,7 @@ test("a click or tap outside the card puts the ring away and closes what is open
   expect(always).toHaveAttribute("data-expanded");
 });
 
-test("a control that is on wears the dock's colours, never the tonal's violet: a panel open in the accent, muted in the danger's soft fill; captions by their icon", () => {
+test("a control that is on wears the dock's colours, never the tonal's violet: a panel open in the accent, muted in the danger's soft fill; captions pressed", () => {
   vi.useFakeTimers();
   setCaptions(false);
   page("avatar", { call: cardSnapshot({ participants: MANY, canSkip: true, micEnabled: false }) });
@@ -221,6 +221,8 @@ test("a control that is on wears the dock's colours, never the tonal's violet: a
   expect(list).toHaveClass("ui-icon-button--on");
   expect(controls.getByRole("button", { name: "Unmute" })).toHaveClass("ui-icon-button--on", "ui-button--danger-text");
   fireEvent.click(controls.getByRole("button", { name: "Show captions" }));
+  // Its soft violet is painted on what is pressed (call-card.css, as the dock's): e2e/card-dock.spec.mjs.
+  expect(controls.getByRole("button", { name: "Hide captions" })).toHaveAttribute("aria-pressed", "true");
   expect(controls.getByRole("button", { name: "Hide captions" })).not.toHaveClass("ui-icon-button--on");
   expect(document.querySelector(".avatar-controls .ui-button--tonal")).toBeNull();
 });

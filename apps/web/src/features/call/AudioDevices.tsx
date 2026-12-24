@@ -1,13 +1,12 @@
-import { collisionPadding } from "@sidevoice/ui";
+import { cn, collisionPadding } from "@sidevoice/ui";
 import * as PopoverPrimitive from "@radix-ui/react-popover";
-import { useContext, useEffect, useRef, useState, type PointerEvent } from "react";
+import { useContext, useEffect, useRef, useState, type ComponentPropsWithRef, type PointerEvent } from "react";
 import { host, onHostMember } from "../../host";
 import type { AudioRouteBridge } from "../../host/types";
 import { Alert, Button, Group, overlayContainer, PopoverBody, Row, Select, SelectButton, Text, useOverlayPortal } from "@sidevoice/ui/primitives";
 import { useOnboardingIfAny } from "../onboarding/onboarding-context";
 import { ChevronIcon, MicrophoneIcon, SpeakerIcon } from "@sidevoice/ui/icons";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
-import { VoiceBars } from "../conversation/VoiceBars";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { errorMessage, failureParts, type ErrorMessage } from "../settings/error-message";
 import { useSectionShown } from "../settings/settings-levels";
@@ -31,11 +30,13 @@ import { useSectionShown } from "../settings/settings-levels";
 const HOVER_OPEN_MS = 100;
 const HOVER_CLOSE_MS = 300;
 
-/** The devices' button, joined at the start of the microphone's pill, and the panel it opens. On the floating card it is
- *  today's 44px button: it shows the microphone's level while it listens, and its chevron on hover, on focus, while the
- *  panel is open and while muted (as Meet). On the room's bar it is the group's narrow caret, its chevron always shown (the level is
- *  the group's meter): how each looks is the CSS's (call-view.css "the microphone's group on the room's bar"). The panel opens
- *  right above the button, its start on the pill's. */
+/** The devices' caret, joined at the start of the microphone's group (call-view.css "the microphone's group"): what opens the panel, and on
+ *  the floating title card the card's own list (its window has no room for a panel over it). */
+export function DevicesCaret({ className, ...rest }: ComponentPropsWithRef<"button">) {
+  return <button type="button" {...rest} className={cn("audio-devices-toggle", className)}><ChevronIcon size={18} className="audio-chevron" /></button>;
+}
+
+/** The devices' caret and the panel it opens, right above it, its start on the group's. */
 export function AudioDevices() {
   const t = translator();
   const provided = useOverlayPortal();
@@ -64,14 +65,11 @@ export function AudioDevices() {
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={(next) => next ? show("held") : hide()}>
       <PopoverPrimitive.Trigger asChild ref={trigger}>
-        <button type="button" className="audio-devices-toggle" aria-controls="audio-devices" aria-label={t("devices.toggle")}
+        <DevicesCaret aria-controls="audio-devices" aria-label={t("devices.toggle")}
           onPointerEnter={pointerEnter} onPointerLeave={pointerLeave}
           // A click opens it held, holds one the pointer opened, and closes one held (instead of Radix's own toggle).
           onClick={(event) => { event.preventDefault(); if (!open) show("held"); else if (mode === "hover") hold(); else hide(); }}
-          onKeyDown={(event) => { if (event.key === "ArrowUp" && !open) { event.preventDefault(); show("held"); } }}>
-          <VoiceBars variant="meter" className="mic-wave" />
-          <ChevronIcon size={18} className="audio-chevron" />
-        </button>
+          onKeyDown={(event) => { if (event.key === "ArrowUp" && !open) { event.preventDefault(); show("held"); } }} />
       </PopoverPrimitive.Trigger>
       <PopoverPrimitive.Portal container={overlayContainer(provided, trigger.current)}>
         <PopoverPrimitive.Content id="audio-devices" className="ui-popover audio-devices" data-layout="rows" side="top" align="start" sideOffset={16}

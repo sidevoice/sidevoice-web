@@ -290,17 +290,12 @@ test("transcribing keeps the bars as they were, and the phase change does not re
   expect(view.drawn(container)).toEqual(showing([10, 2, 2, 2, 2, 2]));
 });
 
-test("the meter reads --mic-level unless given readings, and is hidden from assistive tech unless it is named", () => {
-  const { container, rerender } = render(<VoiceBars variant="meter" />);
+test("the meter draws its readings, and is hidden from assistive tech unless it is named", () => {
+  // Each bar one of the readings, never under the floor; none at all (muted) is the floor everywhere.
+  const { container, rerender } = render(<VoiceBars variant="meter" size={16} levels={[0.5, 1, 0]} role="img" aria-label="Your microphone" />);
   const meter = container.querySelector<HTMLElement>(".voice-meter")!;
-  expect(meter).toHaveAttribute("aria-hidden", "true");
-  expect(meter.style.getPropertyValue("--vm-max")).toBe("22");
   const bars = [...meter.querySelectorAll<HTMLElement>(":scope > i")];
   expect(bars).toHaveLength(5);
-  // No reading of its own: each bar's height is the stylesheet's, from the level the runtime writes on an ancestor.
-  expect(bars.every((bar) => bar.style.getPropertyValue("--h") === "")).toBe(true);
-  // Readings: each bar one of them, never under the floor; none at all (muted) is the floor everywhere.
-  rerender(<VoiceBars variant="meter" size={16} levels={[0.5, 1, 0]} role="img" aria-label="Your microphone" />);
   expect(meter).not.toHaveAttribute("aria-hidden");
   expect(meter).toHaveAttribute("role", "img");
   expect(meter).toHaveAccessibleName("Your microphone");

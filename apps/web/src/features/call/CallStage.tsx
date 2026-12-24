@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
-import { Alert, Badge, Button, Text, Tooltip, VisuallyHidden } from "@sidevoice/ui/primitives";
-import { AgentLogo, ConversationsIcon, MachinesIcon, StateGlyph } from "@sidevoice/ui/icons";
+import { Alert, Button, Text, VisuallyHidden } from "@sidevoice/ui/primitives";
+import { ConversationsIcon, StateGlyph } from "@sidevoice/ui/icons";
 import { NARROW_QUERY, useCallLayout, useMedia } from "../../state/call-layout";
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import type { ChatMessage, ConversationView } from "../../state/room-types";
@@ -17,10 +17,10 @@ import { useStageConversation, type StageConversation } from "./stage-view";
 import { AgentCaption, type CaptionsLook } from "./StageCaptions";
 import { StageFigure } from "./StageFigure";
 import { PersonTurn } from "./PersonTurn";
-import { PageCaptions, StageVoice, useStageFrame } from "./StageVoice";
+import { PageCaptions, StageVoice, useStageFrame, useWordsFace } from "./StageVoice";
 import { TranscriptEntry } from "./TranscriptEntry";
 import { useVoiceModels } from "./VoiceModels";
-import { agentName, StageHeading } from "./CallDetails";
+import { StageHeading } from "./CallDetails";
 import { useConversationAvatar, useConversationAvatars, useMovingCopy } from "./conversation-avatars";
 import { errorLine } from "../settings/error-message";
 import { host } from "../../host";
@@ -42,9 +42,9 @@ import "./call-view.css";
  * The agent is the conversation's creature (features/avatar/creature/), with nothing behind it, and a wanted poster in its place
  * while the room cannot reach it. */
 
-/* What is said, by who draws it (StageCaptions): the room's stage in large ink straight on the page; the desktop card's picture
- * of the stage in the transcript's bubble under the creature, never over it (StageVoice places it), three lines tall. Where the stage
- * is not a tile (the desktop card's title card and avatar) the same cards dock over or under the card (DockedVoice). */
+/* What is said, by who draws it (StageCaptions): on the stage, large ink straight on the page, under the creature, and so on the desktop
+ * card's picture of it (the picture-in-picture). Where the card has no stage (its title card and its avatar) the same words dock over or
+ * under it in the transcript's bubbles, for there is no page behind them (DockedVoice). */
 
 /** `on`, once it has held for `ms`; off as soon as it lets go. */
 function useHeldFor(on: boolean, ms: number): boolean {
@@ -73,27 +73,11 @@ function useCutAway(cut: boolean, sounding: boolean): { away: boolean; gone: boo
  *  turn took its place under the creature, so it lifts away, and is gone once it has (useCutAway): faded, it would still hold its
  *  room in the docked column's one cell (call-card.css), and the person's pill beside it would be as tall and as wide as the reply.
  *  `sounding`: the voice is saying this reply now; the card comes back, popping in, when it is. */
-function AgentBubble({ turn, cut = false, sounding = false, docked = false, captions }: { turn: AgentTurn; cut?: boolean; sounding?: boolean;
-  /** Docked over or under the desktop card's avatar (DockedVoice): no creature over the card for its tail to point at. */
-  docked?: boolean;
-  /** What it wears (StageCaptions): the room's stage, ink on the page; the desktop card, its cards. */
+function AgentBubble({ turn, cut = false, sounding = false, captions }: { turn: AgentTurn; cut?: boolean; sounding?: boolean;
+  /** What it wears (StageCaptions): on the stage, ink on the page; docked, a bubble. */
   captions?: CaptionsLook }) {
   const { away, gone } = useCutAway(cut, sounding);
-  return gone ? null : <AgentCaption text={turn.text} spoken={turn.spoken} leaving={turn.leaving || away} tail={!docked} look={captions} />;
-}
-
-/* The desktop card's picture: the agent's harness, model and effort at the tile's foot, where its words will be, while nothing is
- * said. The room says them under the conversation's name (StageHeading). */
-function AgentBadge({ stage }: { stage: StageConversation }) {
-  if (!stage.row?.harness && !stage.row?.model) return null;
-  const words = [stage.row?.model, stage.row?.effort].filter(Boolean).join(" · ");
-  // Its own tooltip names the agent its icon stands for, then the words, which a narrow tile cuts short.
-  return <div className="stage-tags"><Tooltip content={[agentName(stage.row), words].filter(Boolean).join(" · ")}>
-    <Badge size="stage" appearance="glass" className="stage-tag stage-badge" tabIndex={0} tooltip={false}
-      icon={stage.row?.harness ? <AgentLogo logo={stage.row.agent?.logo} size={12} /> : undefined}>
-      <span>{words || agentName(stage.row)}</span>
-    </Badge>
-  </Tooltip></div>;
+  return gone ? null : <AgentCaption text={turn.text} spoken={turn.spoken} leaving={turn.leaving || away} look={captions} />;
 }
 
 /** The band over the stage, as tall as every top band: the conversation's name over its machine and its agent's model, opening what the call runs on
@@ -118,7 +102,7 @@ function StageBand({ stage }: { stage?: StageConversation }) {
  *
  *  The words go on five times a second while the voice says them: that draws the cards and nothing around them, so the
  *  clock is here and not in the tile (its caller keeps `reading`, so captions turned on mid-reply pick it up where it is). */
-function AgentBubbles({ reading, reply, sounding, messages, onUp, cut, docked, captions }: { reading: RefObject<Reading | null>; reply: ChatMessage | null; docked?: boolean;
+function AgentBubbles({ reading, reply, sounding, messages, onUp, cut, captions }: { reading: RefObject<Reading | null>; reply: ChatMessage | null;
   sounding: boolean; messages: ChatMessage[]; onUp: (up: boolean) => void; cut?: boolean; captions?: CaptionsLook }) {
   const spokenTo = useSpokenFrom(reading, reply, sounding, messages);
   const turns = useAgentTurns(reply, spokenTo);
@@ -128,27 +112,26 @@ function AgentBubbles({ reading, reply, sounding, messages, onUp, cut, docked, c
   useEffect(() => () => onUp(false), [onUp]);
   // Only the reply on the stage now can be the one sounding: an older one leaving is not made to come back by it.
   const now = reply ? reply.segment ?? String(reply.time) : null;
-  return <>{turns.map((turn) => <AgentBubble key={turn.key} turn={turn} cut={cut} sounding={sounding && turn.key === now} docked={docked}
-    captions={captions} />)}</>;
+  return <>{turns.map((turn) => <AgentBubble key={turn.key} turn={turn} cut={cut} sounding={sounding && turn.key === now} captions={captions} />)}</>;
 }
 
 /** What is said, as the stage's cards: the agent's reply and the person's turn (the pill where their words will come, then
  *  what was sent), one turn's card at a time: the person's turn coming in lifts the agent's reply away, and a reply
- *  starting lifts away what was sent. The room's stage lays them in its captions' row (PageCaptions), the desktop card's picture
- *  of it under the creature (StageVoice), and the card's other formats dock them (DockedVoice). `reading`: the reply's clock, kept by the caller; `onUp`: told whether a reply's card is up.
+ *  starting lifts away what was sent. The stage lays them in its captions' row (PageCaptions), and the desktop
+ *  card's formats with no stage dock them (DockedVoice). `reading`: the reply's clock, kept by the caller; `onUp`: told whether a reply's card is up.
  *
  *  Whose words show is the person's (state/captions.ts: both, only the agent's, only theirs): the agent's reply is not drawn when
  *  only theirs show (its reading is the caller's, so it is where the voice is when it shows again); the person's turn keeps its
  *  clocks and its spoken announcement ("Transcribing") when only the agent's show, drawing nothing (no pill, so no × on the
- *  stage, as with captions off). The room's stage writes them on the page (no box, no names, the person's words in their violet);
- *  the desktop card keeps its cards (`look`). */
-function VoiceCards({ stage, conversation, reply, reading, onUp, docked = false, look = "card" }: { stage: StageConversation; conversation: ConversationView; reply: ChatMessage | null; docked?: boolean;
-  look?: CaptionsLook; reading: RefObject<Reading | null>; onUp: (up: boolean) => void }) {
+ *  stage, as with captions off). The stage writes them on the page (no box, no names, the person's words in their violet);
+ *  docked, they are bubbles (`look`). */
+function VoiceCards({ stage, conversation, reply, reading, onUp, look }: { stage: StageConversation; conversation: ConversationView; reply: ChatMessage | null;
+  look: CaptionsLook; reading: RefObject<Reading | null>; onUp: (up: boolean) => void }) {
   const pending = !!conversation.pendingText || !!conversation.pendingPhase;
   const { who } = useCaptionsOptions();
   return <>
     {who !== "me" && <AgentBubbles key={stage.threadId} reading={reading} reply={reply} sounding={stage.speaking} messages={conversation.messages} onUp={onUp}
-      cut={pending} docked={docked} captions={look} />}
+      cut={pending} captions={look} />}
     <PersonTurn conversation={conversation} cut={!!reply && stage.speaking} captions={look} unseen={who === "agent"} />
   </>;
 }
@@ -157,7 +140,7 @@ function VoiceCards({ stage, conversation, reply, reading, onUp, docked = false,
  *  carries the reason and its remedy). Not the resting look: the slashed tray in the state's mustard, with the words in the
  *  ink's colour, hung from the band under the name and machine (StageBand): it moves nothing as it comes and goes, and stays clear
  *  of the creature and of what is said. */
-function StageHolding({ stage, t }: { stage: StageConversation; t: Translate }) {
+export function StageHolding({ stage, t }: { stage: StageConversation; t: Translate }) {
   return <Text className="stage-holding" announce="polite"><Text as="span" className="stage-holding-line"><StateGlyph kind="holding" size={14} />{t("state.holding")}</Text>
     {stage.row?.detail && <span className="stage-holding-why" translate="no">{stage.row.detail}</span>}</Text>;
 }
@@ -203,8 +186,7 @@ export function CallStage() {
 }
 
 /** The stage's tile in its slot, the conversation's agent on it, and under it the captions' row with what is said. The room's, and
- *  the desktop's floating card's picture-in-picture (`card`: the tile alone, 16:9 whatever the window, its cards and its badge
- *  laid on it). */
+ *  the desktop's floating card's picture-in-picture (`card`), which is the same, small. */
 export function StageTile({ card = false }: { card?: boolean }) {
   const t = translator();
   const stage = useStageConversation();
@@ -230,7 +212,7 @@ export function StageTile({ card = false }: { card?: boolean }) {
     const mic = typeof window === "undefined" ? undefined : window.sidevoiceUI?.micLevel;
     return mic ? (paint) => mic.subscribe((value) => paint(value / 100)) : undefined;
   }, []);
-  // The stage's framing: the creature drawn there solves it; the desktop card's cards ask it for room under it (StageVoice).
+  // The stage's framing: the creature drawn there solves it (StageVoice asks).
   const frame = useStageFrame();
   // Where its feet stand (a share of the scene's height) once the framing settles: the light its state casts is anchored there.
   const [ground, setGround] = useState<number | undefined>();
@@ -240,35 +222,31 @@ export function StageTile({ card = false }: { card?: boolean }) {
   const unpaired = useUnpaired();
   if (!stage.threadId) return card ? <UnpairedStage text={unpaired ?? t("stage.empty")} action={false} /> : null;
   const tone = avatarColor(avatarFor(stage.threadId));
-  const said = captions && <VoiceCards stage={stage} conversation={conversation} reply={reply} reading={reading} onUp={holdStill} look={card ? "card" : "page"} />;
+  const said = captions && <VoiceCards stage={stage} conversation={conversation} reply={reply} reading={reading} onUp={holdStill} look="page" />;
   return <>
     {/* The tile keeps its form factor's shape, as large as the room allows, centred (useSceneScale fits it in its slot;
         call-view.css names the shapes). */}
     <div ref={sceneRef} className="stage-slot">
-      <div ref={stageRef} className="stage-tile" data-mood={avatar.mood} data-app={host().identity.build ? "" : undefined} data-card={card || undefined} style={avatarTone(tone) as CSSProperties}>
+      <div ref={stageRef} className="stage-tile" data-mood={avatar.mood} data-app={host().identity.build ? "" : undefined} style={avatarTone(tone) as CSSProperties}>
         <StageFigure seed={stage.threadId} state={avatar} ground={ground} frame={frame} poster={{ words: posterWords(t), language: uiLanguage() }}
           mouthLevel={avatars.mouth(stage.threadId)} hearLevel={hearLevel} label={t("stage.agentState", { title: stage.title, state: moodText(stage.mood, t) })} />
-        {/* Working is said only to assistive tech here: the sidebar shows it. Not in the floating card (FLOATING-CARD-SPEC, "What
-            the card leaves out"): its figure label and state line carry it. */}
-        {!card && stage.mood === "working" && <VisuallyHidden as="p" announce="polite">{t("stage.working")}</VisuallyHidden>}
-        {card && <AgentBadge stage={stage} />}
-        {/* The creature's framing, and on the desktop card what is said, under the creature: one turn's card at a time, the newer
-            sending the older away. Its own conversation's: another one on the stage starts with none of the replies before it. */}
-        <StageVoice frame={frame} turn={avatar.mood === "speaking" || avatar.mood === "listening" ? avatar.mood : null} handset={narrow && !card} onGround={onGround} plain={card}>
-          {card && said}
-        </StageVoice>
+        {/* Working is said only to assistive tech here: the sidebar shows it. */}
+        {stage.mood === "working" && <VisuallyHidden as="p" announce="polite">{t("stage.working")}</VisuallyHidden>}
+        <StageVoice frame={frame} handset={narrow && !card} onGround={onGround} />
       </div>
     </div>
-    {/* The same, on the room's page: in a row of its own under the creature. */}
-    {!card && <PageCaptions>{said}</PageCaptions>}
+    {/* In a row of its own under the creature: one turn's words at a time, the newer sending the older away. Its own conversation's:
+        another one on the stage starts with none of the replies before it. */}
+    <PageCaptions>{said}</PageCaptions>
   </>;
 }
 
-/** The call's conversation's voice text, apart from a tile: the stage's own cards (the agent's reply, the person's pill and
- *  what was sent) docked in a column over or under the desktop card's title card and avatar, as the design reference docks
- *  them (T23), where the stage lays them under a creature by its framing. Nothing is measured or placed here: the caller's
+/** The call's conversation's voice text, apart from a stage: the agent's reply, the person's pill and
+ *  what was sent, docked in a column over or under the desktop card's title card and avatar, as the design reference docks
+ *  them (T23). Nothing is measured or placed here: the caller's
  *  column is their place (call-card.css). `look`: how they are laid — cards three lines tall (the title card), or the lower third
- *  (the avatar, operator 2026-12-04, decided: subtitles, two lines); both in the transcript's bubbles (stage-voice.css). */
+ *  (the avatar, operator 2026-12-04, decided: subtitles, two lines); both in the transcript's bubbles, for their ground, in the type
+ *  the stage writes them in (stage-voice.css). */
 export function DockedVoice({ look = "card" }: { look?: CaptionsLook }) {
   const stage = useStageConversation();
   const avatars = useConversationAvatars();
@@ -277,6 +255,7 @@ export function DockedVoice({ look = "card" }: { look?: CaptionsLook }) {
   const reply = stage.isTarget ? conversation.saying ?? null : null;
   const reading = useRef<Reading | null>(null);
   useReadingClock(reading, reply, stage.speaking, conversation.messages);
+  useWordsFace();
   if (!stage.threadId) return null;
-  return <VoiceCards stage={stage} conversation={conversation} reply={reply} reading={reading} onUp={holdStill} docked look={look} />;
+  return <VoiceCards stage={stage} conversation={conversation} reply={reply} reading={reading} onUp={holdStill} look={look} />;
 }

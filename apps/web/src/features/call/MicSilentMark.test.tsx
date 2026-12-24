@@ -7,8 +7,8 @@ import { CardCallBar } from "./CallToolbar";
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 
-/* The silent microphone's mark on its button (decided: a dot on the rim and the icon dimmed, on the room's bar; the floating card's
- * ring): what is drawn is the CSS's (test/call-bar-css.test.cjs); the markup is the same in both bars. While silent the pill says so
+/* The silent microphone's mark on its button (decided: a dot on the rim and the icon dimmed, on the dock; the floating card's is
+ * the same): what is drawn is the CSS's (test/call-bar-css.test.cjs); the markup is the same in both bars. While silent the pill says so
  * (`data-silent`) and holds its own mark, the dot's empty span, unseen by a screen reader, which hears the sentence as the button's
  * description; the button works as ever. */
 
@@ -59,8 +59,8 @@ test("not silent: giving sound, or muted by the person, no mark at all; it goes 
   expect(document.getElementById("mute")).not.toHaveAttribute("aria-description");
 });
 
-test("the floating card draws the same pill (its CSS draws its ring rather than the room's dot and dimmed icon)", () => {
+test("the floating card's bar carries the same mark", () => {
   pill({ ...IN_CALL, ...voice("muted") }, true);
   expect(control()).toHaveAttribute("data-silent");
-  expect(control().closest(".card-call-bar")).not.toBeNull();
+  expect(mark()).not.toBeNull();
 });

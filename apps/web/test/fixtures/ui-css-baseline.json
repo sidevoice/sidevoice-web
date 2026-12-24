@@ -1,7 +1,7 @@
 {
  "call-controls/call-card.css": {
   "uiSelectors": 1,
-  "paint": 114
+  "paint": 64
  },
  "features/AlertsPlacement.css": {
   "uiSelectors": 0,
@@ -69,7 +69,7 @@
  },
  "features/settings/settings.css": {
   "uiSelectors": 37,
-  "paint": 90
+  "paint": 86
  },
  "features/settings/try-take.css": {
   "uiSelectors": 0,

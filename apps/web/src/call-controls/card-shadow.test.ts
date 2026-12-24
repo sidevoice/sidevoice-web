@@ -11,7 +11,7 @@ test("a card's shadow ends inside the margin its window leaves", () => {
   const shadows = [...css.matchAll(/(\.call-card|\.picture-card|\.docked-voice)[^{}]*\{[^{}]*?box-shadow:\s*([^;}]+)/g)]
     .flatMap(([, selector, value]) => value.split(/,(?![^(]*\))/).map((one) => ({ selector, one: one.trim() })))
     .filter(({ one }) => !/^none$/.test(one));
-  expect(shadows.length).toBeGreaterThanOrEqual(6); // the cards and the docked voice text, both themes
+  expect(shadows.length).toBeGreaterThanOrEqual(4); // the cards and the docked voice text, both themes
   expect(shadows.some(({ selector }) => selector === ".docked-voice")).toBe(true);
   for (const { selector, one } of shadows) {
     const [, offset, blur] = one.match(/^0 (-?\d+)px (\d+)px/) ?? [];

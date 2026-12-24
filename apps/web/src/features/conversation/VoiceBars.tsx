@@ -8,9 +8,7 @@ import "./voice-bars.css";
  * constants). Each variant keeps the render path its place needs; what they share (the column pitch, the fully rounded bar, reduced
  * motion, the labels) is here, once. The person's open turn in a call is a drawing of its own: TurnMark, in their pill.
  *   wave   the voice so far, scrolling right to left as it is spoken: a settings try (was VoiceWaveform).
- *   meter  five bars of the microphone's level now: the floating card's devices button, from `--mic-level` that the runtime writes
- *          on the page with no render (was MicWave; the room's bar shows a meter of its own instead), or the card's own, from the
- *          last readings (was the card's own).
+ *   meter  five bars, the microphone's last readings: the floating title card's wave (the call bar shows a meter of its own).
  *   take   a recording, drawn once, at the wave's pitch: a try's take (was TryTake's own SVG, re-declaring the wave's pitch).
  *
  * The wave: a row of bars that pulls the meter's analyser once per animation frame and sets their heights. React renders this
@@ -217,16 +215,13 @@ function Wave({ phase, level, announce = true }: WaveProps) {
 }
 
 /* ----- meter: five fully rounded bars (a middle that scales and two round ends that slide with it: every moving part is a
- * transform), `size` px at the tallest. Without `levels` each bar's height comes from `--mic-level` (0 to 1), which the runtime
- * writes on an ancestor on every reading, so no render happens per reading; the five then keep a shape (voice-bars.css). With
- * `levels`, each bar is one of the last readings. Hidden from assistive tech unless the caller names it (`role`, `aria-label`).
+ * transform), `size` px at the tallest, each bar one of the last readings. Hidden from assistive tech unless the caller names it (`role`, `aria-label`).
  * Its colour is the caller's (`color`). */
 
 type MeterProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
-  /** The tallest a bar draws, in px: 22 on the call bar (the default), 16 on the floating card. */
+  /** The tallest a bar draws, in px. */
   size?: number;
-  /** The last readings, 0 to 1, one per bar (oldest first); unset, the bars read `--mic-level`. Empty or omitted readings rest at
-   *  the floor. */
+  /** The last readings, 0 to 1, one per bar (oldest first). Omitted readings rest at the floor. */
   levels?: readonly number[];
 };
 
@@ -234,12 +229,12 @@ type MeterProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
 const METER_FLOOR = 3;
 const METER_BARS = 5;
 
-function Meter({ size = 22, levels, className, style, ...rest }: MeterProps) {
+function Meter({ size = 16, levels = [], className, style, ...rest }: MeterProps) {
   const named = rest.role || rest["aria-label"] ? {} : { "aria-hidden": true as const };
   return (
     <span {...named} {...rest} className={cn("voice-meter", className)} style={{ ...style, "--vm-max": size } as CSSProperties}>
       {Array.from({ length: METER_BARS }, (_, bar) => (
-        <i key={bar} style={levels ? { "--h": Math.max(METER_FLOOR, Math.round((levels[bar] ?? 0) * size)) } as CSSProperties : undefined}><b /></i>
+        <i key={bar} style={{ "--h": Math.max(METER_FLOOR, Math.round((levels[bar] ?? 0) * size)) } as CSSProperties}><b /></i>
       ))}
     </span>
   );
@@ -264,7 +259,7 @@ export type VoiceBarsProps =
   | ({ variant: "meter" } & MeterProps)
   | ({ variant: "take" } & TakeProps);
 
-/** The voice as bars: `wave` (what was said, scrolling), `meter` (the microphone's level now, five bars) or `take` (a
+/** The voice as bars: `wave` (what was said, scrolling), `meter` (the microphone's last readings, five bars) or `take` (a
  *  recording, drawn once). */
 export function VoiceBars(props: VoiceBarsProps) {
   switch (props.variant) {
