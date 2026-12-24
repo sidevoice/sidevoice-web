@@ -670,9 +670,11 @@ act('rest-stretch', 'rest', 'stretch', { dur: 3.2, key: 1.1 }, (K, X) => {
   } };
 });
 
-act('rest-water', 'rest', 'water', { dur: 5.5, key: 3.0 }, (K, X) => {
+act('rest-water', 'rest', 'water', { dur: 5.5, key: 3.0 }, (K, X, { pours = 2.7 }) => {
   // a potted sprout beside the creature on the floor (clear of it); a watering can floats over it, tips and pours
   // (the product's watering, hands-free), the sprout perks up: a heart. The eyes follow the water to the plant.
+  // pours: how long it does, in seconds; all that comes after moves with it.
+  // product: the water falls. Each drop leaves the rose while it is tipped, on a curve of its own, and ends in the soil.
   const g = K.group('fixed'), sc = 1.0;
   const pot = new THREE.Group(); g.add(pot); pot.scale.setScalar(sc);
   K.mesh(revolve(roundSeat(0.17), profile([[0, 0], [0.13, 0, 0.02], [0.17, 0.24, 0.02], [0.2, 0.25, 0.02], [0.2, 0.31, 0.02], [0, 0.31]])), '#d9774a', { to: pot, cast: true });
@@ -681,7 +683,7 @@ act('rest-water', 'rest', 'water', { dur: 5.5, key: 3.0 }, (K, X) => {
   K.mesh(new THREE.CylinderGeometry(0.018, 0.022, 0.2, 8), '#5a9a3c', { to: sprout, pos: [0, 0.1, 0] });
   for (const sx of [-1, 1]) K.mesh(blob(0.11, 0.05, 0.03, 16, 10), C.green, { to: sprout, pos: [sx * 0.1, 0.2, 0], rot: [0, 0, sx * 0.4] });
   // the can: a round body, a handle, a long spout with a rose, floating at the pot's outer side, spout toward the plant
-  const can = new THREE.Group(); g.add(can); can.position.set(-0.36, 0.78, 0.02); can.scale.setScalar(0.85);
+  const can = new THREE.Group(); g.add(can); can.position.set(-0.36, 0.94, 0.02); can.scale.setScalar(0.85);
   const tilt = new THREE.Group(); can.add(tilt);
   K.mesh(revolve(roundSeat(0.15), profile([[0, -0.12], [0.14, -0.12, 0.03], [0.15, 0.1, 0.03], [0.12, 0.12, 0.02], [0, 0.12]])), '#5aa9e6', { to: tilt, cast: true });
   K.mesh(new THREE.TorusGeometry(0.11, 0.025, 8, 24, Math.PI), '#4a8fcf', { to: tilt, pos: [-0.04, 0.1, 0], rot: [0, 0, 0.25] });
@@ -689,17 +691,37 @@ act('rest-water', 'rest', 'water', { dur: 5.5, key: 3.0 }, (K, X) => {
   K.mesh(tube(new THREE.CatmullRomCurve3(spoutPts), (t) => 0.035 - 0.012 * t, 16, 10), '#4a8fcf', { to: tilt });
   K.mesh(new THREE.CylinderGeometry(0.05, 0.035, 0.04, 16), '#4a8fcf', { to: tilt, pos: [0.355, 0.14, 0], rot: [0, 0, -0.6], ol: 0.012 }); // the rose
   besideFloor(K, g, -1, K.minY); // left of the creature
-  const f = K.fx('fixed'), drops = Array.from({ length: 6 }, () => X.drop(C.blue, 0.07, f));
-  const heart = X.glyph(SH.heart(0.18), C.red, { to: f });
-  const plantW = toFixed(g, pot, V(0, 0.48, 0));
+  const f = K.fx('fixed'), heart = X.glyph(SH.heart(0.18), C.red, { to: f });
+  const plantW = toFixed(g, pot, V(0, 0.48, 0)), soil = toFixed(g, pot, V(0, 0.315, 0.09)); // the soil before the leaves
+  const STEP = 0.14, OUT = 0.5, FALL = 5, HOP = 0.65; // s from one drop to the next, how fast it leaves, its gravity, and how fast a splash jumps
+  const drops = Array.from({ length: 6 }, () => ({ drop: X.drop(C.blue, 0.09, f), splash: [-1, 1].map(() => K.mesh(blob(0.018, 0.018, 0.018, 12, 8), C.blue, { to: f, ol: 0.01 })) }));
+  const END = 0.4 + pours, tipped = (k) => sstep(0.4, 0.9, k) * (1 - sstep(END, END + 0.5, k));
+  // the can as it is at k, and the mouth of its rose
+  const pose = (k) => {
+    tilt.rotation.z = -0.75 * tipped(k); can.position.y = 0.94 + Math.sin(k * 2) * 0.02; show(can, 0.85 * pop(k, 0, 0.4) * (1 - sstep(END + 1.5, END + 2.1, k)));
+    return toFixed(g, can, inFrame(tilt, V(0.35, 0.14, 0)));
+  };
+  // drop n at k: from the mouth of the rose as it was when it left, sideways and down, into the soil
+  const fall = ({ drop, splash }, n, k) => {
+    const left = (n + 0.35 * hash(n)) * STEP, t = k - left, flows = n > 0 && tipped(left) > 0.85;
+    const from = flows ? pose(left) : soil, to = soil.x + 0.03 + 0.09 * hash(n + 40);
+    const T = (Math.sqrt(OUT * OUT + 2 * FALL * (from.y - soil.y)) - OUT) / FALL, vx = (to - from.x) / T, way = clamp(t / T); // T: when it lands
+    const falls = flows && t > 0 && t < T + 0.03; // the last of it is under the soil
+    show(drop, falls ? (0.75 + 0.35 * hash(n + 20)) * sstep(-0.06, 0.08, t) : 0);
+    drop.position.set(from.x + vx * t, from.y - OUT * t - (FALL * t * t) / 2, from.z + (soil.z - from.z) * way + 0.07 * Math.sin(way * Math.PI)); // round the leaves
+    drop.rotation.z = Math.atan2(vx, OUT + FALL * t); // its tip behind
+    splash.forEach((bead, i) => {
+      const s = t - T; show(bead, flows && s > 0 && s < (2 * HOP) / FALL ? 1 : 0);
+      bead.position.set(to + (i ? 1 : -1) * (0.15 + 0.15 * hash(n + 60 + i)) * s, soil.y + HOP * s - (FALL * s * s) / 2, soil.z);
+    });
+  };
   return { frame(a) {
-    const { k } = a, pour = sstep(0.4, 0.9, k) * (1 - sstep(3.4, 3.9, k));
-    tilt.rotation.z = -0.75 * pour; can.position.y = 0.78 + Math.sin(k * 2) * 0.02; show(can, pop(k, 0, 0.4) * (1 - sstep(4.6, 5.2, k)));
-    const rose = toFixed(g, can, inFrame(tilt, V(0.37, 0.15, 0)));
-    drops.forEach((d, i) => { const ph = fract(k * 1.9 + i / 6); d.position.copy(rose).lerp(plantW, ph).add(V(0, -Math.sin(ph * Math.PI) * 0.06, 0.02)); show(d, pour * (ph < 0.9 ? 1 : 0)); });
-    { const grow = 0.75 + 0.35 * sstep(1.5, 3.6, k); sprout.scale.set(1, grow, 1); sprout.rotation.z = Math.sin(k * 3) * 0.05; }
-    show(heart, pop(k, 3.6, 0.4) * (1 - sstep(4.8, 5.3, k))); heart.position.copy(plantW).add(V(0.12, 0.15 + sstep(3.6, 5.3, k) * 0.25, 0.1));
-    return { expr: k > 3.6 ? 'happy' : 'neutral', ...K.gaze(pour > 0.2 ? rose.clone().lerp(plantW, 0.6) : plantW), lid: 0 };
+    const { k } = a, now = Math.floor(k / STEP);
+    drops.forEach((d, i) => fall(d, now - ((((now - i) % drops.length) + drops.length) % drops.length), k));
+    const rose = pose(k), late = k - END;
+    { const grow = 0.75 + 0.35 * sstep(1.5, END + 0.5, k); sprout.scale.set(1, grow, 1); sprout.rotation.z = Math.sin(k * 3) * 0.05; }
+    show(heart, pop(late, 0.5, 0.4) * (1 - sstep(1.7, 2.2, late))); heart.position.copy(plantW).add(V(0.12, 0.15 + sstep(0.5, 2.2, late) * 0.25, 0.1));
+    return { expr: late > 0.5 ? 'happy' : 'neutral', ...K.gaze(tipped(k) > 0.2 ? rose.clone().lerp(plantW, 0.6) : plantW), lid: 0 };
   } };
 });
 
