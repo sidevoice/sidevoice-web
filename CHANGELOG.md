@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.41.0](https://github.com/sidevoice/sidevoice-web/compare/v0.40.1...v0.41.0) (2026-12-24)
+
+
+### Features
+
+* **web:** a new look for the whole app, with drawn creatures ([#704](https://github.com/sidevoice/sidevoice-web/issues/704)) ([752604f](https://github.com/sidevoice/sidevoice-web/commit/752604fd3b35c662345fe40cddab74625c95a51d))
+* **web:** your turn follows your voice, and the call's words are large and bare ([#708](https://github.com/sidevoice/sidevoice-web/issues/708)) ([36114d3](https://github.com/sidevoice/sidevoice-web/commit/36114d3c6b633243bc02dc11aea2dc9d21be90e6))
+
+
+### Bug Fixes
+
+* **creature:** draw every still face again when the face stage's context is back ([#710](https://github.com/sidevoice/sidevoice-web/issues/710)) ([47b39c1](https://github.com/sidevoice/sidevoice-web/commit/47b39c13e43fafe890c7545c0512bfcbbbc5b659)), closes [#709](https://github.com/sidevoice/sidevoice-web/issues/709)
+* **stage:** draw a phone's creature at the screen's pixels, cropped to its reach ([#684](https://github.com/sidevoice/sidevoice-web/issues/684)) ([1fc640e](https://github.com/sidevoice/sidevoice-web/commit/1fc640ef03e70bb7df81a692681fb84d296376cb))
+* **voice:** drop the stale in-call restart warning for Smart/Silence ([#697](https://github.com/sidevoice/sidevoice-web/issues/697)) ([e1f673d](https://github.com/sidevoice/sidevoice-web/commit/e1f673d91d9e2dc97762bcfd4c0d168250334284))
+* **web:** a simpler New conversation panel ([#707](https://github.com/sidevoice/sidevoice-web/issues/707)) ([48b3844](https://github.com/sidevoice/sidevoice-web/commit/48b384476596a724b2fc4e3bfdece1bd1d4e63d5))
+* **web:** one edge for every field, and a machine's version notice first on its page ([#705](https://github.com/sidevoice/sidevoice-web/issues/705)) ([0911127](https://github.com/sidevoice/sidevoice-web/commit/0911127ebd2d60e0b2682b28a27955ebf7d98907))
+* **web:** the model catalogue is the latest read's, never an older one's ([#713](https://github.com/sidevoice/sidevoice-web/issues/713)) ([623ecae](https://github.com/sidevoice/sidevoice-web/commit/623ecaecaff8a2164de6403db5bc5f9ea7cedc49))
+* **web:** the motion guard judges a loop unseen over two readings, not one instant ([#712](https://github.com/sidevoice/sidevoice-web/issues/712)) ([0bff101](https://github.com/sidevoice/sidevoice-web/commit/0bff101a8af231333f5df0eb4c63905d9613797e))
+* **web:** the motion guard waits for the creature's measuring to end in every browser ([#714](https://github.com/sidevoice/sidevoice-web/issues/714)) ([4488e86](https://github.com/sidevoice/sidevoice-web/commit/4488e86f498dabcfa73e77687573b0764499bc6e))
+
 ## [0.40.1](https://github.com/sidevoice/sidevoice-web/compare/v0.40.0...v0.40.1) (2026-12-22)
 
 
