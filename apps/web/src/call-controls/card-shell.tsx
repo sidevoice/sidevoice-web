@@ -1,7 +1,7 @@
 /* The desktop card's plumbing with its host (CallCard.tsx lays the card out around it): the host's state, the pointer's
  * nearness, the click guard, the drag, the window's size, and the two panels — the conversation picker and the
  * devices. */
-import { useCallback, useEffect, useRef, useState, type FocusEvent as ReactFocusEvent, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FocusEvent as ReactFocusEvent, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
 import { keyboardFocus } from "@sidevoice/ui";
 import { AgentLogo, ChevronIcon, MachinesIcon, MicrophoneIcon, SpeakerIcon, StateGlyph } from "@sidevoice/ui/icons";
 import { ConversationRows } from "../features/room/ConversationRows";
@@ -30,6 +30,10 @@ const WAVE_BARS = 5;
 export type Panel = "conversations" | "devices" | null;
 /** The class of a control that opens a panel and closes it again: a press on one never closes the panel first (onPointerDown). */
 export const PANEL_TOGGLE = "card-panel-toggle";
+/** What opens each panel. */
+const OPENER = { conversations: ".card-conversations-button, [data-control=conversations] button", devices: `.${PANEL_TOGGLE}` };
+/** Where the focus goes when what had it is gone or turned off: the microphone, else hanging up. On the dock and on the avatar's ring. */
+const HOLDS_FOCUS = ["#mute, [data-control=mute] button", "#connect, [data-control=hangup] button"];
 
 /** The latest state the app sent, null until the first. */
 export function useHostState(host: CallControlsHost): CallControlsState | null {
@@ -236,6 +240,33 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
   }, [host, resizeRule]);
   // Appearing is a change too (the pointer may have just come onto the card).
   useEffect(() => { if (expanded) guardUntil.current = Math.max(guardUntil.current, Date.now() + CLICK_GUARD_MS); }, [expanded]);
+
+  // The keyboard's focus holds the controls out until a blur says it left, and none says so when what has it goes away (React hears no
+  // blur of what it removes); a button turned off loses it a moment later. So it is never left there: it goes to `first`, else to the
+  // microphone, else to hanging up, and the controls stay out for it.
+  const keepFocus = useCallback((first?: string) => {
+    const root = card.current, active = document.activeElement;
+    if (!root || !active || (active !== document.body && !(active.matches(":disabled") && root.contains(active)))) return;
+    for (const at of [first, ...HOLDS_FOCUS]) {
+      const next = at && [...root.querySelectorAll<HTMLButtonElement>(at)].find((button) => !button.disabled);
+      if (next) { next.focus(); return; }
+    }
+    setFocusIn(false);
+  }, []);
+  // A panel closed with the focus in it: back to what opened it, before the page is drawn without either.
+  const lastPanel = useRef(panel);
+  useLayoutEffect(() => {
+    const closed = lastPanel.current;
+    lastPanel.current = panel;
+    if (closed && !panel && focusIn) keepFocus(OPENER[closed]);
+  }, [panel, focusIn, keepFocus]);
+  // Anything else: in an open panel, what opened it too.
+  useEffect(() => {
+    if (!focusIn || !card.current) return;
+    const watch = new MutationObserver(() => keepFocus(panel && !document.activeElement?.closest("#call-controls") ? OPENER[panel] : undefined));
+    watch.observe(card.current, { subtree: true, childList: true, attributeFilter: ["disabled"] });
+    return () => watch.disconnect();
+  }, [focusIn, panel, keepFocus]);
 
   // The card itself appearing under a pointer that was already there: whatever was about to be pressed was not on it. As it is first
   // drawn, and as its window is shown (the app keeps the page loaded in a hidden one). Never as the pointer arrives.

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openCard } from "./motion-states.mjs";
+import { holdReply, openCard } from "./motion-states.mjs";
 
 /* The call screen's pieces at the sizes the floating card draws them, measured as drawn (jsdom lays nothing out): the dock's icons in
  * their buttons and its buttons in the card at every size, the line under the picture's title clear of the creature's poster and one
@@ -50,6 +50,101 @@ test("Tab alone brings the title card's dock out and reaches the microphone and 
   expect(reached).toContain("connect");
   await expect(page.locator("#call-controls")).toBeVisible();
 });
+
+/** The card told something more of the call: what `change` makes of it. */
+const say = (page, change) => page.evaluate((change) => {
+  const { call } = window.__cardState;
+  window.__cardState = { ...window.__cardState, call: { ...call, ...change, facts: { ...call.facts, ...change.facts } } };
+  window.__cardListener(window.__cardState);
+}, change);
+/** The keyboard's focus moved to `target` as a person moves it: by Tab, once the keys are in use. */
+const reach = async (page, target) => {
+  const there = async () => (await target.count()) > 0 && target.evaluate((node) => node === document.activeElement);
+  for (let press = 0; press < 20 && !(await there()); press++) await page.keyboard.press("Tab");
+  await expect(target).toBeFocused();
+};
+const DEVICES = { available: true, outputAvailable: true, busy: false, inputId: "a", outputId: "s",
+  inputs: [{ id: "a", label: "Desk microphone" }, { id: "b", label: "Headset" }], outputs: [{ id: "s", label: "Speakers" }] };
+const SILENT = { canSkip: false, mood: "idle", agent: "idle", facts: { botLive: false, karaokeState: null } };
+const NOBODY = { conversation: null, micDisabled: true, facts: { roomBinding: null, viewedThread: null, callNode: null } };
+
+test.describe("the keyboard's focus is never lost in the title card, whose dock is out for it", () => {
+  test.skip(({ browserName }) => browserName === "webkit", "WebKit's Tab stops at no button unless the person's system says so.");
+  const open = async (context, state = "listening") => {
+    const page = await openCard(context, { format: "card", size: "m", state });
+    await say(page, { devices: DEVICES });
+    return page;
+  };
+  /** Held out by the focus alone: away as soon as it leaves. */
+  const foldsWithout = async (page) => {
+    await expect(page.locator("#call-controls")).toBeVisible();
+    await page.evaluate(() => document.activeElement.blur());
+    await expect(page.locator("#call-controls")).toHaveCount(0);
+  };
+
+  test("a conversation picked with Enter: the list closes and the focus is on its button again", async ({ context }) => {
+    const page = await open(context), list = page.locator(".card-conversations-button");
+    await reach(page, list);
+    await page.keyboard.press("Enter");
+    await reach(page, page.locator(".card-panel .person:not(:disabled)").first());
+    await page.keyboard.press("Enter");
+    await expect(page.locator(".card-panel-card")).toHaveCount(0);
+    await expect(list).toBeFocused();
+    await foldsWithout(page);
+  });
+
+  test("a device picked with Enter, and the devices closing by themselves with the focus in them: it is on their button again", async ({ context }) => {
+    const page = await open(context), caret = page.locator(".title-card .audio-devices-toggle"), panel = page.locator(".card-panel-card");
+    await reach(page, caret);
+    await page.keyboard.press("Enter");
+    await reach(page, panel.locator(".device-row").first());
+    await page.keyboard.press("Enter");
+    await reach(page, panel.getByRole("option", { name: "Headset" }));
+    await page.keyboard.press("Enter");
+    await expect(caret).toBeFocused();
+    await expect(panel).toHaveCount(0);
+    await expect(caret).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await reach(page, panel.locator(".device-row").first());
+    await expect(panel).toHaveCount(0); // away from the pointer, it closes by itself (card-shell.tsx PANEL_CLOSE_MS)
+    await expect(caret).toBeFocused();
+    await foldsWithout(page);
+  });
+
+  test("the button it is on turned off: the focus goes to the microphone, and to hang up with that off too", async ({ context }) => {
+    const page = await open(context, "agent-speaking");
+    await holdReply(page);
+    await reach(page, page.locator("#skip-reply"));
+    await say(page, SILENT);
+    await expect(page.locator("#skip-reply")).toBeDisabled();
+    await expect(page.locator("#mute")).toBeFocused();
+    await say(page, NOBODY);
+    await expect(page.locator("#mute")).toBeDisabled();
+    await expect(page.locator("#connect")).toBeFocused();
+    await foldsWithout(page);
+  });
+
+  test("the ✕ of what the person was saying gone with it: the focus goes to the microphone", async ({ context }) => {
+    const page = await open(context, "transcribing");
+    await reach(page, page.locator(".docked-voice .turn-cancel"));
+    await say(page, { turn: null, mood: "idle", agent: "idle", facts: { userTurn: null, pendingPhase: "", userLive: false } });
+    await expect(page.locator(".docked-voice .turn-cancel")).toHaveCount(0);
+    await expect(page.locator("#mute")).toBeFocused();
+    await foldsWithout(page);
+  });
+});
+
+for (const [format, skip, mute] of [["pip", "#skip-reply", "#mute"], ["avatar", ".avatar-control[data-control=skip] button", ".avatar-control[data-control=mute] button"]])
+  test(`the reply over with the focus on Skip: it goes to the microphone: ${format}`, async ({ context, browserName }) => {
+    test.skip(browserName === "webkit", "WebKit's Tab stops at no button unless the person's system says so.");
+    const page = await openCard(context, { format, state: "agent-speaking" });
+    await holdReply(page);
+    await reach(page, page.locator(skip));
+    await say(page, SILENT);
+    await expect(page.locator(skip)).toBeDisabled();
+    await expect(page.locator(mute)).toBeFocused();
+  });
 
 test("captions on wears one violet on the avatar's ring and on the dock", async ({ context }) => {
   const ground = async (format, selector) => {
