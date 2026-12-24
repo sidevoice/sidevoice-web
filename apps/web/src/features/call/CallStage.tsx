@@ -17,7 +17,7 @@ import { useStageConversation, type StageConversation } from "./stage-view";
 import { AgentCaption, type CaptionsLook } from "./StageCaptions";
 import { StageFigure } from "./StageFigure";
 import { PersonTurn } from "./PersonTurn";
-import { PageCaptions, StageVoice, useStageFrame } from "./StageVoice";
+import { PageCaptions, StageVoice, useStageFrame, useWordsFace } from "./StageVoice";
 import { TranscriptEntry } from "./TranscriptEntry";
 import { useVoiceModels } from "./VoiceModels";
 import { StageHeading } from "./CallDetails";
@@ -245,7 +245,8 @@ export function StageTile({ card = false }: { card?: boolean }) {
  *  what was sent, docked in a column over or under the desktop card's title card and avatar, as the design reference docks
  *  them (T23). Nothing is measured or placed here: the caller's
  *  column is their place (call-card.css). `look`: how they are laid — cards three lines tall (the title card), or the lower third
- *  (the avatar, operator 2026-12-04, decided: subtitles, two lines); both in the transcript's bubbles (stage-voice.css). */
+ *  (the avatar, operator 2026-12-04, decided: subtitles, two lines); both in the transcript's bubbles, for their ground, in the type
+ *  the stage writes them in (stage-voice.css). */
 export function DockedVoice({ look = "card" }: { look?: CaptionsLook }) {
   const stage = useStageConversation();
   const avatars = useConversationAvatars();
@@ -254,6 +255,7 @@ export function DockedVoice({ look = "card" }: { look?: CaptionsLook }) {
   const reply = stage.isTarget ? conversation.saying ?? null : null;
   const reading = useRef<Reading | null>(null);
   useReadingClock(reading, reply, stage.speaking, conversation.messages);
+  useWordsFace();
   if (!stage.threadId) return null;
   return <VoiceCards stage={stage} conversation={conversation} reply={reply} reading={reading} onUp={holdStill} look={look} />;
 }

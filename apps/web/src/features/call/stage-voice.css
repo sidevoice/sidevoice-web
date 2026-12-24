@@ -2,7 +2,7 @@
  * floating card has no stage (its title card, its avatar) they are docked in the transcript's bubbles (conversation/bubble.css):
  * nothing here paints one. The agent's reply shows a page at a time, lit as the voice says it; the person's turn is the pill where their
  * words will come, and what was sent grows out of it, cut to as many lines. The stage, the room's and the card's small one, writes them as
- * ink on the page (at the end of this sheet). */
+ * ink on the page (at the end of this sheet). The type of the words is the same in both. */
 
 /* The tile's layer, which measures it (StageVoice). */
 .stage-voice { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
@@ -72,6 +72,11 @@
 .docked-voice:empty { display: none; }
 .docked-voice > .vcap { grid-area: 1 / 1; }
 
+/* ===== The call's words are one type wherever they are said, on the stage's page or docked in a bubble over the desktop: the display face,
+ * the agent's at 500, the person's at 700 in the accent's text ink. */
+.stage-captions > .vcap, .docked-voice > .vcap { font-family: var(--sv-font-display); font-weight: var(--sv-weight-medium); letter-spacing: -.01em; }
+.stage-captions > .vcap.person, .docked-voice > .vcap.person { color: var(--sv-accent-text); font-weight: var(--sv-weight-display-strong); }
+
 /* ===== The desktop card's avatar: the lower third (decided 2026-12-03; 2026-12-04 for the card). The same bubbles, docked under the
  * creature as subtitles are: the reply at one width, two lines a page and no line peeking over it, no tail; the person's message hugs its words, as in the
  * transcript. */
@@ -83,16 +88,16 @@
  * edge, shadow, tail or names. What is said is the text's ink; the words to come the quiet one, by their colour and not by fading (over
  * 4.5:1 in both themes: test/captions-css.test.cjs); the person's words, their pill and their mark, the accent's text ink (their violet).
  * Never wider than the row, a word too long for a line broken. They come and go as every card does.
- * The type is the display face, the agent's words at 500 and the person's at 700, one size for both from the stage's own (container units of
+ * The type is the call's words' (above), one size for both speakers from the stage's own (container units of
  * .call-stage and the tokens' --sv-call-words: 30px on a 1280 by 800 page, 25px on a phone, 61px on a 2560 by 1440 one) times the person's size, its lines on whole pixels. */
 .stage-captions { --fsA: calc(clamp(var(--sv-call-words-min), var(--sv-call-words) * min(100cqw / 680, 100cqh / 660), var(--sv-call-words-max)) * var(--captions-scale, 1)); --lhA: round(var(--fsA) * var(--sv-call-words-line), 1px); --fsP: var(--fsA); --lhP: var(--lhA);
   position: relative; z-index: 1; flex: none; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start;
   height: calc(2 * var(--lhA)); margin-block: var(--sv-space-1) max(var(--sv-space-3), 9cqh); pointer-events: none; }
 .stage-captions { font-size: var(--fsA); line-height: var(--lhA); }
-.stage-captions > .vcap { grid-area: 1 / 1; width: min(24.3em, 100%); color: var(--sv-text); font-family: var(--sv-font-display); font-weight: var(--sv-weight-medium); letter-spacing: -.01em; text-align: center; overflow-wrap: anywhere; }
+.stage-captions > .vcap { grid-area: 1 / 1; width: min(24.3em, 100%); color: var(--sv-text); text-align: center; overflow-wrap: anywhere; }
 .stage-captions > .vcap .paged-text { --paged-peek: 0px; -webkit-mask-image: none; mask-image: none; }
 /* The person's: what they sent, cut at as many lines, its delivery mark under them, where it takes no width from them; and their pill, bare. */
-.stage-captions > .vcap.person { --bubble-subtle: var(--sv-text-muted); width: fit-content; max-width: min(24.3em, 100%); color: var(--sv-accent-text); font-weight: var(--sv-weight-display-strong); }
+.stage-captions > .vcap.person { --bubble-subtle: var(--sv-text-muted); width: fit-content; max-width: min(24.3em, 100%); }
 .stage-captions > .vcap.sent > .chat-meta { position: absolute; float: none; top: calc(100% + 2px); left: 50%; height: auto; margin: 0; transform: translateX(-50%); }
 .stage-captions > .vcap.pill { --pill-fs: calc(var(--fs) * 13 / 15); height: var(--lh); }
 /* Both speakers' words stand in one place with no ground of their own: what is leaving is gone at once as another comes in. */

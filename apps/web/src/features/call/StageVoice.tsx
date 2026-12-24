@@ -20,6 +20,12 @@ export function useStageFrame(): StageFrame {
   return frame;
 }
 
+/** The words' face, both its files (a letter of each), fetched once what holds them is painted: there for the first words, and nothing the
+ *  page waits on. */
+export function useWordsFace(): void {
+  useEffect(() => { void document.fonts?.load?.('500 1em "DM Sans"', "aż"); }, []);
+}
+
 /** The desktop floating card's captions, docked under its creature (CallCard AvatarCard): 18px the agent's, 16px the person's, scaled by
  *  the person's size as the stage's are, lines on whole pixels; the custom properties the cards read. */
 export function useDockedCaptionsType(): CSSProperties {
@@ -31,9 +37,7 @@ export function useDockedCaptionsType(): CSSProperties {
  *  not anything is (stage-voice.css .stage-captions). What else it is given (the agent's harness and model) shows while nothing is. */
 export function PageCaptions({ children }: { children: ReactNode }) {
   const { size } = useCaptionsOptions();
-  // Their face, both its files (a letter of each), fetched once the stage is painted: there for the first words, and nothing the page
-  // waits on.
-  useEffect(() => { void document.fonts?.load?.('500 1em "DM Sans"', "aż"); }, []);
+  useWordsFace();
   return <div className="stage-captions" data-look="page" data-turn-place style={{ "--captions-scale": CAPTIONS_SIZE_SCALE[size] } as CSSProperties}>{children}</div>;
 }
 

@@ -5,22 +5,24 @@ import { holdReply, openCard } from "./motion-states.mjs";
 // case of a worker, cold, has run past the 30 s default). The checks themselves wait on what they read.
 test.describe.configure({ timeout: 90_000 });
 
-/* The floating card's voice text is the transcript's: its bubbles (the bubbles' tokens, ui/styles/tokens.css), docked over or
+/* The floating card's voice text is the call screen's words, in its type, on the transcript's bubbles for a ground (the bubbles' tokens,
+ * ui/styles/tokens.css), docked over or
  * under the title card and the avatar, in a real browser where the layout is laid out. Its look is read off the page as
- * computed (fill, ink, border, corners, Inter, in both themes); where it docks is measured against the
+ * computed (fill, ink, border, corners, the display face, in both themes); where it docks is measured against the
  * card or the creature, toward the screen's middle (`place`); and what the window can show of it (its shadow) stays inside the
  * margin the window leaves round the card. Timing, paging and the person's turn are the stage's own components, covered where
  * they live (PagedText, PersonTurn, formats.test.tsx). */
 
-/** The transcript's bubbles, as computed: opaque fills, no visible edge, 16px corners and the one at the foot on the speaker's side 6px. */
+/** The transcript's bubbles, as computed: opaque fills, no visible edge, 16px corners and the one at the foot on the speaker's side 6px. The
+ *  words in the call screen's inks: the agent's the text's, the person's the accent's. */
 const EDGE = "rgba(0, 0, 0, 0)";
 const AGENT = {
   light: { fill: "rgb(252, 252, 254)", ink: "rgb(33, 32, 44)", border: EDGE, corners: "16px 16px 16px 6px" },
   dark: { fill: "rgb(15, 15, 17)", ink: "rgb(250, 250, 250)", border: EDGE, corners: "16px 16px 16px 6px" },
 };
 const PERSON = {
-  light: { fill: "rgb(234, 231, 246)", ink: "rgb(33, 32, 44)", border: EDGE, corners: "16px 16px 6px" },
-  dark: { fill: "rgb(43, 38, 69)", ink: "rgb(250, 250, 250)", border: EDGE, corners: "16px 16px 6px" },
+  light: { fill: "rgb(234, 231, 246)", ink: "rgb(91, 61, 181)", border: EDGE, corners: "16px 16px 6px" },
+  dark: { fill: "rgb(43, 38, 69)", ink: "rgb(201, 188, 247)", border: EDGE, corners: "16px 16px 6px" },
 };
 /** The pill's drawing and its ×: the accent's text ink. The words to come of a reply: the quiet ink. */
 const DRAWING = { light: "rgb(91, 61, 181)", dark: "rgb(201, 188, 247)" };
@@ -52,17 +54,17 @@ for (const format of ["card"]) {
       await theme(page, name);
       const card = page.locator(".docked-voice .vcap.agent");
       await expect(card).toBeVisible();
-      await page.evaluate(() => document.fonts.load('400 18px "Inter"'));
+      await page.evaluate(() => document.fonts.load('500 18px "DM Sans"'));
       // No old voice text left on the card.
       await expect(page.locator(".caption-line, .card-captions-lines")).toHaveCount(0);
       const look = await card.evaluate((node) => {
         const style = getComputedStyle(node), words = node.querySelector(".lit-base");
         return { family: style.fontFamily, weight: style.fontWeight, size: style.fontSize, line: style.lineHeight,
-          quiet: getComputedStyle(words).color, inter: document.fonts.check('400 18px "Inter"'), shadow: style.boxShadow };
+          quiet: getComputedStyle(words).color, loaded: document.fonts.check('500 18px "DM Sans"'), shadow: style.boxShadow };
       });
       expect(await paint(card)).toEqual(AGENT[name]);
-      expect(look).toMatchObject({ weight: "400", size: "18px", line: "25px", quiet: QUIET[name], inter: true });
-      expect(look.family).toContain("Inter");
+      expect(look).toMatchObject({ weight: "500", size: "18px", line: "25px", quiet: QUIET[name], loaded: true });
+      expect(look.family).toMatch(/^"?DM Sans"?,/);
       // Its shadow ends inside the window's margin, or the window's edge cuts it into a line (desktop#159).
       const [, , offset, blur] = look.shadow.match(/(-?\d+)px\s+(-?\d+)px\s+(\d+)px/) ?? [];
       expect(Number(offset) + Number(blur)).toBeLessThanOrEqual(MARGIN);
@@ -78,7 +80,7 @@ for (const name of ["light", "dark"]) {
     await theme(page, name);
     const card = page.locator(".avatar-voice.stage-voice[data-look=lower-third] > .vcap.agent");
     await expect(card).toBeVisible();
-    await page.evaluate(() => document.fonts.load('400 18px "Inter"'));
+    await page.evaluate(() => document.fonts.load('500 18px "DM Sans"'));
     await expect(page.locator(".caption-line, .card-captions-lines")).toHaveCount(0);
     const look = await card.evaluate((node) => {
       const style = getComputedStyle(node), words = node.querySelector(".lit-base");
@@ -86,7 +88,7 @@ for (const name of ["light", "dark"]) {
         quiet: getComputedStyle(words).color, lines: node.querySelector(".paged-text")?.style.getPropertyValue("--paged-lines"), shadow: style.boxShadow };
     });
     expect(await paint(card)).toEqual(AGENT[name]);
-    expect(look).toMatchObject({ weight: "400", size: "18px", quiet: QUIET[name], lines: "2" });
+    expect(look).toMatchObject({ weight: "500", size: "18px", quiet: QUIET[name], lines: "2" });
     const [, , offset, blur] = look.shadow.match(/(-?\d+)px\s+(-?\d+)px\s+(\d+)px/) ?? [];
     expect(Number(offset) + Number(blur)).toBeLessThanOrEqual(MARGIN);
   });

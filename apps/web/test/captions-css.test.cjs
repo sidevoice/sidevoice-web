@@ -110,7 +110,7 @@ test("the desktop card's avatar wears the lower third as it is: its column is th
 });
 
 /* The room's stage. */
-const onPage = (selector, property) => page.filter((rule) => rule.selector === selector).map((rule) => rule.body.match(new RegExp(`(?:^|[\\s;])${property}: ([^;]+)`))?.[1].trim()).find(Boolean);
+const onPage = (selector, property) => page.filter((rule) => rule.selector.split(", ").includes(selector)).map((rule) => rule.body.match(new RegExp(`(?:^|[\\s;])${property}: ([^;]+)`))?.[1].trim()).find(Boolean);
 
 test("on the page there is no box: no fill, edge, shadow or corner; the row keeps two lines' height whatever it holds, and no word leaves it", () => {
   // What is drawn there is no Bubble (StageCaptions look="page"), and nothing here gives it one.
@@ -125,6 +125,14 @@ test("on the page there is no box: no fill, edge, shadow or corner; the row keep
   assert.equal(onPage(".stage-captions", "--fsA"), "calc(clamp(var(--sv-call-words-min), var(--sv-call-words) * min(100cqw / 680, 100cqh / 660), var(--sv-call-words-max)) * var(--captions-scale, 1))");
   assert.equal(onPage(".stage-captions", "--lhA"), "round(var(--fsA) * var(--sv-call-words-line), 1px)");
   assert.equal(onPage(".stage-captions", "--fsP"), "var(--fsA)");
+});
+
+test("docked over the desktop, the words are the page's own: one rule for both, their face, weight and ink", () => {
+  const both = (who) => all.find((rule) => rule.selector === `.stage-captions > .vcap${who}, .docked-voice > .vcap${who}`)?.body;
+  assert.match(both(""), /font-family: var\(--sv-font-display\); font-weight: var\(--sv-weight-medium\); letter-spacing:/);
+  assert.match(both(".person"), /color: var\(--sv-accent-text\); font-weight: var\(--sv-weight-display-strong\);/);
+  // On the person's bubble their ink is AA too.
+  assert.match(tokens, /--sv-person-bubble-bg: var\(--sv-accent-soft\);/);
 });
 
 test("on the page the words are in the display face, bundled with its licence: 500 the agent's, 700 the person's", () => {
