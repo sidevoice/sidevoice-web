@@ -54,7 +54,7 @@ for (const format of ["card"]) {
       await expect(card).toBeVisible();
       await page.evaluate(() => document.fonts.load('400 18px "Inter"'));
       // No old voice text left on the card.
-      await expect(page.locator(".caption-line, .card-captions-lines, .balloon-tail")).toHaveCount(0);
+      await expect(page.locator(".caption-line, .card-captions-lines")).toHaveCount(0);
       const look = await card.evaluate((node) => {
         const style = getComputedStyle(node), words = node.querySelector(".lit-base");
         return { family: style.fontFamily, weight: style.fontWeight, size: style.fontSize, line: style.lineHeight,
@@ -79,7 +79,7 @@ for (const name of ["light", "dark"]) {
     const card = page.locator(".avatar-voice.stage-voice[data-look=lower-third] > .vcap.agent");
     await expect(card).toBeVisible();
     await page.evaluate(() => document.fonts.load('400 18px "Inter"'));
-    await expect(page.locator(".caption-line, .card-captions-lines, .balloon-tail")).toHaveCount(0);
+    await expect(page.locator(".caption-line, .card-captions-lines")).toHaveCount(0);
     const look = await card.evaluate((node) => {
       const style = getComputedStyle(node), words = node.querySelector(".lit-base");
       return { weight: style.fontWeight, size: style.fontSize,
@@ -226,8 +226,8 @@ test("the transcribing pill's lines lie still, not animated", async ({ context }
 });
 });
 
-test("the picture-in-picture keeps its voice text under the creature, in the stage's tile", async ({ context }) => {
+test("the picture-in-picture writes what is said on its page, under the creature, as the call screen does", async ({ context }) => {
   const page = await openCard(context, { state: "agent-speaking", format: "pip", size: "m" });
-  await expect(page.locator(".picture-card .stage-voice .vcap.agent:not(.meas)")).toBeVisible();
+  await expect(page.locator(".picture-card .stage-captions .vcap.agent")).toBeVisible();
   await expect(page.locator(".docked-voice")).toHaveCount(0);
 });

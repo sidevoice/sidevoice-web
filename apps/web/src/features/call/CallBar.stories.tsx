@@ -18,16 +18,15 @@ import "./stage-voice.css";
  * control: join green, leave red), a hairline, ⋮. Every other button
  * is the bar's round 48px (the touch
  * size where the pointer is coarse; on a phone the buttons share the screen's width, down to 40px). Hover and press lay the
- * theme's neutral wash on the button alone; ⋮ open is in the accent. The rules: features/call/call-view.css "the room's call bar:
- * the dock".
+ * theme's neutral wash on the button alone; ⋮ open is in the accent. The rules: features/call/call-view.css "the call bar
+ * is the dock".
  *
  * The microphone, the captions and the call trade their icons by a crossfade the eye follows (IconSwap), the call's handset
  * turning 30° as it goes (clockwise to hang up, back to call); muting crossfades the pair's well to red. "Press them" (first) has
  * the bar to press — Mute, Leave / Join, Skip (after "A reply starts"), Captions — with "Slow motion ×5" to follow each move; the
  * story stands in for the runtime. Reduced motion: every change at once; "Still" in the toolbar: no blur, no turn. The silent
  * microphone's mark: Product/Call/Mic silent mark; the microphone's group live, its meter moving: Product/Call/Dock · live. The
- * desktop app's floating card keeps its own bar
- * (Product/Call/CallCard). */
+ * desktop app's floating card draws the same bar, small (Product/Call/Floating card · picture and title card). */
 
 const NUC = { fp: "fp-nuc", host: "NUC", urls: [], device_id: "d-nuc", paired_at: 1_700_000_000, revoked: false };
 const PAIRED = { machinesReady: true, pairings: [NUC], callNode: NUC.fp, machineLinks: { [NUC.fp]: { reach: "ok", via: "node" } },

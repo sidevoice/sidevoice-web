@@ -3,10 +3,10 @@
  * Floating card (state/floating-card.ts), as closed on 2026-10-19 (sidevoice-playground#131,
  * briefs/UX-DECISIONS-2026-10-19.md "Call card: final"):
  *
- * - the title card: the conversation's avatar, its title, machine and model, what is happening, and your
- *   wave; near the pointer, today's call controls. Its captions are the stage's voice text, docked over or under it.
- * - the picture-in-picture (default): the room's own stage tile (StageTile) under the room's title block, and the room's call bar
- *   (CardCallBar) under it. Its captions are the stage's voice text, under its creature.
+ * - the title card: the conversation's avatar, the call screen's title, what is happening, and your wave; near the pointer, the
+ *   call screen's dock. Its captions are the stage's words, docked over or under it.
+ * - the picture-in-picture (default): the call screen, small: its title (CardTitle), its stage and words (StageTile) and its dock
+ *   (CardCallBar).
  * - just the avatar: the conversation's creature, on nothing; its captions the lower third, docked under or over it; the
  *   pointer on the creature (a tap, the keyboard's focus) brings its controls out on a ring round it (AvatarControls, decided
  *   2026-12-04: D3b's four and four), and what they open opens beside it.
@@ -16,22 +16,23 @@
  * (state/captions.ts, shared with the room's call bar). What opens from the card (captions, lists) opens toward the
  * screen's middle (`place`). The room's components draw on the card's own store (card-room.ts); the host's state and the
  * plumbing are card-shell.tsx. */
-import { useEffect, useLayoutEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
-import { AgentLogo, CaptionsIcon, CaptionsOffIcon, ChevronIcon, CloseIcon, ConversationsIcon, HangupIcon, MachinesIcon, MicrophoneIcon, MicrophoneOffIcon, OpenAppIcon, SettingsIcon, SkipIcon, StateGlyph, type StateGlyphKind } from "@sidevoice/ui/icons";
-import { StatusDot, Text } from "@sidevoice/ui/primitives";
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { ChevronIcon, CloseIcon, ConversationsIcon, MicrophoneOffIcon, OpenAppIcon, SettingsIcon, StateGlyph, type StateGlyphKind } from "@sidevoice/ui/icons";
+import { Heading, IconButton, StatusDot, TooltipProvider, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { VoiceBars } from "../features/conversation/VoiceBars";
-import { CLICK_GUARD_MS, ConversationPicker, DevicePicker, useCardShell, useDelayed, useHostState, useWave, type CardShell } from "./card-shell";
+import { CLICK_GUARD_MS, ConversationPicker, DevicePicker, PANEL_TOGGLE, useCardShell, useDelayed, useHostState, useWave, type CardShell } from "./card-shell";
 import { hasUnread, moodText } from "../features/call/conversation-state";
 import { ConversationAvatar } from "../features/call/ConversationAvatar";
 import { useConversationAvatar, useConversationAvatars, useMovingCopy } from "../features/call/conversation-avatars";
 import { CharacterAvatar } from "../features/avatar/CharacterAvatar";
 import { WantedPoster } from "../features/avatar/WantedPoster";
-import { AGENT_TO_COME, avatarFor, avatarTone, type AvatarSpec } from "../features/avatar/avatar-spec";
-import { avatarColor } from "../features/avatar/bicho-draw";
-import { DockedVoice, StageTile } from "../features/call/CallStage";
+import { AGENT_TO_COME, avatarFor, type AvatarSpec } from "../features/avatar/avatar-spec";
+import { DevicesCaret } from "../features/call/AudioDevices";
+import { HeadingWords } from "../features/call/CallDetails";
+import { DockedVoice, StageHolding, StageTile } from "../features/call/CallStage";
 import { CardCallBar } from "../features/call/CallToolbar";
 import { useStageConversation } from "../features/call/stage-view";
-import { setCaptions, useCaptions } from "../state/captions";
+import { useCaptions } from "../state/captions";
 import { CARD_WIDTHS, PIP_MIN_HEIGHT, PIP_MIN_WIDTH, useFloatingCard, type CardFormat, type CardSize } from "../state/floating-card";
 import type { ParticipantView } from "../state/room-types";
 import type { CallControlsHost, CallControlsState } from "./host";
@@ -123,7 +124,7 @@ function ConversationsButton({ state, shell, t }: { state: CallControlsState; sh
 }
 
 /** The open list or devices panel. It sits against the control that opened it: after the card (A1, the picture at a preset size), under the
- *  header of a resized picture (CardHeading), or beside the avatar (AvatarCard). */
+ *  header of a resized picture (PictureCard), or beside the avatar (AvatarCard). */
 function PanelCard({ state, shell, t }: { state: CallControlsState; shell: CardShell; t: Translate }) {
   return (
     <div className="call-card card-panel-card">
@@ -154,21 +155,25 @@ function Conversations({ state, shell, t }: { state: CallControlsState; shell: C
   );
 }
 
+/** The call screen's title, its button's place taken by the conversations control. */
+function CardTitle({ state, shell, t }: { state: CallControlsState; shell: CardShell; t: Translate }) {
+  const stage = useStageConversation();
+  return <Heading level={2}><span className="stage-heading" translate="no">
+    <HeadingWords title={stage.title || state.call.title} row={stage.row ?? state.call.participants.find((row) => row.selected)}>
+      <ConversationsButton state={state} shell={shell} t={t} />
+    </HeadingWords>
+  </span></Heading>;
+}
+
 /** × (always), and near the pointer the gear (Settings → Floating card) and "open Sidevoice". */
-function CardActions({ shell, t, close = true }: { shell: CardShell; t: Translate; close?: boolean }) {
+function CardActions({ shell, t }: { shell: CardShell; t: Translate }) {
   return (
     <span className="card-actions">
       <span className="card-actions-hover">
-        <button type="button" className="card-action" aria-label={t("card.openApp")} onClick={() => shell.run({ command: "open-app" })}>
-          <OpenAppIcon size={15} />
-        </button>
-        <button type="button" className="card-action" aria-label={t("card.settings")} onClick={() => shell.run({ command: "open-settings" })}>
-          <SettingsIcon size={15} />
-        </button>
+        <IconButton size="xs" tooltip={false} label={t("card.openApp")} onClick={() => shell.run({ command: "open-app" })}><OpenAppIcon size={15} /></IconButton>
+        <IconButton size="xs" tooltip={false} label={t("card.settings")} onClick={() => shell.run({ command: "open-settings" })}><SettingsIcon size={15} /></IconButton>
       </span>
-      {close && <button type="button" className="card-action card-hide" aria-label={t("card.hide")} onClick={() => shell.run({ command: "hide" })}>
-        <CloseIcon size={15} />
-      </button>}
+      <IconButton size="xs" tooltip={false} label={t("card.hide")} onClick={() => shell.run({ command: "hide" })}><CloseIcon size={15} /></IconButton>
     </span>
   );
 }
@@ -180,8 +185,8 @@ function CardFigure({ state, size, label }: { state: CallControlsState; size: "s
   const avatars = useConversationAvatars();
   const avatar = useConversationAvatar(agent.threadId);
   useMovingCopy(agent.threadId);
-  // The avatar's creature stands on nothing: framed whole, so no act it plays is cut at its box's edge. The title card's is a face in its chip,
-  // stepped back as far as its acts need (creature/extent.ts): never cut at the chip's edge either.
+  // The avatar's creature stands on nothing: framed whole, so no act it plays is cut at its box's edge. The title card's is a face,
+  // stepped back as far as its acts need (creature/extent.ts): never cut at its box's edge either.
   return <CharacterAvatar spec={agent.spec} state={avatar} size={size} mouth="playback" label={label} live liveFace={size === "stage" ? "whole" : true}
     mouthLevel={agent.threadId ? avatars.mouth(agent.threadId) : undefined} />;
 }
@@ -220,85 +225,35 @@ function StateLine({ state, t }: { state: CallControlsState; t: Translate }) {
 /** A1's two rows. */
 function TitleCard({ state, shell, t }: { state: CallControlsState; shell: CardShell; t: Translate }) {
   const call = state.call;
-  const { panel, setPanel, expanded, run } = shell;
+  const { panel, setPanel, expanded } = shell;
   const muted = !call.micEnabled;
   const reconnecting = call.busy;
-  const captions = useCaptions();
-  const selected = call.participants.find((participant) => participant.selected);
-  const agent = useCardAgent(state);
   const muteLabel = muted ? t("card.unmute") : t("card.mute");
-  // The face chip in the shown creature's colour, the agent to come's too (operator, 2026-12-04).
-  const tone = avatarColor(agent.spec);
   return (
     <div ref={shell.body} className="call-card title-card" data-expanded={expanded || undefined}>
       <div className="card-row">
-        <span className="card-face" style={avatarTone(tone) as CSSProperties}>
+        <span className="card-face">
           <CardFigure state={state} size="small" label={t("stage.agentState", { title: call.title, state: moodText(call.mood, t) })} />
         </span>
-        <div className="card-who">
-          <span className="card-title">
-            <span className="card-title-text" title={call.title} translate="no">{call.title}</span>
-            <ConversationsButton state={state} shell={shell} t={t} />
-          </span>
-          <span className="card-sub">{[
-            selected?.machine && <span key="machine" className="card-machine"><MachinesIcon size={11} /> <span>{selected.machine}</span></span>,
-            (selected?.harness || selected?.model) && <span key="harness" className="card-harness">{selected?.harness && <AgentLogo logo={selected.agent?.logo} size={11} />} <span>{[selected?.model, selected?.effort].filter(Boolean).join(" · ")}</span></span>,
-          ].filter(Boolean).flatMap((part, i) => (i ? [<Text as="span" key={"dot" + i} aria-hidden="true">·</Text>, part] : [part]))}</span>
+        <div className="card-who stage-title">
+          <CardTitle state={state} shell={shell} t={t} />
           <StateLine state={state} t={t} />
         </div>
         <YourWave level={state.level} muted={muted} still={reconnecting} t={t} />
       </div>
       <span className="card-corner"><CardActions shell={shell} t={t} /></span>
 
-      {expanded && (
-        <div className="card-controls">
-          <span className="card-mic" data-muted={muted || undefined}>
-            <button type="button" className="card-devices" aria-expanded={panel === "devices"} aria-label={t("card.devices")}
-              onClick={() => setPanel(panel === "devices" ? null : "devices")} disabled={!call.devices}>
-              <ChevronIcon size={13} />
-            </button>
-            <button type="button" className="card-mute" aria-pressed={muted} disabled={call.micDisabled}
-              aria-label={muteLabel} aria-description={state.muteShortcut ? t("card.shortcut", { action: muteLabel, shortcut: state.muteShortcut }) : undefined}
-              onClick={() => run({ command: "toggle-mute" })}>
-              {muted ? <MicrophoneOffIcon size={17} /> : <MicrophoneIcon size={17} />}
-            </button>
-          </span>
-          <button type="button" className="card-captions" aria-pressed={captions}
-            aria-label={t(captions ? "toolbar.captionsHide" : "toolbar.captionsShow")} onClick={() => setCaptions(!captions)}>
-            {captions ? <CaptionsIcon size={17} /> : <CaptionsOffIcon size={17} />}
-          </button>
-          <button type="button" className="card-skip" disabled={!call.canSkip} aria-label={t("card.skip")} onClick={() => run({ command: "skip-reply" })}>
-            <SkipIcon size={17} />
-          </button>
-          <button type="button" className="card-hangup" aria-label={t("card.hangUp")} onClick={() => run({ command: "hang-up" })}>
-            <HangupIcon size={18} />
-          </button>
-        </div>
-      )}
+      {/* The dock, its buttons' names alone: a tooltip would cover the card. */}
+      {expanded && <TooltipProvider off>
+        <CardCallBar micDescription={state.muteShortcut ? t("card.shortcut", { action: muteLabel, shortcut: state.muteShortcut }) : undefined}
+          devices={<DevicesCaret className={PANEL_TOGGLE} aria-expanded={panel === "devices"} aria-label={t("card.devices")} disabled={!call.devices}
+            onClick={() => setPanel(panel === "devices" ? null : "devices")} />} />
+      </TooltipProvider>}
     </div>
   );
 }
 
 // ---------- B1: the picture-in-picture ----------
-
-/** The room's title block for the call's conversation: its title, then its machine on the line under it (`machine`). */
-function CardHeading({ state, shell, t, panelBelow = false }: { state: CallControlsState; shell: CardShell; t: Translate; panelBelow?: boolean }) {
-  const stage = useStageConversation();
-  const title = stage.title || state.call.title;
-  const host = stage.row?.machine ?? state.call.participants.find((row) => row.selected)?.machine ?? null;
-  return (
-    <header className="card-heading" translate="no">
-      <span className="card-heading-name">
-        <span className="card-heading-title" title={title}>{title}</span>
-        <ConversationsButton state={state} shell={shell} t={t} />
-      </span>
-      {host && <span className="stage-machine"><MachinesIcon size={12} /><span>{host}</span></span>}
-      <StateLine state={state} t={t} />
-      <CardActions shell={shell} t={t} />
-      {panelBelow && shell.panel && <PanelCard state={state} shell={shell} t={t} />}
-    </header>
-  );
-}
 
 /** The resize grip, in the corner toward the screen's middle: the host follows the pointer and keeps the size. */
 function ResizeGrip({ host, place }: { host: CallControlsHost; place: Place }) {
@@ -312,37 +267,21 @@ function ResizeGrip({ host, place }: { host: CallControlsHost; place: Place }) {
     onPointerCancel={() => { if (active.current === null) return; active.current = null; host.resize!("end", edge); }} />;
 }
 
-/** A label of an icon and words never shows as its icon alone (playground callcard.mjs `noStubs`): with fewer than about three
- *  characters of its words in view, the stage's model badge goes whole. Read again as the stage is resized. */
-function useNoStubs(stage: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const node = stage.current;
-    if (!node) return;
-    const read = () => {
-      for (const label of node.querySelectorAll<HTMLElement>(".stage-badge")) {
-        label.style.visibility = "";
-        const text = label.querySelector<HTMLElement>(":scope > span:last-child");
-        if (!text || getComputedStyle(label).display === "none") continue;
-        const least = parseFloat(getComputedStyle(text).fontSize) * 0.55 * 3;
-        if (text.clientWidth < Math.min(least, text.scrollWidth)) label.style.visibility = "hidden";
-      }
-    };
-    read();
-    const observer = new ResizeObserver(read);
-    observer.observe(node);
-    const tile = node.querySelector(".stage-tile");
-    if (tile) observer.observe(tile);
-    return () => observer.disconnect();
-  }, [stage]);
-}
-
 function PictureCard({ host, state, shell, place, open, sized, t }: { host: CallControlsHost; state: CallControlsState; shell: CardShell; place: Place; open: OpenSide; sized: boolean; t: Translate }) {
-  const stage = useRef<HTMLDivElement>(null);
-  useNoStubs(stage);
+  const stage = useStageConversation();
   return (
     <div ref={shell.body} className="picture-card" data-sized={sized || undefined}>
-      <CardHeading state={state} shell={shell} t={t} panelBelow={sized && open === "down"} />
-      <div ref={stage} className="picture-stage"><StageTile card /></div>
+      <header className="stage-band">
+        <div className="stage-title">
+          <CardTitle state={state} shell={shell} t={t} />
+          {stage.mood === "holding" && <StageHolding stage={stage} t={t} />}
+        </div>
+        <CardActions shell={shell} t={t} />
+        {sized && open === "down" && shell.panel && <PanelCard state={state} shell={shell} t={t} />}
+      </header>
+      <div className="call-stage"><StageTile card /></div>
+      {/* The call screen shows a call coming back by its button's breath alone; here it is said as well, always there so it is read. */}
+      <VisuallyHidden announce="polite">{state.call.busy ? t("card.reconnecting") : ""}</VisuallyHidden>
       <CardCallBar />
       <ResizeGrip host={host} place={place} />
     </div>

@@ -69,7 +69,7 @@ test("what moves is the cards' own pop and lift (never a hover, nothing of its o
 test("the dock's captions button stands alone: no caret, no split control, no phone budget for one", () => {
   const dock = fs.readFileSync(__dirname + "/../src/features/call/call-view.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
   assert.ok(!/captions-(control|caret|chevron|panel)/.test(dock));
-  assert.match(dock, /\.call-bar:not\(\.card-call-bar\) \{ --sv-call-button: clamp\(40px, calc\(\(100vw - 96px\) \/ 6\), 56px\); \}/);
+  assert.match(dock, /\.call-bar \{ --sv-call-button: clamp\(40px, calc\(\(100vw - 96px\) \/ 6\), 56px\); \}/);
 });
 
 /* Contrast, WCAG 2. */
@@ -116,7 +116,7 @@ test("on the page there is no box: no fill, edge, shadow or corner; the row keep
   // What is drawn there is no Bubble (StageCaptions look="page"), and nothing here gives it one.
   for (const rule of page) assert.doesNotMatch(rule.body, /(^|[\s;])(background|border|border-radius|box-shadow|padding):/, rule.selector);
   const words = ".stage-captions > .vcap";
-  for (const [property, value] of [["width", "min(24.3em, 100%)"], ["overflow-wrap", "anywhere"], ["position", "static"]]) assert.equal(onPage(words, property), value, property);
+  for (const [property, value] of [["width", "min(24.3em, 100%)"], ["overflow-wrap", "anywhere"]]) assert.equal(onPage(words, property), value, property);
   assert.equal(onPage(`${words}.person`, "max-width"), "min(24.3em, 100%)");
   assert.equal(onPage(".stage-captions", "height"), "calc(2 * var(--lhA))");
   assert.equal(onPage(".stage-captions", "flex"), "none");

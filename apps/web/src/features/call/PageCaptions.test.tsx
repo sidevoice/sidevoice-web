@@ -10,7 +10,7 @@ import { CallLayoutContext, NARROW_QUERY, createCallLayoutStore } from "../../st
 
 /* The room's stage writes what is said on the page (decided 2026-12-22), in a row of its own under the creature's tile: the row says its
  * look, the reply pages two lines, nobody is named, what the person sent is theirs by its own class (stage-voice.css paints it violet),
- * and the creature's framing never hears of captions. The desktop card's picture of the stage and its docked cards keep today's cards.
+ * and the creature's framing never hears of captions. The desktop card's picture of the stage is the same; its docked cards are bubbles.
  * Whose words show and their size are the person's (state/captions.ts). */
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
@@ -38,8 +38,7 @@ function stage(extra: Partial<SessionFacts> = {}, piece: ReactNode = <StageTile 
   return store;
 }
 const row = () => document.querySelector<HTMLElement>(".stage-captions")!;
-const layer = () => document.querySelector(".stage-tile .stage-voice")!;
-const reply = () => document.querySelector(":is(.stage-captions, .stage-voice) .vcap.agent:not(.meas)");
+const reply = () => document.querySelector(".stage-captions .vcap.agent");
 const pages = () => reply()!.querySelector(".paged-text")!;
 const pill = () => document.querySelector(".stage-captions .vcap.pill");
 /** A tile `w` × `h` (jsdom lays nothing out): a desktop's 900 × 600 by default. */
@@ -62,7 +61,7 @@ function phoneLayout() {
   }) as unknown as MediaQueryList);
 }
 
-test("the room's stage writes on the page, in its own row outside the creature's tile, two lines a page; nobody is named, no tail points at the creature", () => {
+test("the room's stage writes on the page, in its own row outside the creature's tile, two lines a page; nobody is named", () => {
   stage();
   expect(row()).toHaveAttribute("data-look", "page");
   expect(row().closest(".stage-tile")).toBeNull();
@@ -71,10 +70,9 @@ test("the room's stage writes on the page, in its own row outside the creature's
   expect(pages()).toHaveAttribute("data-turn", "page");
   expect(pages()).toHaveStyle({ "--paged-lines": "2" });
   expect(document.querySelector(".vcap-speaker")).toBeNull();
-  expect(reply()!.querySelector(".balloon-tail")).toBeNull();
 });
 
-test("the person's pill names nobody, and what they sent is their own card, cut at two lines, no tail", () => {
+test("the person's pill names nobody, and what they sent is their own card, cut at two lines", () => {
   vi.useFakeTimers();
   const store = stage(LISTENING);
   expect(pill()).not.toBeNull();
@@ -85,14 +83,13 @@ test("the person's pill names nobody, and what they sent is their own card, cut 
   expect(card).not.toBeNull();
   expect(card).toHaveTextContent("Look at the login first.");
   expect(card.style.getPropertyValue("--vcap-lines")).toBe("2");
-  expect(card.querySelector(".balloon-tail, .vcap-speaker")).toBeNull();
+  expect(card.querySelector(".vcap-speaker")).toBeNull();
 });
 
-test("the creature's framing never hears of captions: framed as at rest whoever speaks, nothing measured for it, nothing held", () => {
+test("the creature's framing never hears of captions: framed as at rest whoever speaks", () => {
   desktopTile();
   const asked = framingsAsked();
   const store = stage(LISTENING);
-  expect(document.querySelectorAll(".stage-voice > .meas")).toHaveLength(0);
   act(() => store.patch({ userLive: false, userTurn: null, pendingPhase: "", history: [...(facts().history as object[]), SENT] } as Partial<SessionFacts>));
   act(() => store.patch({ botLive: true, karaokeState: { segment: "h-2", from: 40, to: 40 } } as Partial<SessionFacts>));
   act(() => store.patch({ botLive: false, karaokeState: null } as Partial<SessionFacts>));
@@ -102,7 +99,6 @@ test("the creature's framing never hears of captions: framed as at rest whoever 
     expect(each.cards).toBeNull();
     expect(each.opener).toBeNull();
   }
-  expect(layer()).not.toHaveAttribute("data-hold");
 });
 
 test("a phone is framed as a desktop is, its tile the creature's alone; whoever speaks, nothing is asked for", () => {
@@ -124,29 +120,23 @@ test("captions off, or nothing said: the row stays, so the creature is not frame
   setCaptions(true);
 });
 
-test("the desktop card's picture of the stage still asks room for its measured cards during a turn", () => {
+test("the desktop card's picture of the stage is the stage: its words on the page, two lines, its creature framed as at rest during a turn", () => {
   desktopTile();
   const asked = framingsAsked();
-  stage(LISTENING, <StageTile card />);
-  // (jsdom lays nothing out: the measured cards are 0 tall, but they are measured and asked for, the turn's opener said)
-  expect(asked.some((each) => !each.rest && each.cards !== null && each.opener === "listening")).toBe(true);
+  const store = stage({}, <StageTile card />);
+  expect(row()).toContainElement(reply() as HTMLElement);
+  expect(pages()).toHaveStyle({ "--paged-lines": "2" });
+  act(() => store.patch(LISTENING));
+  expect(pill()).not.toBeNull();
+  expect(asked.length).toBeGreaterThan(0);
+  for (const each of asked) expect(each).toMatchObject({ rest: true, cards: null, opener: null });
 });
 
-test("the desktop card's picture of the stage keeps today's cards at the tile's own size: three lines, the tail, measured for the framing", () => {
-  setCaptionsOptions({ size: "l" });
-  stage({}, <StageTile card />);
-  expect(layer()).not.toHaveAttribute("data-look");
-  expect(pages()).toHaveStyle({ "--paged-lines": "3" });
-  expect(reply()!.querySelector('.balloon-tail[data-tail="card"]')).not.toBeNull();
-  expect(document.querySelectorAll(".stage-voice > .meas")).toHaveLength(3);
-});
-
-test("the desktop card's docked cards keep today's: three lines, no tail (no creature over them)", () => {
+test("the desktop card's docked cards keep today's: three lines", () => {
   stage({}, <div className="docked-voice"><DockedVoice /></div>);
   const card = document.querySelector(".docked-voice .vcap.agent")!;
   expect(card).not.toBeNull();
   expect(card.querySelector(".paged-text")).toHaveStyle({ "--paged-lines": "3" });
-  expect(card.querySelector(".balloon-tail")).toBeNull();
 });
 
 test("whose words: only the agent's leaves the person's pill out, only theirs leaves the reply out, both shows both", () => {

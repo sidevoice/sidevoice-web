@@ -54,12 +54,12 @@ test("the composition is the default rules: the page, the sunk column, the gutte
   assert.match(rule(stage, ".stage-band"), /min-height: var\(--sv-header-height\);/);
 });
 
-test("the floating card keeps its own tile and bar: it loads none of the room's composition, and says its own corner and padding", () => {
-  // The card's page (call-controls/main.tsx) loads no styles/app.css, so --room-gutter is not there: the tile's
-  // and the bar's own rules must say what they draw over the room's.
+test("the floating card draws the call screen's pieces with none of the room's composition: its sheet says the paddings the gutter is not there for", () => {
+  // The card's page (call-controls/main.tsx) loads no styles/app.css, so --room-gutter is not there: the stage's
+  // and the bar's paddings must be said.
   assert.doesNotMatch(raw("src/call-controls/main.tsx"), /styles\/app\.css/);
-  assert.match(card, /\.floating-card \.stage-tile\[data-mood\]\[data-card\] \{[^}]*border: 0; box-shadow: none; border-radius: var\(--sv-radius-md\); \}/);
-  assert.match(card, /\.floating-card \.card-call-bar \{[^}]*padding: 0 0 10px; background: none; \}/);
+  assert.match(card, /\.picture-card \.call-stage \{[^}]*padding: 0 10px; \}/);
+  assert.match(card, /\.floating-card \.card-call-bar \{[^}]*padding: 0 0 10px; \}/);
 });
 
 test("the transcript is a plane beside the call: flush, a hairline on its inner edge, its .28s fade and slide (.25s over the call); held still, at once", () => {

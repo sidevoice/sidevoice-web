@@ -8,13 +8,14 @@ const OverlayPortalContext = createContext<HTMLElement | null>(null);
 
 /** How long the pointer rests before a tooltip opens (ds-polish/tooltip-popover.md: Radix's 700 is long for a tool; M3's ~500). */
 const TOOLTIP_DELAY = 500;
-const Provided = createContext(false);
+const Provided = createContext<boolean | "off">(false);
 
 /** The app's one provider: one tooltip open makes the next open at once (within 300ms), as along a toolbar. Its content
  *  can be hovered (WCAG 1.4.13): the pointer can leave the trigger for the bubble, over the gap between them, and the
- *  tooltip stays while it is on either; it closes once the pointer is off both. */
-export function TooltipProvider({ children }: PropsWithChildren) {
-  return <Provided.Provider value={true}>
+ *  tooltip stays while it is on either; it closes once the pointer is off both. `off`: none opens inside it (a surface too small to
+ *  be covered by one). */
+export function TooltipProvider({ children, off }: PropsWithChildren<{ off?: boolean }>) {
+  return <Provided.Provider value={off ? "off" : true}>
     <TooltipPrimitive.Provider delayDuration={TOOLTIP_DELAY} skipDelayDuration={300}>{children}</TooltipPrimitive.Provider>
   </Provided.Provider>;
 }
@@ -130,7 +131,7 @@ export function Tooltip({ content, children, action, note, enabled, pinned, boun
       document.removeEventListener("visibilitychange", hidden);
     };
   }, [open]);
-  if (!content && enabled === undefined) return children;
+  if (shared === "off" || (!content && enabled === undefined)) return children;
   if (!awake) {
     const own = (children.props as { onPointerEnter?: (event: ReactPointerEvent) => void }).onPointerEnter;
     return cloneElement(children as ReactElement<Props>, { onPointerEnter: (event: ReactPointerEvent) => { own?.(event); if (event.pointerType !== "touch") setAwake(true); } });

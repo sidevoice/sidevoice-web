@@ -54,8 +54,8 @@ afterEach(() => { localStorage.removeItem(FLOATING_CARD_KEY); vi.useRealTimers()
 test("the picture is the room's own stage tile and call bar, on the facts the room relays", () => {
   vi.useFakeTimers();
   const host = page("pip");
-  expect(document.querySelector(".picture-card .stage-tile[data-card]")).toHaveAttribute("data-mood", "speaking");
-  expect(litPart(document.querySelector(".stage-voice .vcap.agent:not(.meas)")!).played).toBe("Okay. I'll start with");
+  expect(document.querySelector(".picture-card .call-stage .stage-tile")).toHaveAttribute("data-mood", "speaking");
+  expect(litPart(document.querySelector(".stage-captions .vcap.agent")!).played).toBe("Okay. I'll start with");
   expect(screen.getByText("Laptop")).toBeInTheDocument();
   // The room's call bar, without its ⋮; what it asks the room for goes to the app as the card's commands.
   expect(document.querySelector(".picture-card #call-menu")).toBeNull();
@@ -79,8 +79,6 @@ test("just the avatar: its voice text is the lower third, docked under it in the
   expect(card).not.toBeNull();
   expect(card.querySelector<HTMLElement>(".paged-text")!.style.getPropertyValue("--paged-lines")).toBe("2");
   expect(litPart(card as HTMLElement).played).toBe("Okay. I'll start with");
-  // The lower third has no tail.
-  expect(document.querySelector(".balloon-tail")).toBeNull();
   // Its controls come out of a handle, shown by the pointer on the creature only.
   expect(document.querySelector(".avatar-dock")).toBeNull();
   cleanup();
@@ -297,11 +295,20 @@ test("the picture may be resized freely: a resized window of any shape is laid o
   expect(document.querySelector(".picture-card")).toHaveAttribute("data-sized");
 });
 
-test("the picture has no working badge over the creature: the stage's working line is the room's, not the card's", () => {
+test("the picture says the agent works as the call screen does: to assistive tech, with no badge over the creature", () => {
   page("pip", {}, { harness: { "fp-1|t-login": true }, history: [], karaokeState: null, botLive: false, workingSince: { "fp-1|t-login": 0 }, now: WORKING_SHOWN_AFTER_MS });
-  expect(document.querySelector(".picture-card .stage-tile[data-card]")).toHaveAttribute("data-mood", "working");
-  expect(screen.queryByText("Working…")).toBeNull();
-  expect(document.querySelector(".picture-card [role=status]")).toBeNull();
+  expect(document.querySelector(".picture-card .call-stage .stage-tile")).toHaveAttribute("data-mood", "working");
+  expect(document.querySelector(".picture-card .stage-tile [role=status]")).toHaveTextContent(translator("en")("stage.working"));
+});
+
+test("the picture's title is the call screen's, with no state line of its own; can't receive and reconnecting are said", () => {
+  const host = page("pip", {}, { people: [{ ...(ROOM.people as object[])[0], harness: "claude-code", engine: { label: "Opus", effort: "high" }, reach: { state: "holding" } }], botLive: false, karaokeState: null, history: [] });
+  expect(document.querySelector(".picture-card .stage-title h2 .stage-heading-name")).toHaveTextContent("Fix the slow login");
+  expect(document.querySelector(".picture-card .stage-model")).toHaveTextContent("Opus · high");
+  expect(document.querySelector(".picture-card .stage-title .stage-holding")).toHaveTextContent(translator("en")("state.holding"));
+  expect(document.querySelector(".picture-card .card-state")).toBeNull();
+  host.say({ reconnectShown: true });
+  expect(screen.getByText(translator("en")("card.reconnecting"))).toHaveAttribute("role", "status");
 });
 
 const expanded = () => document.querySelector(".floating-card")!.hasAttribute("data-expanded");
@@ -444,13 +451,13 @@ function overAt(node: Element, clientX: number, clientY: number) {
 const OFFLINE = { botLive: false, karaokeState: null, history: [],
   people: [{ thread_id: "t-login", title: "Fix the slow login", available: false, node: "fp-1", reach: { state: "offline" } }] };
 
-test.each(["pip", "card"])("%s: an offline agent shows its creature, in its offline look, and says it is offline", (format) => {
+test("the picture: an offline agent is the call screen's WANTED poster; the title card's creature wears its offline look, and the line says it", () => {
   vi.useFakeTimers();
-  page(format, {}, OFFLINE);
-  const creature = document.querySelector(".floating-card .sv-avatar")!;
-  expect(creature).toHaveAttribute("data-offline");
-  expect(creature).toHaveAttribute("data-avatar-state", "offline");
-  // The state line, with its icon, where the format has it.
+  page("pip", {}, OFFLINE);
+  expect(document.querySelector(".picture-card .stage-tile .stage-wanted")).not.toBeNull();
+  cleanup();
+  page("card", {}, OFFLINE);
+  expect(document.querySelector(".floating-card .sv-avatar")).toHaveAttribute("data-avatar-state", "offline");
   const line = document.querySelector(".floating-card .card-state")!;
   expect(line).toHaveAttribute("data-mood", "offline");
   expect(line).toHaveTextContent(translator("en")("state.offline"));
@@ -464,12 +471,6 @@ test("just the avatar: an offline agent is the stage's WANTED poster in the crea
   expect(document.querySelector(".avatar-figure .avatar-wanted[role=img] canvas")).not.toBeNull();
   expect(document.querySelector(".avatar-figure .sv-avatar")).toBeNull();
   expect(screen.getByRole("status")).toHaveTextContent(translator("en")("state.offline"));
-});
-
-test("the other formats' state line is the same for a listening agent", () => {
-  vi.useFakeTimers();
-  page("pip");
-  expect(document.querySelector(".card-heading .card-state")).toHaveAttribute("data-mood", "speaking");
 });
 
 // ---------- the avatar's column: its voice text centred on the creature (R13), the creature where it rests ----------

@@ -258,10 +258,10 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
       dragged.current = false;
       const target = event.target as Element;
       // A press anywhere in the card but in an open panel or on what opens it closes the panel.
-      if (panel && !target.closest(`.card-panel, .card-panel-card, .card-title, .card-devices, .card-conversations-button, .${PANEL_TOGGLE}`)) setPanel(null);
-      // Dragging from anywhere but a button (the title counts as card): past the threshold it moves the window.
+      if (panel && !target.closest(`.card-panel, .card-panel-card, .card-conversations-button, .${PANEL_TOGGLE}`)) setPanel(null);
+      // Dragging from anywhere but a button: past the threshold it moves the window.
       // The avatar's voice text is inert, as the room's are: a press on it moves nothing (its button acts).
-      if (event.button > 0 || target.closest("button:not(.card-title), .card-panel, .card-panel-card, .card-grip, .ui-popover, .avatar-voice")) return;
+      if (event.button > 0 || target.closest("button, .card-panel, .card-panel-card, .card-grip, .ui-popover, .avatar-voice")) return;
       drag.current = { x: event.screenX, y: event.screenY, moving: false, id: event.pointerId };
     },
     onPointerMove(event) {
@@ -293,11 +293,13 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
     onPointerCancel: (event) => endDrag(event),
     onClickCapture(event) {
       keyboardClick.current = event.detail === 0;
+      // The dock's buttons are the call screen's, which ask the room themselves: the click guard holds them here.
+      if (!free() && (event.target as Element).closest("#call-controls")) { event.stopPropagation(); event.preventDefault(); }
       // After "Cancel sending" (its pill goes with it) nothing of the card keeps focus, which would hold the controls out; from the
       // keyboard, focus goes to the microphone, the call's nearest control.
       if ((event.target as Element).closest(".vcap .turn-cancel")) {
         const keyboard = event.detail === 0;
-        setTimeout(() => { if (keyboard) card.current?.querySelector<HTMLElement>(".card-mute")?.focus(); else (document.activeElement as HTMLElement | null)?.blur(); });
+        setTimeout(() => { if (keyboard) card.current?.querySelector<HTMLElement>("#mute")?.focus(); else (document.activeElement as HTMLElement | null)?.blur(); });
       }
       if (keyboardClick.current) setTimeout(() => { keyboardClick.current = false; });
       if (dragged.current) { event.stopPropagation(); event.preventDefault(); dragged.current = false; }

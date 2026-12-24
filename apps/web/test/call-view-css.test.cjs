@@ -32,7 +32,7 @@ test("a short, wide window (a phone on its side) stands the notices, the band an
 
 test("a large text setting: the title, its machine and Can't receive grow as the stage's text does, and the band with them", () => {
   const body = (selector) => rules.find((rule) => rule.selector === selector).body;
-  for (const [selector, size] of [[".stage-title", "lg"], [".stage-title .stage-machine", "sm"], [".stage-holding", "sm"]])
+  for (const [selector, size] of [[".stage-title", "lg"], [".stage-machine", "sm"], [".stage-holding", "sm"]])
     assert.ok(body(selector).includes(`font-size: calc(var(--sv-font-${size}-base) * var(--sv-stage-text-scale, 1));`), selector);
   assert.match(body(".stage-band"), /(^|[\s;])min-height: var\(--sv-header-height\);/);
   assert.doesNotMatch(body(".stage-band"), /(^|[\s;])height:/);

@@ -76,7 +76,7 @@ const replying = (page, call) => page.evaluate((call) => {
   window.__cardListener(window.__cardState);
 }, call);
 
-const FORMATS = [["avatar", ".avatar-figure"], ["card", ".title-card .card-face"], ["pip", ".picture-stage"]];
+const FORMATS = [["avatar", ".avatar-figure"], ["card", ".title-card .card-face"], ["pip", ".picture-card .call-stage"]];
 
 for (const [format, creature] of FORMATS) {
   for (const expanded of format === "avatar" ? [false, true] : [false]) {

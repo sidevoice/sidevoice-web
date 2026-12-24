@@ -13,7 +13,7 @@ import { LISTEN_ONLY_WHY, useListenOnly, useMicSilent } from "./microphone-facts
 /* The lights of the call bar. Each one is a projection of the session store and nothing else
  * writes them: the runtime records the fact, React paints it. The microphone level is the one
  * exception, and it is not in the store — it changes with every reading, so the runtime writes it onto the page
- * itself (`--mic-level` on #mic-control, which the room's meter and the floating card's devices button's bars read). */
+ * itself (`--mic-level` on #mic-control, which the group's meter reads). */
 
 /* Skip what is sounding without saying anything: speaking over a reply to stop it also sends a message. Only this
  * device skips; the reply stays written. */
@@ -47,7 +47,8 @@ export function CaptionsButton() {
   );
 }
 
-export function MuteButton() {
+/** `description`: said after its name when nothing is wrong with it (the floating card: the shortcut that works from any app). */
+export function MuteButton({ description }: { description?: string }) {
   const mic = useRoomStore((state) => state.mic);
   const silent = useMicSilent();
   const t = translator();
@@ -62,7 +63,7 @@ export function MuteButton() {
   return (
     <Tooltip action content={shortcutTip(text, "mute", hint)}>
       <Button id="mute" variant="ghost" size="icon" className={cn("call-button", mic.holding && "holding")} aria-label={mic.label}
-        aria-description={silent ?? undefined} data-silent={silent ? true : undefined}
+        aria-description={silent ?? description} data-silent={silent ? true : undefined}
         aria-pressed={mic.pressed} disabled={mic.disabled} aria-keyshortcuts={keyShortcuts}
         onClick={() => window.sidevoiceActions?.toggleMic()}>
         <IconSwap show={mic.pressed ? "off" : "on"} faces={{ on: <MicrophoneIcon size={22} />, off: <MicrophoneOffIcon size={22} /> }} />
@@ -87,11 +88,9 @@ export function CallButton() {
   );
 }
 
-/** The microphone's pill (the room's: its group with the devices' caret and the level's meter; the floating card's: today's devices
- *  button and the microphone). Silent (useMicSilent), the microphone's button wears the warning; its tooltip and description say
- *  why. The room's call bar marks it with a dot on the button's rim and its icon dimmed (call-view.css "the silent microphone's
- *  mark on the room's bar"); the dot is this pill's `.mic-silent-mark`, in the page only while silent and unseen by a screen
- *  reader (the button's description says it). The floating card draws none of it: a warning ring round the button instead. */
+/** The microphone's group: the devices' caret, the level's meter and the microphone. Silent (useMicSilent), a dot on its rim and its icon
+ *  dimmed (call-view.css "the silent microphone's mark"); the dot is in the page only while silent and unseen by a screen reader: the
+ *  button's tooltip and description say why. */
 export function MicControl({ children }: { children: React.ReactNode }) {
   const mic = useRoomStore((state) => state.mic);
   const silent = useMicSilent();
