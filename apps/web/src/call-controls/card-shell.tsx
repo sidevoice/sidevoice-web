@@ -1,7 +1,8 @@
 /* The desktop card's plumbing with its host (CallCard.tsx lays the card out around it): the host's state, the pointer's
  * nearness, the click guard, the drag, the window's size, and the two panels — the conversation picker and the
  * devices. */
-import { useCallback, useEffect, useRef, useState, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
+import { useCallback, useEffect, useRef, useState, type FocusEvent as ReactFocusEvent, type ReactNode, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type RefObject } from "react";
+import { keyboardFocus } from "@sidevoice/ui";
 import { AgentLogo, ChevronIcon, MachinesIcon, MicrophoneIcon, SpeakerIcon, StateGlyph } from "@sidevoice/ui/icons";
 import { ConversationRows } from "../features/room/ConversationRows";
 import { StatusDot, Text } from "@sidevoice/ui/primitives";
@@ -17,7 +18,7 @@ export const SHOW_DELAY_MS = 120;
 export const HIDE_DELAY_MS = 500;
 /** A panel left open closes this long after the pointer leaves. */
 export const PANEL_CLOSE_MS = 2500;
-/** Right after the card changes size (the app may move its window under the pointer), its buttons ignore clicks. */
+/** Right after the card changes size (the app may move its window under the pointer), and right after it appears, its buttons ignore clicks. */
 export const CLICK_GUARD_MS = 350;
 /** More than this many pixels between pressing and releasing is a drag, not a click. */
 export const DRAG_THRESHOLD_PX = 4;
@@ -96,6 +97,7 @@ export interface CardShell {
   relayout(): void;
   handlers: {
     onPointerEnter(): void; onPointerLeave(): void;
+    onFocus(event: ReactFocusEvent<HTMLDivElement>): void; onBlur(event: ReactFocusEvent<HTMLDivElement>): void;
     onPointerDown(event: ReactPointerEvent<HTMLDivElement>): void; onPointerMove(event: ReactPointerEvent<HTMLDivElement>): void;
     onPointerUp(event: ReactPointerEvent<HTMLDivElement>): void; onPointerCancel(event: ReactPointerEvent<HTMLDivElement>): void;
     onClickCapture(event: ReactMouseEvent): void;
@@ -110,6 +112,7 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
   const [domInside, setDomInside] = useState(false);
   const [panel, setPanel] = useState<Panel>(null);
   const guardUntil = useRef(0);
+  const appearingUntil = useRef(0);
   const drag = useRef<{ x: number; y: number; moving: boolean; id: number } | null>(null);
   const dragged = useRef(false);
 
@@ -121,6 +124,7 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
   // let go. Escape folds at once. A drag puts it away. A tap on the creature (a touch has no hover) brings it out too.
   const [aim, setAim] = useState<"none" | "creature" | "card">("none");
   const [opened, setOpened] = useState(false);
+  // In every format: the keyboard's focus in the card (the title card's dock comes out for it, and is then reached with Tab).
   const [focusIn, setFocusIn] = useState(false);
   // A tap on the creature (a touch, which has no hover) holds the card open until the next tap, Escape, a drag or a click outside.
   const [tapped, setTapped] = useState(false);
@@ -135,7 +139,7 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
   }, [zones, dragging, wantOpen, opened]);
   const held = useDelayed(zones && (state.alwaysExpanded || panel !== null), 0, HIDE_DELAY_MS);
   const open = zones && !dragging && !escaped && (held || opened || focusIn || tapped);
-  const expanded = zones ? open : state.alwaysExpanded || hovered || panel !== null;
+  const expanded = zones ? open : state.alwaysExpanded || hovered || panel !== null || focusIn;
   const zone = {
     aim: useCallback((next: "none" | "creature" | "card") => {
       if (draggingNow.current) return;
@@ -233,6 +237,19 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
   // Appearing is a change too (the pointer may have just come onto the card).
   useEffect(() => { if (expanded) guardUntil.current = Math.max(guardUntil.current, Date.now() + CLICK_GUARD_MS); }, [expanded]);
 
+  // The card itself appearing under a pointer that was already there: whatever was about to be pressed was not on it. As it is first
+  // drawn, and as its window is shown (the app keeps the page loaded in a hidden one). Never as the pointer arrives.
+  useEffect(() => {
+    const appears = () => {
+      if (document.visibilityState !== "visible") return;
+      appearingUntil.current = Date.now() + CLICK_GUARD_MS;
+      guardUntil.current = Math.max(guardUntil.current, appearingUntil.current);
+    };
+    appears();
+    document.addEventListener("visibilitychange", appears);
+    return () => document.removeEventListener("visibilitychange", appears);
+  }, []);
+
   // The click guard is for a pointer landing on controls that just appeared; a key press is never that (spec §2.4).
   const keyboardClick = useRef(false);
   const free = () => keyboardClick.current || Date.now() >= guardUntil.current;
@@ -254,6 +271,9 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
   const handlers: CardShell["handlers"] = {
     onPointerEnter: () => setDomInside(true),
     onPointerLeave: () => { setDomInside(false); if (zones) setAim("none"); },
+    // The avatar's own parts say it for themselves (CallCard AvatarCard).
+    onFocus: (event) => { if (!zones && keyboardFocus(event.target)) setFocusIn(true); },
+    onBlur: (event) => { if (!zones && !event.currentTarget.contains(event.relatedTarget)) setFocusIn(false); },
     onPointerDown(event) {
       dragged.current = false;
       const target = event.target as Element;
@@ -293,9 +313,11 @@ export function useCardShell(host: CallControlsHost, state: CallControlsState, r
     onPointerCancel: (event) => endDrag(event),
     onClickCapture(event) {
       keyboardClick.current = event.detail === 0;
-      // The title card's dock comes out under the pointer, and its buttons are the call screen's, which ask the room themselves: the
-      // click guard holds them here. The picture's is always out: a press on it is never held.
-      if (!free() && (event.target as Element).closest(".title-card #call-controls")) { event.stopPropagation(); event.preventDefault(); }
+      // The dock's buttons are the call screen's, which ask the room themselves: the click guard holds them here. The title card's
+      // comes out under the pointer; the picture's is always out, so only the card's appearing holds a press on it.
+      const dock = (event.target as Element).closest("#call-controls");
+      const held = dock?.closest(".title-card") ? !free() : !keyboardClick.current && Date.now() < appearingUntil.current;
+      if (dock && held) { event.stopPropagation(); event.preventDefault(); }
       // After "Cancel sending" (its pill goes with it) nothing of the card keeps focus, which would hold the controls out; from the
       // keyboard, focus goes to the microphone, the call's nearest control.
       if ((event.target as Element).closest(".vcap .turn-cancel")) {

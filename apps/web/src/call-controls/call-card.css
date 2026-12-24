@@ -118,15 +118,17 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 .floating-card .card-call-bar .call-actions { grid-row: 1; }
 /* (the dock's lift stays inside the card) */
 .picture-card, .title-card { container: card / inline-size; overflow: clip; }
+/* (40px at the least: the microphone's icon and its meter fit no narrower button, e2e/card-dock.spec.mjs) */
 @container card (max-width: 439px) { .floating-card .card-call-bar { --sv-call-button: 40px; } }
-@container card (max-width: 369px) { .floating-card .card-call-bar { --sv-call-button: 36px; } }
 
 /* ---------- A1: the title card ---------- */
 .title-card { position: relative; width: var(--card-w); --face: 64px; }
 .floating-card[data-size=s] .title-card { --face: 56px; }
 .floating-card[data-size=l] .title-card { --face: 76px; }
 .card-face { position: relative; flex: none; width: var(--face); height: var(--face); }
-.card-face .sv-avatar { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Drawn stepped back as far as its acts need, on nothing: its picture reaches into the card's own padding, so the creature is as large
+ * as its row allows. */
+.card-face .sv-avatar { position: absolute; inset: -10px; width: auto; height: auto; pointer-events: none; }
 /* What is happening: the state's icon in the state's colour (StateGlyph, ui/styles/components.css: the `--sv-state-*` tokens), then its words in the card's
    ink, never tinted. Resting, present and reconnecting have no icon: the plain dot, the idle grey. */
 .card-state { display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12px; font-weight: var(--sv-weight-semibold); white-space: nowrap; }
@@ -138,7 +140,7 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 .card-corner { position: absolute; z-index: 2; top: 6px; right: 8px; }
 .title-card .stage-heading-name { padding-right: 60px; }
 /* The controls come under the row: the devices open under them, their chevron pointing there. */
-.title-card .card-call-bar { margin-top: 10px; padding: 0; }
+.title-card .card-call-bar { margin-top: 8px; padding: 0; }
 .title-card .audio-devices-toggle .audio-chevron { transform: none; }
 .title-card .audio-devices-toggle[aria-expanded=true] .audio-chevron { transform: rotate(180deg); }
 
@@ -160,12 +162,26 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 /* One box, as the call screen: its band, its stage and its dock. */
 .picture-card { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: var(--card-w); }
 .picture-card .stage-band { align-items: start; gap: 8px; min-height: 0; padding: 10px 10px 0 14px; }
-.picture-card .stage-holding { inset-inline-start: 10px; margin-top: 4px; max-width: calc(100% - 20px); }
+/* Under the title and in one line, whatever the reason says: the creature is right below it. */
+.picture-card .stage-holding { display: flex; gap: .4em; inset-inline-start: 10px; margin-top: 4px; max-width: calc(100% - 20px); white-space: nowrap; }
+.picture-card .stage-holding-line { flex: none; }
+.picture-card .stage-holding-why { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The call coming back: the idle dot's grey, and nothing drawn while it is not. */
+.card-reconnecting { --note-tint: var(--sv-state-idle); }
+.card-reconnecting:empty { padding: 0; }
 .picture-card .call-stage { aspect-ratio: 16 / 9; padding: 0 10px; }
 .picture-card[data-sized] { height: var(--card-h); grid-template-rows: auto minmax(0, 1fr) auto; }
 .picture-card[data-sized] .call-stage { aspect-ratio: auto; }
-/* The tile at the desktop's 16:9 whatever the window's width (the room's phone rules key on the viewport). */
-.picture-card .stage-tile[data-mood] { --stage-ratio: 16 / 9; }
+/* The tile is the call screen's on a desktop whatever the window's width (its phone rules key on the viewport). */
+.picture-card .stage-tile[data-mood] { --stage-ratio: 9 / 16, 21 / 9; }
+/* Small, the creature takes the room the call screen leaves around it: its tile starts behind the band and runs a quarter of its height
+ * down behind the words (the framing keeps that empty under its feet), which stand nearer the dock. In a tall window the tile grows no
+ * further than its portrait shape, and the creature and its words stand together in the middle. */
+.picture-card .call-stage { justify-content: center; }
+.picture-card .stage-slot { max-height: calc(100cqw * 16 / 9); margin-block: -16px calc(-1 * min((100cqh - 60px) / 3, 44cqw)); }
+.picture-card .stage-captions { margin-block-end: max(var(--sv-space-2), 5cqh); }
+/* The poster stands clear of the line under the title (the scene is drawn at --k of its size). */
+.picture-card .stage-slot .stage-wanted { inset-block: calc(44px / var(--k, 1)) 25%; }
 /* The grip, in the corner toward the screen's middle, near the pointer. */
 .card-grip { position: absolute; z-index: 4; width: 16px; height: 16px; opacity: 0; cursor: nwse-resize;
   background: linear-gradient(135deg, transparent 46%, var(--sv-text-muted) 46% 54%, transparent 54%),
@@ -247,6 +263,8 @@ body { font: 13px/1.35 var(--sv-font-sans); -webkit-font-smoothing: antialiased;
 .floating-card[data-dragging] .avatar-control { opacity: 0; pointer-events: none; transition: none; }
 /* Hanging up is the call's own red, as on the dock (call-view.css #connect.joined). */
 .avatar-control[data-control="hangup"] { --sv-danger-fill: var(--sv-hang-up); --sv-danger-fill-hover: var(--sv-hang-up-hover); --sv-on-danger-fill: var(--sv-on-hang-up); }
+/* Captions on is the soft violet it is on the dock (call-view.css #captions-toggle). */
+.avatar-control[data-control="captions"] [aria-pressed="true"] { --sv-button-secondary-bg: var(--sv-accent-soft); --sv-button-secondary-hover: var(--sv-accent-soft-hover); --sv-button-secondary-active: var(--sv-accent-soft-active); --b-fg: var(--sv-accent-text); }
 /* A dot on a button's top end corner (an unread conversation, a silent microphone: the dock's amber), on its rim. */
 .avatar-control-dot { position: absolute; top: -1px; inset-inline-end: -1px; pointer-events: none; }
 .avatar-control-dot[data-corner=foot] { top: auto; bottom: -1px; }

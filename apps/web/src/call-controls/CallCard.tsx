@@ -18,7 +18,7 @@
  * plumbing are card-shell.tsx. */
 import { useEffect, useLayoutEffect, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { ChevronIcon, CloseIcon, ConversationsIcon, MicrophoneOffIcon, OpenAppIcon, SettingsIcon, StateGlyph, type StateGlyphKind } from "@sidevoice/ui/icons";
-import { Heading, IconButton, StatusDot, TooltipProvider, VisuallyHidden } from "@sidevoice/ui/primitives";
+import { Heading, IconButton, StatusDot, Text, TooltipProvider } from "@sidevoice/ui/primitives";
 import { VoiceBars } from "../features/conversation/VoiceBars";
 import { CLICK_GUARD_MS, ConversationPicker, DevicePicker, PANEL_TOGGLE, useCardShell, useDelayed, useHostState, useWave, type CardShell } from "./card-shell";
 import { hasUnread, moodText } from "../features/call/conversation-state";
@@ -155,14 +155,15 @@ function Conversations({ state, shell, t }: { state: CallControlsState; shell: C
   );
 }
 
-/** The call screen's title, its button's place taken by the conversations control. */
+/** The call screen's title, its button's place taken by the conversations control. No tooltip for a name cut short: the pointer rests
+ *  on it to drag the card, and the bubble would cover what is under it. */
 function CardTitle({ state, shell, t }: { state: CallControlsState; shell: CardShell; t: Translate }) {
   const stage = useStageConversation();
-  return <Heading level={2}><span className="stage-heading" translate="no">
+  return <TooltipProvider off><Heading level={2}><span className="stage-heading" translate="no">
     <HeadingWords title={stage.title || state.call.title} row={stage.row ?? state.call.participants.find((row) => row.selected)}>
       <ConversationsButton state={state} shell={shell} t={t} />
     </HeadingWords>
-  </span></Heading>;
+  </span></Heading></TooltipProvider>;
 }
 
 /** × (always), and near the pointer the gear (Settings → Floating card) and "open Sidevoice". */
@@ -245,7 +246,7 @@ function TitleCard({ state, shell, t }: { state: CallControlsState; shell: CardS
 
       {/* The dock, its buttons' names alone: a tooltip would cover the card. */}
       {expanded && <TooltipProvider off>
-        <CardCallBar micDescription={state.muteShortcut ? t("card.shortcut", { action: muteLabel, shortcut: state.muteShortcut }) : undefined}
+        <CardCallBar flat micDescription={state.muteShortcut ? t("card.shortcut", { action: muteLabel, shortcut: state.muteShortcut }) : undefined}
           devices={<DevicesCaret className={PANEL_TOGGLE} aria-expanded={panel === "devices"} aria-label={t("card.devices")} disabled={!call.devices}
             onClick={() => setPanel(panel === "devices" ? null : "devices")} />} />
       </TooltipProvider>}
@@ -267,6 +268,14 @@ function ResizeGrip({ host, place }: { host: CallControlsHost; place: Place }) {
     onPointerCancel={() => { if (active.current === null) return; active.current = null; host.resize!("end", edge); }} />;
 }
 
+/** The call coming back, said and shown where "can't receive" goes, in its place: the title card's line. Its element is always there, so
+ *  what comes into it is read out. */
+function Reconnecting({ on, t }: { on: boolean; t: Translate }) {
+  return <Text className="stage-holding card-reconnecting" announce="polite">
+    {on && <Text as="span" className="stage-holding-line"><StatusDot kind="idle" size="sm" />{t("card.reconnecting")}</Text>}
+  </Text>;
+}
+
 function PictureCard({ host, state, shell, place, open, sized, t }: { host: CallControlsHost; state: CallControlsState; shell: CardShell; place: Place; open: OpenSide; sized: boolean; t: Translate }) {
   const stage = useStageConversation();
   return (
@@ -274,14 +283,13 @@ function PictureCard({ host, state, shell, place, open, sized, t }: { host: Call
       <header className="stage-band">
         <div className="stage-title">
           <CardTitle state={state} shell={shell} t={t} />
-          {stage.mood === "holding" && <StageHolding stage={stage} t={t} />}
+          <Reconnecting on={state.call.busy} t={t} />
+          {stage.mood === "holding" && !state.call.busy && <StageHolding stage={stage} t={t} />}
         </div>
         <CardActions shell={shell} t={t} />
         {sized && open === "down" && shell.panel && <PanelCard state={state} shell={shell} t={t} />}
       </header>
       <div className="call-stage"><StageTile card /></div>
-      {/* The call screen shows a call coming back by its button's breath alone; here it is said as well, always there so it is read. */}
-      <VisuallyHidden announce="polite">{state.call.busy ? t("card.reconnecting") : ""}</VisuallyHidden>
       <CardCallBar />
       <ResizeGrip host={host} place={place} />
     </div>

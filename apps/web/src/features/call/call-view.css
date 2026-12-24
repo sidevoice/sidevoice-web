@@ -90,6 +90,8 @@
 .call-bar .controls { grid-column: 2; grid-row: 1; display: grid; grid-template-rows: minmax(var(--sv-space-5), auto) auto; justify-items: center; row-gap: var(--sv-space-2); min-width: 0; }
 .call-bar .call-actions { grid-row: 2; display: flex; align-items: center; gap: var(--sv-space-1); padding: var(--sv-space-2);
   border: 1px solid var(--sv-hairline); border-radius: calc(var(--dock-corner) + var(--sv-space-2)); background: var(--sv-surface-raised); box-shadow: var(--sv-shadow-md); }
+/* The title card's: the buttons on the card, no tray in it (CardCallBar `flat`). */
+.call-bar[data-flat] .call-actions { padding: 0; border: 0; background: none; box-shadow: none; }
 /* Centred, its dot inline with the first line however many lines it takes. */
 .join-status { grid-row: 1; align-self: end; max-width: min(100%, 30rem); font-size: var(--sv-font-xs); line-height: calc(1rem * var(--sv-line-k, 1)); font-weight: var(--sv-weight-semibold); text-align: center; color: var(--sv-text-muted); }
 /* The step's dot: a StatusDot sm in the accent, blinking while the step goes on; only its place in the line is here. */
@@ -340,6 +342,6 @@
  * behind the words, which stay in the ink. */
 /* Hung from the band under the name: it moves neither the creature nor its words as it comes and goes. */
 .stage-holding { position: absolute; top: 100%; inset-inline-start: -.35em; display: grid; justify-items: start; gap: .25em; max-width: min(100%, 32em); margin: 0; padding: .35em .7em; border-radius: var(--sv-radius-lg, 14px);
-  background: color-mix(in srgb, var(--sv-state-attention) 16%, var(--sv-surface)); color: var(--sv-text); font-size: calc(var(--sv-font-sm-base) * var(--sv-stage-text-scale, 1)); line-height: 1.35em; font-weight: var(--sv-weight-semibold); text-align: start; }
+  background: color-mix(in srgb, var(--note-tint, var(--sv-state-attention)) 16%, var(--sv-surface)); color: var(--sv-text); font-size: calc(var(--sv-font-sm-base) * var(--sv-stage-text-scale, 1)); line-height: 1.35em; font-weight: var(--sv-weight-semibold); text-align: start; }
 .stage-holding-line { display: inline-flex; align-items: center; gap: .4em; }
 .stage-holding-why { font-size: 1em; font-weight: var(--sv-weight-regular); color: var(--sv-text-muted); overflow-wrap: anywhere; }

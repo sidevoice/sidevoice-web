@@ -72,10 +72,11 @@ export function CallToolbar() {
   );
 }
 
-/* The same dock on the desktop app's floating card, small (call-card.css): no ⋮ (nothing of it belongs on a card) and no join line. */
-export function CardCallBar(props: { devices?: ReactNode; micDescription?: string }) {
+/* The same dock on the desktop app's floating card, small (call-card.css): no ⋮ (nothing of it belongs on a card) and no join line.
+ * `flat`: its buttons on the card itself, with no tray (a card that is little more than the dock). */
+export function CardCallBar({ flat, ...props }: { flat?: boolean; devices?: ReactNode; micDescription?: string }) {
   return (
-    <footer className="call-bar card-call-bar">
+    <footer className="call-bar card-call-bar" data-flat={flat || undefined}>
       <div className="controls" id="call-controls"><Dock {...props} /></div>
     </footer>
   );

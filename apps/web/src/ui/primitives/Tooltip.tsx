@@ -20,6 +20,9 @@ export function TooltipProvider({ children, off }: PropsWithChildren<{ off?: boo
   </Provided.Provider>;
 }
 
+/** Whether tooltips are off here (TooltipProvider `off`). */
+export const useTooltipsOff = () => useContext(Provided) === "off";
+
 export function OverlayPortalProvider({ container, children }: PropsWithChildren<{ container: HTMLElement | null }>) {
   return <OverlayPortalContext.Provider value={container}>{children}</OverlayPortalContext.Provider>;
 }

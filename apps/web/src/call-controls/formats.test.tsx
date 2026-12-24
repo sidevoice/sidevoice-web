@@ -1,6 +1,6 @@
 import { act, cleanup, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { CallCard, CLICK_GUARD_MS, SHOW_DELAY_MS } from "./CallCard";
+import { CallCard, CLICK_GUARD_MS, HIDE_DELAY_MS, SHOW_DELAY_MS } from "./CallCard";
 import { createCardRoom } from "./card-room";
 import type { CallControlsHost, CallControlsState } from "./host";
 import { RoomProvider } from "../app/RoomProvider";
@@ -75,6 +75,75 @@ test("the picture's call bar was already there when the pointer arrived: a press
   act(() => { vi.advanceTimersByTime(SHOW_DELAY_MS + 10); });
   fireEvent.click(screen.getByRole("button", { name: "Skip what is playing" }), { detail: 1 });
   expect(host.run).toHaveBeenCalledWith({ command: "skip-reply" });
+});
+
+test("the picture appearing under a pointer that was already there: a press just then does nothing, on each appearing; the keyboard's always lands", () => {
+  vi.useFakeTimers();
+  const host = page("pip", { pointerInside: true });
+  const skip = screen.getByRole("button", { name: "Skip what is playing" });
+  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS - 10); });
+  fireEvent.click(skip, { detail: 1 });
+  expect(host.run).not.toHaveBeenCalled();
+  fireEvent.click(skip, { detail: 0 });
+  expect(host.run).toHaveBeenCalledTimes(1);
+  act(() => { vi.advanceTimersByTime(20); });
+  fireEvent.click(skip, { detail: 1 });
+  expect(host.run).toHaveBeenCalledTimes(2);
+  // The app keeps the card's page in a hidden window between one showing and the next.
+  const visibility = vi.spyOn(document, "visibilityState", "get");
+  visibility.mockReturnValue("hidden"); fireEvent(document, new Event("visibilitychange"));
+  act(() => { vi.advanceTimersByTime(60_000); });
+  visibility.mockReturnValue("visible"); fireEvent(document, new Event("visibilitychange"));
+  fireEvent.click(skip, { detail: 1 });
+  expect(host.run).toHaveBeenCalledTimes(2);
+  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
+  fireEvent.click(skip, { detail: 1 });
+  expect(host.run).toHaveBeenCalledTimes(3);
+  visibility.mockRestore();
+});
+
+test.each(["pip", "card"])("a title cut short opens no tooltip over the card's buttons, and is no stop for Tab: %s", (format) => {
+  vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(300);
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(120);
+  page(format);
+  const name = document.querySelector<HTMLElement>(".stage-heading-name > span")!;
+  expect(name).toHaveAttribute("data-cut");
+  expect(name).not.toHaveAttribute("tabindex");
+  act(() => name.focus());
+  fireEvent.pointerMove(name, { pointerType: "mouse" });
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  vi.restoreAllMocks();
+});
+
+test("the title card's dock comes out for the keyboard: from its first control, Tab goes on to mute and hang up; it folds as focus leaves", () => {
+  vi.useFakeTimers();
+  const host = page("card", { pointerInside: false });
+  expect(document.querySelector("#call-controls")).toBeNull();
+  fireEvent.keyDown(document, { key: "Tab" });
+  const first = screen.getByRole("button", { name: /^Conversations/ });
+  act(() => first.focus());
+  const mute = document.querySelector<HTMLElement>("#call-controls #mute")!;
+  // After what has the focus, in the page's order: Tab reaches it.
+  expect(first.compareDocumentPosition(mute) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  act(() => mute.focus());
+  fireEvent.click(mute, { detail: 0 });
+  expect(host.run).toHaveBeenCalledWith({ command: "toggle-mute" });
+  act(() => document.querySelector<HTMLElement>("#call-controls #connect")!.focus());
+  expect(document.querySelector("#call-controls")).not.toBeNull();
+  act(() => (document.activeElement as HTMLElement).blur());
+  expect(document.querySelector("#call-controls")).toBeNull();
+});
+
+test("a press of the pointer on the title card holds nothing out: it folds as the pointer leaves", () => {
+  vi.useFakeTimers();
+  const host = page("card", { pointerInside: true });
+  act(() => { vi.advanceTimersByTime(SHOW_DELAY_MS + CLICK_GUARD_MS + 10); });
+  document.documentElement.dataset.input = "pointer";
+  act(() => screen.getByRole("button", { name: "Hide captions" }).focus());
+  host.point(false);
+  act(() => { vi.advanceTimersByTime(HIDE_DELAY_MS + 10); });
+  expect(document.querySelector("#call-controls")).toBeNull();
+  delete document.documentElement.dataset.input;
 });
 
 test("just the avatar: its voice text is the lower third, docked under it in the screen's upper half, over it in the lower half", () => {
@@ -313,14 +382,24 @@ test("the picture says the agent works as the call screen does: to assistive tec
   expect(document.querySelector(".picture-card .stage-tile [role=status]")).toHaveTextContent(translator("en")("stage.working"));
 });
 
-test("the picture's title is the call screen's, with no state line of its own; can't receive and reconnecting are said", () => {
+test("the picture's title is the call screen's, with no state line of its own; can't receive and reconnecting are shown under it, one at a time", () => {
   const host = page("pip", {}, { people: [{ ...(ROOM.people as object[])[0], harness: "claude-code", engine: { label: "Opus", effort: "high" }, reach: { state: "holding" } }], botLive: false, karaokeState: null, history: [] });
   expect(document.querySelector(".picture-card .stage-title h2 .stage-heading-name")).toHaveTextContent("Fix the slow login");
   expect(document.querySelector(".picture-card .stage-model")).toHaveTextContent("Opus · high");
-  expect(document.querySelector(".picture-card .stage-title .stage-holding")).toHaveTextContent(translator("en")("state.holding"));
+  const lines = () => [...document.querySelectorAll(".picture-card .stage-title .stage-holding-line")].map((line) => line.textContent);
+  expect(lines()).toEqual([translator("en")("state.holding")]);
   expect(document.querySelector(".picture-card .card-state")).toBeNull();
+  // Its live region is there before it says anything, so it is read out as well as seen.
+  const region = document.querySelector<HTMLElement>(".picture-card .card-reconnecting")!;
+  expect(region).toHaveAttribute("role", "status");
+  expect(region).toBeEmptyDOMElement();
   host.say({ reconnectShown: true });
-  expect(screen.getByText(translator("en")("card.reconnecting"))).toHaveAttribute("role", "status");
+  expect(lines()).toEqual([translator("en")("card.reconnecting")]);
+  expect(region).toHaveTextContent(translator("en")("card.reconnecting"));
+  expect(region.querySelector(".ui-dot")).not.toBeNull();
+  expect(screen.getByText(translator("en")("card.reconnecting")).closest(".sr-only")).toBeNull();
+  host.say({ reconnectShown: false });
+  expect(lines()).toEqual([translator("en")("state.holding")]);
 });
 
 const expanded = () => document.querySelector(".floating-card")!.hasAttribute("data-expanded");
