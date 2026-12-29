@@ -14,6 +14,9 @@
 
 # sidevoice-web
 
+Talk to your AI agents instead of reading them. [Sidevoice](https://sidevoice.ai) is open source, local-first voice
+for AI agents. [Download the app](https://sidevoice.ai/#install).
+
 Reading your AI agent's plans, diffs and summaries all day is tiring. **Sidevoice** turns the conversation you
 already have with your agent into a voice call. The agent keeps its context and keeps writing as usual; it also
 speaks its replies, and you answer by voice and can interrupt it — from the sofa or on a walk, not only at your desk.
@@ -41,7 +44,7 @@ reach its machine directly, since the relay for reaching it from outside your ne
 Beta. What works today:
 
 - Pairing with a machine through a one-time code, and calls with its conversations.
-- Speaking with turn detection on the machine, interrupting the agent mid-sentence, and typing alongside voice.
+- Speaking with turn detection on the device, interrupting the agent mid-sentence, and typing alongside voice.
 - Transcription and speech on the device itself, or through a provider (OpenAI, ElevenLabs) with your own key,
   chosen per device by model.
 - Several devices in the same conversation at once.
