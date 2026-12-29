@@ -9,7 +9,6 @@
   <a href="https://github.com/sidevoice/sidevoice-web/actions/workflows/release.yml"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/ci/sidevoice/sidevoice-web.svg?variant=secondary&size=sm&workflow=release.yml&branch=main&mode=dark" /><img alt="build status" src="https://shieldcn.dev/github/ci/sidevoice/sidevoice-web.svg?variant=secondary&size=sm&workflow=release.yml&branch=main&mode=light" /></picture></a>
   <a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/github/license/sidevoice/sidevoice-web.svg?variant=secondary&size=sm&mode=dark" /><img alt="licence" src="https://shieldcn.dev/github/license/sidevoice/sidevoice-web.svg?variant=secondary&size=sm&mode=light" /></picture></a>
   <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/node-22+.svg?variant=secondary&size=sm&logo=nodedotjs&mode=dark" /><img alt="requires Node.js 22 or newer" src="https://shieldcn.dev/badge/node-22+.svg?variant=secondary&size=sm&logo=nodedotjs&mode=light" /></picture>
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://shieldcn.dev/badge/status-beta.svg?variant=secondary&size=sm&mode=dark" /><img alt="status: beta" src="https://shieldcn.dev/badge/status-beta.svg?variant=secondary&size=sm&mode=light" /></picture>
 </p>
 
 # sidevoice-web
@@ -41,7 +40,7 @@ reach its machine directly, since the relay for reaching it from outside your ne
 
 ## Status
 
-Beta. What works today:
+What works today:
 
 - Pairing with a machine through a one-time code, and calls with its conversations.
 - Speaking with turn detection on the device, interrupting the agent mid-sentence, and typing alongside voice.
