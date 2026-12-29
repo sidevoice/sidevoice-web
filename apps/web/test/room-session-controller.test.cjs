@@ -2926,9 +2926,9 @@ test('A voice try only listens, whichever voice says it: the microphone is never
   voice.said.at(-1).step({type:'done',outcome});
   return tried;
  };
- // OpenAI's two voices and this device's: the voice is asked for the output half alone, with the model as chosen, the
+ // A provider's voices and this device's: the voice is asked for the output half alone, with the model as chosen, the
  // sentence is said, nobody routes the microphone (the call has none), and each ends with the call stopped.
- for(const draft of [{catalog:'openai',model:'tts-1',voice:null,speed:1},{catalog:'openai',model:'tts-1-hd',voice:null,speed:1},{catalog:'local',model:'kokoro-82m-v1.0',voice:null,speed:1}]){
+ for(const draft of [{catalog:'elevenlabs',model:'eleven_flash_v2_5',voice:null,speed:1},{catalog:'elevenlabs',model:'eleven_v3',voice:null,speed:1},{catalog:'local',model:'kokoro-82m-v1.0',voice:null,speed:1}]){
   voice.calls.length=0;
   await said(draft,{status:'heard'});
   assert.equal(voice.calls[0][0],'start');
@@ -2942,10 +2942,10 @@ test('A voice try only listens, whichever voice says it: the microphone is never
  assert.deepEqual([...voice.routes],[],'no voice try took the microphone');
  assert.equal(voice.routed,null);
  // The provider refusing is its own message, never that the sentence was not heard to its end.
- const key=await said({catalog:'openai',model:'tts-1',voice:null,speed:1},{status:'not-played',reason:'failed',code:'credential-rejected'}).then(()=>null,error=>plain(error));
+ const key=await said({catalog:'elevenlabs',model:'eleven_flash_v2_5',voice:null,speed:1},{status:'not-played',reason:'failed',code:'credential-rejected'}).then(()=>null,error=>plain(error));
  assert.equal(key.code,'credential-rejected');
  assert.match(key.words.text,/didn.t accept the key/);
- const quota=await said({catalog:'openai',model:'tts-1',voice:null,speed:1},{status:'not-played',reason:'failed',code:'provider-quota'}).then(()=>null,error=>plain(error));
+ const quota=await said({catalog:'elevenlabs',model:'eleven_flash_v2_5',voice:null,speed:1},{status:'not-played',reason:'failed',code:'provider-quota'}).then(()=>null,error=>plain(error));
  assert.match(quota.words.text,/out of credit/);
  // A key without a permission, and a plan without the voice, are not "the key was not accepted" either.
  const permission=await said({catalog:'elevenlabs',model:'eleven_flash_v2_5',voice:null,speed:1},{status:'not-played',reason:'failed',code:'permission-missing'}).then(()=>null,error=>plain(error));
@@ -2955,7 +2955,7 @@ test('A voice try only listens, whichever voice says it: the microphone is never
  assert.equal(plan.code,'plan-not-allowed');
  assert.match(plan.words.text,/plan doesn.t allow/);
  // Cut short by the voice itself, it is the try's own sentence.
- const cut=await said({catalog:'openai',model:'tts-1',voice:null,speed:1},{status:'heard-up-to',heard_chars:2,reason:'barge-in'}).then(()=>null,error=>plain(error));
+ const cut=await said({catalog:'elevenlabs',model:'eleven_flash_v2_5',voice:null,speed:1},{status:'heard-up-to',heard_chars:2,reason:'barge-in'}).then(()=>null,error=>plain(error));
  assert.equal(cut.code,'trial-not-heard');
  assert.match(cut.words.text,/did not play to its end/);
  assert.deepEqual([...voice.routes],[]);

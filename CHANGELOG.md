@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.41.1](https://github.com/sidevoice/sidevoice-web/compare/v0.41.0...v0.41.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **settings:** offer OpenAI for transcription only ([#722](https://github.com/sidevoice/sidevoice-web/issues/722))
+
 ## [0.41.0](https://github.com/sidevoice/sidevoice-web/compare/v0.40.1...v0.41.0) (2026-12-24)
 
 

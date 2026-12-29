@@ -31,7 +31,7 @@ function Room({ keys, catalogs, inUse = false, children }: { keys: Provider[]; c
       inApp: false,
       providerKeys: Object.fromEntries(keys.map((key) => [key, true])),
       voiceCatalogue: { state: "ready", error: "", catalogs },
-      voiceSettings: inUse ? { ...settings, stt: { ...settings.stt, catalog: "openai", model: "gpt-4o-transcribe" }, tts: { ...settings.tts, catalog: "openai", model: "gpt-4o-mini-tts" } } : settings,
+      voiceSettings: inUse ? { ...settings, stt: { ...settings.stt, catalog: "openai", model: "gpt-4o-transcribe" } } : settings,
     } as never);
     return store;
   });
