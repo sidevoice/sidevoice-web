@@ -2,7 +2,7 @@ import { useContext, useEffect, useRef, useState, type KeyboardEvent } from "rea
 import { RoomStoreContext, useRoomStore } from "../../state/room-store";
 import { Alert, Badge, Button, IconButton, Input, Section, type Status, statusTone, Text, VisuallyHidden, Group, RowPart } from "@sidevoice/ui/primitives";
 import { CloseIcon, LinkIcon, ProviderLogo, RefreshIcon, ReplaceKeyIcon, SearchIcon, UnlinkIcon, WarningIcon } from "@sidevoice/ui/icons";
-import { remoteProviders } from "../../services/voice-settings.js";
+import { PROVIDER_OFFERS, remoteProviders } from "../../services/voice-settings.js";
 import type { CatalogView } from "../../services/model-catalogs.js";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { catalogueShown } from "./ModelSetup";
@@ -34,13 +34,10 @@ const STATUS: Record<KeyState, Status> = {
  *  the provider again. */
 const REPLACE_FOR: ReadonlySet<KeyState> = new Set(["rejected", "permission", "unreadable"]);
 
-/** What each known provider offers, in its own order (it lists nothing until it has a key). */
-const OFFERS: Record<string, ("stt" | "tts")[]> = { openai: ["stt", "tts"], elevenlabs: ["tts", "stt"] };
-
 /** What a provider offers, in one short line ("Transcription · Voice"): known, else from the models it lists. */
 function usedFor(provider: string, catalog: CatalogView | undefined, t: Translate) {
   const caps = new Set((catalog?.models ?? []).flatMap((model) => model.capabilities));
-  const offers = OFFERS[provider] ?? (["stt", "tts"] as const).filter((task) => caps.has(task));
+  const offers = PROVIDER_OFFERS[provider] ?? (["stt", "tts"] as const).filter((task) => caps.has(task));
   return offers.length ? offers.map((task) => t(`keys.use.${task}` as MessageKey)).join(" · ") : t("keys.purpose.other");
 }
 

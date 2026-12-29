@@ -61,6 +61,8 @@ test("a slot's source comes first: this device, then each provider; one without 
     ["elevenlabs", "ElevenLabs", false, ""],
     ["openai", "OpenAI", false, "needs your key"],
   ]);
+  // OpenAI has no voices: it is no source for them.
+  expect(listOptions("tts-source").map((option) => option.value)).toEqual(["local", "elevenlabs"]);
   chooseOption("stt-source", "elevenlabs");
   expect(actions.editVoice).toHaveBeenCalledWith({ stt: { catalog: "elevenlabs" } });
 });
@@ -426,22 +428,22 @@ test("a try that failed says why in its block, and offers it again", async () =>
 
 
 test("a try belongs to the model and provider it was made for: another one starts clean, and what the old try tells late is nobody's", async () => {
-  const openai = { id: "openai", name: "OpenAI", status: { stale: false }, models: [
-    { id: "tts-1", capabilities: ["tts"], languages: [], voices: [] }, { id: "tts-1-hd", capabilities: ["tts"], languages: [], voices: [] }] };
+  const elevenlabs = { id: "elevenlabs", name: "ElevenLabs", status: { stale: false }, models: [
+    { id: "eleven_flash_v2_5", capabilities: ["tts"], languages: [], voices: [] }, { id: "eleven_v3", capabilities: ["tts"], languages: [], voices: [] }] };
   const settings = (tts: Record<string, unknown>) => ({ ...defaultVoiceSettings(), tts: { ...defaultVoiceSettings().tts, ...tts } });
-  const { actions, store } = renderPane({ providerKeys: { openai: true, elevenlabs: true }, voiceSettings: settings({ catalog: "openai", model: "tts-1" }),
-    voiceCatalogue: { state: "ready", catalogs: catalogs.map((catalog) => catalog.id === "openai" ? openai : catalog), error: "" } });
+  const { actions, store } = renderPane({ providerKeys: { elevenlabs: true }, voiceSettings: settings({ catalog: "elevenlabs", model: "eleven_flash_v2_5" }),
+    voiceCatalogue: { state: "ready", catalogs: catalogs.map((catalog) => catalog.id === "elevenlabs" ? elevenlabs : catalog), error: "" } });
   const block = () => document.getElementById("tts-try-block")!;
   const failure = () => Object.assign(new Error("trial-not-heard"), { code: "trial-not-heard", detail: "barge-in" });
   const clean = () => {
     expect(within(block()).queryByRole("alert")).toBeNull();
     expect(document.getElementById("tts-try")).toHaveAccessibleName("Try it: listen");
   };
-  // OpenAI's voice fails; the person tries another of its models, and then this device's: each starts clean.
+  // ElevenLabs' voice fails; the person tries another of its models, and then this device's: each starts clean.
   actions.tryVoiceSettings.mockRejectedValueOnce(failure());
   await act(async () => { fireEvent.click(document.getElementById("tts-try")!); });
   expect(within(block()).getByRole("alert")).toHaveTextContent("The sentence did not play to its end. Try again.");
-  act(() => store.patch({ voiceSettings: settings({ catalog: "openai", model: "tts-1-hd" }) }));
+  act(() => store.patch({ voiceSettings: settings({ catalog: "elevenlabs", model: "eleven_v3" }) }));
   clean();
   actions.tryVoiceSettings.mockRejectedValueOnce(failure());
   await act(async () => { fireEvent.click(document.getElementById("tts-try")!); });
@@ -452,7 +454,7 @@ test("a try belongs to the model and provider it was made for: another one start
   const running = pendingTry(actions);
   await act(async () => { fireEvent.click(document.getElementById("tts-try")!); });
   expect(document.getElementById("tts-try")).toHaveTextContent("Stop");
-  act(() => store.patch({ voiceSettings: settings({ catalog: "openai", model: "tts-1" }) }));
+  act(() => store.patch({ voiceSettings: settings({ catalog: "elevenlabs", model: "eleven_flash_v2_5" }) }));
   expect(actions.cancelVoiceTry).toHaveBeenCalled();
   clean();
   await act(async () => { running.finish(Promise.reject(failure())); });

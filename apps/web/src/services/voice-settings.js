@@ -39,6 +39,13 @@ import { LOCAL_CATALOG } from './model-catalogs.js';
  *   words.
  */
 
+/** What each known provider offers, in its own order: it lists nothing until it has a key. OpenAI is transcription only:
+ *  its voices are shut down on 2027-01-06.
+ *  @type {Record<string, ('stt' | 'tts')[]>} */
+export const PROVIDER_OFFERS = { openai: ['stt'], elevenlabs: ['tts', 'stt'] };
+/** Whether `catalog` can fill `task`'s slot, as far as is known without asking it. */
+const canOffer = (catalog, task) => PROVIDER_OFFERS[catalog]?.includes(task) ?? true;
+
 export const VOICE_SETTINGS_KEY = 'sidevoice.voice-settings';
 export const PATIENCE = ['fast', 'normal', 'calm'];
 export const END_OF_TURN = ['silence', 'smart-turn'];
@@ -125,14 +132,15 @@ const text = (value) => (typeof value === 'string' && value ? value : null);
 
 /**
  * `value` as settings, field by field: what is missing or malformed takes `defaults`' value. A slot whose catalogue or
- * model is missing takes the default slot whole, so a model is never looked for in another catalogue.
+ * model is missing, or whose provider has no voices, takes the default slot whole, so a model is never looked for in
+ * another catalogue.
  * @param {any} value
  * @param {DeviceVoiceSettings} defaults
  * @returns {DeviceVoiceSettings}
  */
 export function normaliseVoiceSettings(value, defaults) {
   const stt = value?.stt ?? {}, tts = value?.tts ?? {};
-  const sttNamed = text(stt.catalog) && text(stt.model), ttsNamed = text(tts.catalog) && text(tts.model);
+  const sttNamed = text(stt.catalog) && text(stt.model), ttsNamed = text(tts.catalog) && text(tts.model) && canOffer(tts.catalog, 'tts');
   const speed = Number(tts.speed);
   return {
     stt: {
@@ -332,7 +340,7 @@ function statusNote(catalog) {
 }
 
 /**
- * One slot's choices: its sources (`local` first, then each provider's, one of them disabled when it has no model for
+ * One slot's choices: its sources (`local` first, then each provider's that can fill it, disabled when it has no model for
  * the slot, with why), and the chosen source's models (a local one grouped by its family, disabled when it does not run
  * here). The chosen model is kept even when its catalogue no longer lists it, and says so.
  * @param {CatalogView[]} catalogs
@@ -340,7 +348,7 @@ function statusNote(catalog) {
  * @param {{catalog: string, model: string}} slot
  */
 function slotChoices(catalogs, capability, slot) {
-  const sources = catalogs.map((catalog) => {
+  const sources = catalogs.filter((catalog) => canOffer(catalog.id, capability)).map((catalog) => {
     const models = offered(catalog, capability);
     const note = statusNote(catalog);
     return {

@@ -45,8 +45,8 @@ Beta. What works today:
 
 - Pairing with a machine through a one-time code, and calls with its conversations.
 - Speaking with turn detection on the device, interrupting the agent mid-sentence, and typing alongside voice.
-- Transcription and speech on the device itself, or through a provider (OpenAI, ElevenLabs) with your own key,
-  chosen per device by model.
+- Transcription and speech on the device itself, or through a provider with your own key (OpenAI for transcription,
+  ElevenLabs for both), chosen per device by model.
 - Several devices in the same conversation at once.
 
 ## Serve it

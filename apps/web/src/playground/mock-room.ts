@@ -197,7 +197,7 @@ export function createPlaygroundMock(kind: HostKind): PlaygroundMock {
   const setInstalled = (id: string, installed: boolean) => setCatalogs(catalogs().map((catalog) => ({ ...catalog, models: catalog.models.map((model) => model.id !== id ? model
     : { ...model, installed, builds: model.builds?.map((build) => ({ ...build, installed })) }) })) as CatalogView[]);
   const PROVIDER_MODELS: Record<string, unknown[]> = {
-    openai: [{ id: "gpt-4o-transcribe", capabilities: ["stt"], languages: [], voices: [] }, { id: "gpt-4o-mini-tts", capabilities: ["tts"], languages: [], voices: [{ id: "alloy", languages: [] }] }],
+    openai: [{ id: "gpt-4o-transcribe", capabilities: ["stt"], languages: [], voices: [] }],
   };
   const setKey = (provider: string, kept: boolean) => {
     patch({ providerKeys: { ...facts().providerKeys, [provider]: kept } } as never);
