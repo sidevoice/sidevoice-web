@@ -14,12 +14,12 @@
 
 # sidevoice-web
 
-Talk to your AI agents instead of reading them. [Sidevoice](https://sidevoice.ai) is open source, local-first voice
-for AI agents. [Download the app](https://sidevoice.ai/#install).
+[Sidevoice](https://sidevoice.ai) is a free, open source app for talking with the AI agents you already use, such as
+Claude Code or Codex. [Download it](https://sidevoice.ai/#install).
 
 Reading your AI agent's plans, diffs and summaries all day is tiring. **Sidevoice** turns the conversation you
 already have with your agent into a voice call. The agent keeps its context and keeps writing as usual; it also
-speaks its replies, and you answer by voice and can interrupt it — from the sofa or on a walk, not only at your desk.
+speaks its replies, and you answer by voice and can interrupt it — from the sofa, not only at your desk.
 
 **sidevoice-web** is the call interface: the screen you talk from. It pairs a device with your machine, shows the
 conversation, and holds the call's voice: it hears you, says the agent's replies and lets you interrupt them, on the
