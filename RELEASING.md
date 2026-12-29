@@ -52,6 +52,19 @@ The changelog is written from the squashed PR titles. To change it, edit `CHANGE
 before merging it: any later merge into `main` regenerates the PR. After the release, fix the notes on the
 Release itself.
 
+## A patch without what `main` has
+
+When `main` already carries something not ready to be released, a patch is made from the last release:
+
+1. Branch `release/X.Y` from the tag, and a pull request into it with the fix (merged into `main` too) and, by hand,
+   what a release pull request changes: the versions and `CHANGELOG.md`. Run `ci` on its branch by hand
+   (`gh workflow run ci.yml --ref <branch>`): it starts by itself only for pull requests into `main`.
+2. Once merged, tag the merge commit and draft the release: `gh release create vX.Y.Z --draft --verify-tag`, with that
+   version's changelog as its notes.
+3. `gh workflow run release.yml --ref main -f tag=vX.Y.Z` builds, attests and publishes it as any other release. It
+   runs from `main` so that the signer is the same. It becomes the latest release and the `:latest` image, so this is
+   only for the newest version.
+
 ## The Sidevoice service minor this web works with
 
 `apps/web/public/service.pin.json` (`{ "minor": "0.23" }`) declares the one minor of the Sidevoice service this web speaks

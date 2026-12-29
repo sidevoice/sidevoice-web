@@ -15,6 +15,13 @@ on:
         description: The draft vX.Y.Z release release-please created; its assets are built from that tag.
         type: string
         required: true
+  # A patch of an older line (RELEASING.md, "A patch without what `main` has"), run from `main`.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The vX.Y.Z tag of a draft release made by hand on a release/X.Y branch.
+        type: string
+        required: true
 
 permissions:
   contents: read
