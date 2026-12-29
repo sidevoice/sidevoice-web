@@ -12,8 +12,8 @@ import "./call-view.css";
  * corner (the status colours' amber, its edge the warning's ink, parted from the button by a ring of the dock), and the
  * microphone's icon dimmed to the disabled ink. Dimmed, not disabled: the button works as ever, and its tooltip and description
  * keep the sentence (a screen reader hears it with the button's name). The dot comes in with a small pop (at once under reduced
- * motion, or "Still" in the toolbar). The rules: call-view.css "the silent microphone's mark on the room's bar". The desktop app's
- * floating card keeps its warning ring (it has no notices to say the rest).
+ * motion, or "Still" in the toolbar). The rules: call-view.css "the silent microphone's mark". The desktop app's
+ * floating card's dock wears the same.
  *
  * Each story sets the microphone giving sound beside it silent: the bar alone, the same twice its size, and the whole room. Rest
  * on the microphone for its tooltip: the sentence. The frames share one document: what the page finds by id is the first one's. */

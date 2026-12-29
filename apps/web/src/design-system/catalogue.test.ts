@@ -149,10 +149,9 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/avatar/WantedPoster": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar/Live" },
   // A conversation's creature, whole (the card's avatar, the stage's figure) or as a face (the rows).
   "features/avatar/CharacterAvatar": { holder: "call-controls/CallCard", story: "Product/Call/Floating card · avatar/Live" },
-  // The words of the captions, and the tail of the picture's bubble (StageCaptions).
+  // The words of the captions (StageCaptions).
   "features/call/LitText": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/Desktop" },
   "features/call/PagedText": { holder: "features/call/StageCaptions", story: "Product/Call/Captions/Desktop" },
-  "features/call/BalloonTail": { holder: "features/call/StageCaptions", story: "Product/Call/CallCard/AvatarFormat" },
   "features/call/TurnAnnouncer": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Transcribing" },
   "features/call/TranscriptEntry": { holder: "features/call/CallStage", story: "Product/Call/CallStage/Phone" },
   // The call bar (Product/Call/CallToolbar).

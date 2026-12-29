@@ -12,7 +12,7 @@ const measure = (page) => page.evaluate(() => {
   const c = box(card), style = getComputedStyle(card);
   const inner = { left: c.left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft), right: c.right - parseFloat(style.borderRightWidth) - parseFloat(style.paddingRight) };
   const centre = (el) => { const b = box(el); return b.left + b.width / 2; };
-  return { card: c.width, content: inner.right - inner.left, stage: box(card.querySelector(".picture-stage")).width,
+  return { card: c.width, content: inner.right - inner.left, stage: box(card.querySelector(".call-stage")).width,
     column: parseFloat(style.gridTemplateColumns), barCentre: centre(card.querySelector(".card-call-bar")), cardCentre: centre(card) };
 });
 
@@ -40,7 +40,7 @@ test("the picture card's column is its content width, Medium → Small and with 
   await page.evaluate(() => {
     const wide = document.createElement("div");
     wide.style.cssText = "width:600px;height:1px";
-    document.querySelector(".picture-stage").append(wide);
+    document.querySelector(".call-stage").append(wide);
     document.querySelector(".card-call-bar").append(wide.cloneNode());
   });
   expectFitted(await measure(page));

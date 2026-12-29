@@ -6,17 +6,21 @@ import { translator } from "../i18n/translator";
 import { cardLanguage } from "./i18n";
 import { cardSnapshot } from "../test/call-card";
 import { RoomProvider } from "../app/RoomProvider";
-import { createRoomStore } from "../state/room-store";
+import { createCardRoom } from "./card-room";
 import { useState } from "react";
 import { FLOATING_CARD_KEY } from "../state/floating-card";
 import { useWave } from "./card-shell";
 
 vi.mock("../services/room-session-controller.js", () => ({}));
 
-/** The card as its page draws it: inside a room store of its own (card-room.ts), the title card (these tests choose it: the picture is the default). */
+/** The card as its page draws it: inside a room store of its own (card-room.ts), whose actions go to the host as commands; the title card
+ *  (these tests choose it: the picture is the default). */
 function Card({ host }: { host: CallControlsHost }) {
-  const [store] = useState(createRoomStore);
-  return <RoomProvider store={store} runtime={false}><CallCard host={host} t={t} /></RoomProvider>;
+  const [{ room, fed }] = useState(() => {
+    const room = createCardRoom((command) => host.run(command));
+    return { room, fed: { ...host, subscribe: (listener) => host.subscribe((state) => { room.apply(state); listener(state); }) } satisfies CallControlsHost };
+  });
+  return <RoomProvider store={room.store} runtime={false}><CallCard host={fed} t={t} /></RoomProvider>;
 }
 
 const t = translator("en");
@@ -38,6 +42,10 @@ function snapshot(overrides: Partial<CallSnapshot> = {}): CallSnapshot {
       outputs: [{ id: "default", label: "Predeterminado del sistema", system: true }], inputId: "default", outputId: "default",
       available: true, outputAvailable: true, busy: false },
     conversation: "a",
+    // What the room's components draw from (the dock's buttons): the same call, as the room relays it.
+    facts: { ws: true, sessionId: "s1", callNode: "fp-1", roomBinding: { thread_id: "a", title: "Sidevoice: mini call", binding_id: "b1" },
+      people: [{ thread_id: "a", title: "Sidevoice: mini call", available: true, reach: { state: "listening" }, node: "fp-1", machine: { host: "daimon", id: "m1" }, harness: "claude" }], micEnabled: overrides.micEnabled ?? true,
+      botLive: !!overrides.canSkip, reconnectShown: !!overrides.busy } as unknown as CallSnapshot["facts"],
     ...overrides,
   });
 }
@@ -83,12 +91,12 @@ test("at rest: the agent, the conversation, where it runs, what is happening, an
   expect(screen.getByText("daimon")).toBeInTheDocument();
   // The harness is its mark, never its name in words.
   expect(screen.queryByText("Claude Code")).toBeNull();
-  expect(document.querySelector(".card-harness .ui-logo")).toBeInTheDocument();
+  expect(document.querySelector(".stage-model .ui-logo")).toBeInTheDocument();
   expect(screen.queryByText("12:34")).toBeNull();
   expect(screen.getByRole("img", { name: "Sidevoice: mini call · Resting" })).toBeInTheDocument();
   expect(document.querySelector(".card-state")).toHaveTextContent("Resting");
   expect(screen.getByRole("img", { name: "Your microphone" })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: "Hang up" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Leave the call" })).not.toBeInTheDocument();
   // × always; the gear and "open Sidevoice" are drawn at rest too, shown only near the pointer, so nothing moves.
   expect(screen.getByRole("button", { name: "Hide for this call" })).toBeInTheDocument();
   expect(document.querySelector(".card-actions-hover")).toBeInTheDocument();
@@ -158,9 +166,9 @@ test("reconnecting is only said: muting and hanging up stay at hand", () => {
   const host = fakeHost({ alwaysExpanded: true, call: snapshot({ busy: true }) });
   render(<Card host={host} />);
   act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
-  expect(screen.getByRole("button", { name: "Mute" })).toBeEnabled();
-  expect(screen.getByRole("button", { name: "Hang up" })).toBeEnabled();
-  fireEvent.click(screen.getByRole("button", { name: "Mute" }));
+  expect(screen.getByRole("button", { name: "Mute microphone" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Leave the call" })).toBeEnabled();
+  fireEvent.click(screen.getByRole("button", { name: "Mute microphone" }));
   expect(host.run).toHaveBeenCalledWith({ command: "toggle-mute" });
 });
 
@@ -226,13 +234,13 @@ test("near the pointer the call controls appear; they carry the room's commands 
   const host = fakeHost({ call: snapshot({ canSkip: true }) });
   render(<Card host={host} />);
   hoverAndWait();
-  fireEvent.click(screen.getByRole("button", { name: "Mute" }));
+  fireEvent.click(screen.getByRole("button", { name: "Mute microphone" }));
   fireEvent.click(screen.getByRole("button", { name: "Skip what is playing" }));
-  fireEvent.click(screen.getByRole("button", { name: "Hang up" }));
+  fireEvent.click(screen.getByRole("button", { name: "Leave the call" }));
   fireEvent.click(screen.getByRole("button", { name: "Open Sidevoice" }));
   expect(vi.mocked(host.run).mock.calls.map(([c]) => c.command)).toEqual(["toggle-mute", "skip-reply", "hang-up", "open-app"]);
-  expect(screen.getByRole("button", { name: "Mute" })).toHaveAttribute("aria-description", "Mute (⌃⌥M)");
-  expect(screen.getByRole("button", { name: "Mute" })).not.toHaveAttribute("title");
+  expect(screen.getByRole("button", { name: "Mute microphone" })).toHaveAttribute("aria-description", "Mute (⌃⌥M)");
+  expect(screen.getByRole("button", { name: "Mute microphone" })).not.toHaveAttribute("title");
 });
 
 test("the app's own view of the pointer wins over the card's hover events", () => {
@@ -240,10 +248,10 @@ test("the app's own view of the pointer wins over the card's hover events", () =
   render(<Card host={host} />);
   fireEvent.pointerEnter(card());
   act(() => { vi.advanceTimersByTime(SHOW_DELAY_MS + 10); });
-  expect(screen.queryByRole("button", { name: "Hang up" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Leave the call" })).not.toBeInTheDocument();
   host.push({ pointerInside: true });
   act(() => { vi.advanceTimersByTime(SHOW_DELAY_MS + 10); });
-  expect(screen.getByRole("button", { name: "Hang up" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Leave the call" })).toBeInTheDocument();
 });
 
 test("right after the controls appear, and after any change of the card's size, buttons ignore a click", () => {
@@ -252,21 +260,21 @@ test("right after the controls appear, and after any change of the card's size, 
   render(<Card host={host} />);
   fireEvent.pointerEnter(card());
   act(() => { vi.advanceTimersByTime(SHOW_DELAY_MS + 10); });
-  fireEvent.click(screen.getByRole("button", { name: "Hang up" }), { detail: 1 });
+  fireEvent.click(screen.getByRole("button", { name: "Leave the call" }), { detail: 1 });
   expect(host.run).not.toHaveBeenCalled();
   // The guard is for a pointer landing on controls that just appeared: a key press (detail 0) is never that.
-  fireEvent.click(screen.getByRole("button", { name: "Hang up" }));
+  fireEvent.click(screen.getByRole("button", { name: "Leave the call" }));
   expect(host.run).toHaveBeenCalledTimes(1);
   vi.mocked(host.run).mockClear();
   act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
-  fireEvent.click(screen.getByRole("button", { name: "Hang up" }), { detail: 1 });
+  fireEvent.click(screen.getByRole("button", { name: "Leave the call" }), { detail: 1 });
   expect(host.run).toHaveBeenCalledWith({ command: "hang-up" });
   box.mockRestore();
 });
 
 test("always expanded: the controls stay without hover", () => {
   render(<Card host={fakeHost({ alwaysExpanded: true })} />);
-  expect(screen.getByRole("button", { name: "Hang up" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Leave the call" })).toBeInTheDocument();
 });
 
 test("the conversations control opens them below the controls, in the card's words; only one that is there can be chosen", () => {
@@ -274,7 +282,7 @@ test("the conversations control opens them below the controls, in the card's wor
   render(<Card host={host} />);
   hoverAndWait();
   fireEvent.click(screen.getByRole("button", { name: "Conversations (3), 1 with unread replies" }));
-  const controls = document.querySelector(".card-controls")!;
+  const controls = document.querySelector(".card-call-bar")!;
   const panel = document.querySelector(".card-panel.conversations")!;
   expect(controls.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(screen.queryByText(/nuevas|Desconectada|Escuchando/)).not.toBeInTheDocument();
@@ -377,8 +385,8 @@ test("a press that moves is a drag of the window, not a click", () => {
   expect(vi.mocked(host.drag).mock.calls).toEqual([["start"], ["move"], ["end"]]);
   expect(screen.queryByText("brand/web")).not.toBeInTheDocument();
   // Buttons never start one.
-  fireEvent.pointerDown(screen.getByRole("button", { name: "Hang up" }), { button: 0, pointerId: 2, screenX: 0, screenY: 0 });
-  fireEvent.pointerMove(screen.getByRole("button", { name: "Hang up" }), { pointerId: 2, screenX: 50, screenY: 0 });
+  fireEvent.pointerDown(screen.getByRole("button", { name: "Leave the call" }), { button: 0, pointerId: 2, screenX: 0, screenY: 0 });
+  fireEvent.pointerMove(screen.getByRole("button", { name: "Leave the call" }), { pointerId: 2, screenX: 50, screenY: 0 });
   expect(host.drag).toHaveBeenCalledTimes(3);
 });
 
@@ -444,5 +452,5 @@ test("the conversations list opens beside the avatar, the card's own panel; in a
   const sized = fakeHost({ size: { width: 700, height: 600 } });
   render(<Card host={sized} />);
   fireEvent.click(screen.getByRole("button", { name: "Conversations (3), 1 with unread replies" }));
-  expect(document.querySelector(".card-heading > .card-panel-card")).not.toBeNull();
+  expect(document.querySelector(".picture-card > .stage-band > .card-panel-card")).not.toBeNull();
 });

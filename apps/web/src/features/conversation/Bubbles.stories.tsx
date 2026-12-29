@@ -72,7 +72,7 @@ export const OneBubble: Story = {
         <div><p className="catalogue-label">TurnPill · the person&apos;s open turn</p>
           <div style={row}><TurnPill phase="listening" action={<CancelTurn />} /><TurnPill phase="transcribing" action={<CancelTurn />} /></div></div>
         <div><p className="catalogue-label">StageCaptions · the floating card&apos;s</p><div style={{ display: "grid", gap: 12, width: 300 }}>
-          <div className="docked-voice" data-look="card"><AgentCaption text={LONG} spoken={60} tail={false} /></div>
+          <div className="docked-voice" data-look="card"><AgentCaption text={LONG} spoken={60} /></div>
           <div className="docked-voice" data-look="card"><SentCaption text="Can you look at why the settings dialog takes a second to open on my phone?" delivery="read" /></div>
         </div></div>
       </div>

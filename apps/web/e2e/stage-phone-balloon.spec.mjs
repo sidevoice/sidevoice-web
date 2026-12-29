@@ -45,7 +45,7 @@ async function settled(page) {
     const now = await page.evaluate(() => {
       const layer = document.querySelector(".stage-tile .stage-voice");
       const easing = layer ? layer.getAnimations().filter((a) => a.effect?.target === layer).length : 0;
-      return easing + "|" + [...(layer?.querySelectorAll(":scope > .vcap:not(.meas)") ?? [])].map((c) => { const r = c.getBoundingClientRect(); return Math.round(r.top) + "," + Math.round(r.left); }).join(";");
+      return easing + "|" + [...(layer?.querySelectorAll(":scope > .vcap") ?? [])].map((c) => { const r = c.getBoundingClientRect(); return Math.round(r.top) + "," + Math.round(r.left); }).join(";");
     });
     same = now === last ? same + 1 : 0; last = now;
     await page.waitForTimeout(300);

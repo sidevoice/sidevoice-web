@@ -184,8 +184,6 @@ test("while they speak, the pill (their voice's lines) and the × to take it bac
   expect(pill()).not.toHaveTextContent(LONG.slice(0, 10));
   const cancel = pill()!.querySelector("button.turn-cancel")!;
   expect(cancel).toHaveAccessibleName("Cancel sending");
-  // No tail on the person's turn: only the agent's reply card has one.
-  expect(document.querySelector(".balloon-tail")).toBeNull();
 });
 
 test("transcribing keeps the pill's drawing, wordless, announced once, the × still on it", () => {

@@ -53,14 +53,6 @@ export function stageBands(vh: number): { floor: number; ceil: number; gap: numb
   return { floor: vh - 10, ceil: 10, gap: Math.max(14, vh * 0.035) };
 }
 
-/** The voice text's unit and type, sized by the tile (the product's stage text, call-view.css, as the reference sizes
- *  it): u = min(w/900, h/600); the agent's words clamp(25.6u, 18, 34), the person's clamp(22.4u, 16, 28), each line on
- *  whole pixels. */
-export function voiceType(w: number, h: number) {
-  const u = Math.min(w / 900, h / 600), clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-  const agent = clamp(25.6 * u, 18, 34), person = clamp(22.4 * u, 16, 28);
-  return { u, agent, agentLine: Math.round(agent * 1.375), person, personLine: Math.round(person * 1.4286) };
-}
 
 /** The framing that stands the creature's drawn middle at the optical centre, stepped back from `zk0` (1, or more where the tile
  *  is too narrow for the creature at 1: StageFramer.floorZk) only as far as the cards need: `hBot` px under it (the largest card below, its gap counted once), `hTop` over it, within `ceil`..`floor`

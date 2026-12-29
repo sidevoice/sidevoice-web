@@ -31,7 +31,8 @@ export function applyState({ id }) {
   });
   const working = (...threads) => {
     const keys = threads.map(keyOf);
-    store.patch({ harness: Object.fromEntries(keys.map((k) => [k, true])), workingSince: Object.fromEntries(keys.map((k) => [k, 0])) });
+    // `now` with it: the room's clock would only say so a tick later, and the card is handed what the room knows at once.
+    store.patch({ harness: Object.fromEntries(keys.map((k) => [k, true])), workingSince: Object.fromEntries(keys.map((k) => [k, 0])), now: Date.now() });
   };
   const reply = (audio) => ({ segment: "h-2", thread: KEY, role: "assistant", text: REPLY, name: "project-1", time: Date.now(), session: "audit", seq: 2, audio });
   const unread = () => store.patch({ history: [{ segment: "u-1", thread: keyOf("t5"), role: "assistant", text: "Both tests pass now.", name: "project-5", time: Date.now(), session: "audit", seq: 1 }], roomSeen: {} });

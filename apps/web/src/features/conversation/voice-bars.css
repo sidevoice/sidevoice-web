@@ -56,19 +56,14 @@
 .turn-skin > span { transform-origin: 0 0; }
 
 /* ----- meter: five fully rounded bars, `--vm-max` px at the tallest (set by the component): a middle that scales and two round ends
- * that slide with it, so every moving part is a transform. Each bar's height (`--h`, px) is a reading the component wrote, or,
- * unset, the microphone's level that the runtime writes as `--mic-level` on an ancestor, the five then keeping a shape. */
+ * that slide with it, so every moving part is a transform. Each bar's height (`--h`, px) is a reading the component wrote. */
 .voice-meter { display: flex; align-items: center; gap: 2.4px; height: calc(var(--vm-max) * 1px); }
-.voice-meter i { --h: calc(3 + var(--mic-level, 0) * var(--bar, 1) * (var(--vm-max) - 3.08)); position: relative; display: block; flex: none; width: 2.6px; height: calc(var(--vm-max) * 1px); }
+.voice-meter i { position: relative; display: block; flex: none; width: 2.6px; height: calc(var(--vm-max) * 1px); }
 .voice-meter i::before, .voice-meter i::after, .voice-meter b { content: ""; position: absolute; left: 0; top: 50%; width: 2.6px; background: currentColor; will-change: transform; }
 .voice-meter i::before, .voice-meter i::after { height: 2.6px; margin-top: -1.3px; border-radius: 50%; }
 .voice-meter i::before { transform: translateY(calc((var(--h) - 2.6) * -.5px)); }
 .voice-meter i::after { transform: translateY(calc((var(--h) - 2.6) * .5px)); }
 .voice-meter b { height: calc((var(--vm-max) - 2.6) * 1px); margin-top: calc((var(--vm-max) - 2.6) * -.5px); transform: scaleY(calc((var(--h) - 2.6) / (var(--vm-max) - 2.6))); }
-.voice-meter i:nth-child(1) { --bar: .45; }
-.voice-meter i:nth-child(2) { --bar: .8; }
-.voice-meter i:nth-child(4) { --bar: .7; }
-.voice-meter i:nth-child(5) { --bar: .4; }
 
 /* ----- take: a recording, drawn once; it fills the box it is given, in the current colour */
 .voice-take { display: block; width: 100%; height: 100%; fill: currentColor; }

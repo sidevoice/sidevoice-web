@@ -2,8 +2,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { Button, ChoiceCard, Group, Pressable, RadioGroup, Row, Section, Segmented, Switch, Text, Tooltip } from "@sidevoice/ui/primitives";
 import { CharacterAvatar } from "../avatar/CharacterAvatar";
 import { stillAvatar } from "../avatar/avatar-state";
-import { AGENT_TO_COME, avatarFor, avatarTone } from "../avatar/avatar-spec";
-import { avatarColor } from "../avatar/bicho-draw";
+import { AGENT_TO_COME, avatarFor } from "../avatar/avatar-spec";
 import { host, type CallControlsBridge } from "../../host";
 import { useRoomStore } from "../../state/room-store";
 import { CARD_CORNERS, CARD_FORMATS, CARD_SIZES, setFloatingCard, useFloatingCard, type CardCorner, type CardFormat } from "../../state/floating-card";
@@ -97,16 +96,16 @@ function CornerRow({ bridge, corner, onChange, t, disabled }: { bridge: CallCont
 
 /** A still, simplified picture of a format where it first sits, on a corner of a screen in the page's theme: shapes for
  *  its words and controls, and the creature it would show (the call's conversation's; else the first; else the agent to
- *  come, AGENT_TO_COME, as the card draws it), still, tinted with that creature's colour (as the card tints its face). `controls`:
+ *  come, AGENT_TO_COME, as the card draws it), still, straight on the card's page (as the call screen draws it). `controls`:
  *  "Always show the call controls" is on, so each format is drawn with its controls out, as they will appear: the title card's row
  *  of buttons, the picture's header actions, the avatar's ring round the creature (four over its head, four under it, hang up red:
  *  call-controls/AvatarControls.tsx). */
 function CardPreview({ format, controls }: { format: CardFormat; controls: boolean }) {
   const threadId = useRoomStore((state) => state.session.selected ?? state.participants[0]?.threadId ?? null);
   const spec = threadId ? avatarFor(threadId) : AGENT_TO_COME;
-  const tone = avatarTone(avatarColor(spec)) as CSSProperties;
+
   const figure = <CharacterAvatar spec={spec} state={STILL} size={format === "avatar" ? "stage" : "small"} />;
-  return <span className="floating-card-preview" data-format={format} aria-hidden="true" style={tone}>
+  return <span className="floating-card-preview" data-format={format} aria-hidden="true">
     {format === "card" && <span className="fcp-card"><span className="fcp-face">{figure}</span><span className="fcp-lines">{LINE}{LINE}{LINE}</span>{controls && <span className="fcp-card-controls">{DOTS}</span>}</span>}
     {format === "pip" && <span className="fcp-pip"><span className="fcp-lines">{LINE}{controls && <span className="fcp-actions">{DOT}{DOT}{DOT}</span>}</span><span className="fcp-stage">{figure}</span><span className="fcp-bar">{DOTS}</span></span>}
     {format === "avatar" && <span className="fcp-avatar">{figure}</span>}

@@ -1,6 +1,6 @@
 import { act, cleanup, createEvent, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { CallCard, CLICK_GUARD_MS } from "./CallCard";
+import { CallCard, CLICK_GUARD_MS, HIDE_DELAY_MS, SHOW_DELAY_MS } from "./CallCard";
 import { createCardRoom } from "./card-room";
 import type { CallControlsHost, CallControlsState } from "./host";
 import { RoomProvider } from "../app/RoomProvider";
@@ -45,6 +45,8 @@ function page(format: string, extra: Partial<CallControlsState> = {}, roomExtra:
     state = { ...state, call: { ...room.getState().callCard, version: 2, since: 1 } };
     act(() => push?.(state));
   },
+  /** Where the app says the pointer is: in the card's window or out of it. */
+  point(pointerInside: boolean) { state = { ...state, pointerInside }; act(() => push?.(state)); },
   /** The microphone's level the app relays, 0 to 100. */
   hear(level: number) { state = { ...state, level }; act(() => push?.(state)); } });
 }
@@ -54,8 +56,8 @@ afterEach(() => { localStorage.removeItem(FLOATING_CARD_KEY); vi.useRealTimers()
 test("the picture is the room's own stage tile and call bar, on the facts the room relays", () => {
   vi.useFakeTimers();
   const host = page("pip");
-  expect(document.querySelector(".picture-card .stage-tile[data-card]")).toHaveAttribute("data-mood", "speaking");
-  expect(litPart(document.querySelector(".stage-voice .vcap.agent:not(.meas)")!).played).toBe("Okay. I'll start with");
+  expect(document.querySelector(".picture-card .call-stage .stage-tile")).toHaveAttribute("data-mood", "speaking");
+  expect(litPart(document.querySelector(".stage-captions .vcap.agent")!).played).toBe("Okay. I'll start with");
   expect(screen.getByText("Laptop")).toBeInTheDocument();
   // The room's call bar, without its ⋮; what it asks the room for goes to the app as the card's commands.
   expect(document.querySelector(".picture-card #call-menu")).toBeNull();
@@ -63,6 +65,85 @@ test("the picture is the room's own stage tile and call bar, on the facts the ro
   act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
   fireEvent.click(screen.getByRole("button", { name: "Skip what is playing" }));
   expect(host.run).toHaveBeenCalledWith({ command: "skip-reply" });
+});
+
+test("the picture's call bar was already there when the pointer arrived: a press right then is meant, and lands", () => {
+  vi.useFakeTimers();
+  const host = page("pip", { pointerInside: false });
+  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
+  host.point(true);
+  act(() => { vi.advanceTimersByTime(SHOW_DELAY_MS + 10); });
+  fireEvent.click(screen.getByRole("button", { name: "Skip what is playing" }), { detail: 1 });
+  expect(host.run).toHaveBeenCalledWith({ command: "skip-reply" });
+});
+
+test("the picture appearing under a pointer that was already there: a press just then does nothing, on each appearing; the keyboard's always lands", () => {
+  vi.useFakeTimers();
+  const host = page("pip", { pointerInside: true });
+  const skip = screen.getByRole("button", { name: "Skip what is playing" });
+  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS - 10); });
+  fireEvent.click(skip, { detail: 1 });
+  expect(host.run).not.toHaveBeenCalled();
+  fireEvent.click(skip, { detail: 0 });
+  expect(host.run).toHaveBeenCalledTimes(1);
+  act(() => { vi.advanceTimersByTime(20); });
+  fireEvent.click(skip, { detail: 1 });
+  expect(host.run).toHaveBeenCalledTimes(2);
+  // The app keeps the card's page in a hidden window between one showing and the next.
+  const visibility = vi.spyOn(document, "visibilityState", "get");
+  visibility.mockReturnValue("hidden"); fireEvent(document, new Event("visibilitychange"));
+  act(() => { vi.advanceTimersByTime(60_000); });
+  visibility.mockReturnValue("visible"); fireEvent(document, new Event("visibilitychange"));
+  fireEvent.click(skip, { detail: 1 });
+  expect(host.run).toHaveBeenCalledTimes(2);
+  act(() => { vi.advanceTimersByTime(CLICK_GUARD_MS + 10); });
+  fireEvent.click(skip, { detail: 1 });
+  expect(host.run).toHaveBeenCalledTimes(3);
+  visibility.mockRestore();
+});
+
+test.each(["pip", "card"])("a title cut short opens no tooltip over the card's buttons, and is no stop for Tab: %s", (format) => {
+  vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(300);
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(120);
+  page(format);
+  const name = document.querySelector<HTMLElement>(".stage-heading-name > span")!;
+  expect(name).toHaveAttribute("data-cut");
+  expect(name).not.toHaveAttribute("tabindex");
+  act(() => name.focus());
+  fireEvent.pointerMove(name, { pointerType: "mouse" });
+  expect(screen.queryByRole("tooltip")).toBeNull();
+  vi.restoreAllMocks();
+});
+
+test("the title card's dock comes out for the keyboard: from its first control, Tab goes on to mute and hang up; it folds as focus leaves", () => {
+  vi.useFakeTimers();
+  const host = page("card", { pointerInside: false });
+  expect(document.querySelector("#call-controls")).toBeNull();
+  fireEvent.keyDown(document, { key: "Tab" });
+  const first = screen.getByRole("button", { name: /^Conversations/ });
+  act(() => first.focus());
+  const mute = document.querySelector<HTMLElement>("#call-controls #mute")!;
+  // After what has the focus, in the page's order: Tab reaches it.
+  expect(first.compareDocumentPosition(mute) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  act(() => mute.focus());
+  fireEvent.click(mute, { detail: 0 });
+  expect(host.run).toHaveBeenCalledWith({ command: "toggle-mute" });
+  act(() => document.querySelector<HTMLElement>("#call-controls #connect")!.focus());
+  expect(document.querySelector("#call-controls")).not.toBeNull();
+  act(() => (document.activeElement as HTMLElement).blur());
+  expect(document.querySelector("#call-controls")).toBeNull();
+});
+
+test("a press of the pointer on the title card holds nothing out: it folds as the pointer leaves", () => {
+  vi.useFakeTimers();
+  const host = page("card", { pointerInside: true });
+  act(() => { vi.advanceTimersByTime(SHOW_DELAY_MS + CLICK_GUARD_MS + 10); });
+  document.documentElement.dataset.input = "pointer";
+  act(() => screen.getByRole("button", { name: "Hide captions" }).focus());
+  host.point(false);
+  act(() => { vi.advanceTimersByTime(HIDE_DELAY_MS + 10); });
+  expect(document.querySelector("#call-controls")).toBeNull();
+  delete document.documentElement.dataset.input;
 });
 
 test("just the avatar: its voice text is the lower third, docked under it in the screen's upper half, over it in the lower half", () => {
@@ -79,8 +160,6 @@ test("just the avatar: its voice text is the lower third, docked under it in the
   expect(card).not.toBeNull();
   expect(card.querySelector<HTMLElement>(".paged-text")!.style.getPropertyValue("--paged-lines")).toBe("2");
   expect(litPart(card as HTMLElement).played).toBe("Okay. I'll start with");
-  // The lower third has no tail.
-  expect(document.querySelector(".balloon-tail")).toBeNull();
   // Its controls come out of a handle, shown by the pointer on the creature only.
   expect(document.querySelector(".avatar-dock")).toBeNull();
   cleanup();
@@ -157,7 +236,7 @@ test.each(["card", "avatar"])("%s: the person's turn is the stage's pill, then \
 /* The microphone is the room's: the card has none, and draws the voice from the level the app relays with each state. */
 test.each(["card", "avatar", "pip"])("%s: the pill's lines move with the microphone's level the app relays, and settle when it is silent", async (format) => {
   const host = page(format, {}, speaks);
-  const drawn = () => [...document.querySelectorAll<HTMLElement>(".vcap.pill:not(.meas) .turn-line > span:last-child")].map((line) => line.style.transform);
+  const drawn = () => [...document.querySelectorAll<HTMLElement>(".vcap.pill .turn-line > span:last-child")].map((line) => line.style.transform);
   await act(() => new Promise((resolve) => setTimeout(resolve, 60)));
   const silent = drawn();
   expect(silent).toHaveLength(5);
@@ -297,11 +376,30 @@ test("the picture may be resized freely: a resized window of any shape is laid o
   expect(document.querySelector(".picture-card")).toHaveAttribute("data-sized");
 });
 
-test("the picture has no working badge over the creature: the stage's working line is the room's, not the card's", () => {
+test("the picture says the agent works as the call screen does: to assistive tech, with no badge over the creature", () => {
   page("pip", {}, { harness: { "fp-1|t-login": true }, history: [], karaokeState: null, botLive: false, workingSince: { "fp-1|t-login": 0 }, now: WORKING_SHOWN_AFTER_MS });
-  expect(document.querySelector(".picture-card .stage-tile[data-card]")).toHaveAttribute("data-mood", "working");
-  expect(screen.queryByText("Working…")).toBeNull();
-  expect(document.querySelector(".picture-card [role=status]")).toBeNull();
+  expect(document.querySelector(".picture-card .call-stage .stage-tile")).toHaveAttribute("data-mood", "working");
+  expect(document.querySelector(".picture-card .stage-tile [role=status]")).toHaveTextContent(translator("en")("stage.working"));
+});
+
+test("the picture's title is the call screen's, with no state line of its own; can't receive and reconnecting are shown under it, one at a time", () => {
+  const host = page("pip", {}, { people: [{ ...(ROOM.people as object[])[0], harness: "claude-code", engine: { label: "Opus", effort: "high" }, reach: { state: "holding" } }], botLive: false, karaokeState: null, history: [] });
+  expect(document.querySelector(".picture-card .stage-title h2 .stage-heading-name")).toHaveTextContent("Fix the slow login");
+  expect(document.querySelector(".picture-card .stage-model")).toHaveTextContent("Opus · high");
+  const lines = () => [...document.querySelectorAll(".picture-card .stage-title .stage-holding-line")].map((line) => line.textContent);
+  expect(lines()).toEqual([translator("en")("state.holding")]);
+  expect(document.querySelector(".picture-card .card-state")).toBeNull();
+  // Its live region is there before it says anything, so it is read out as well as seen.
+  const region = document.querySelector<HTMLElement>(".picture-card .card-reconnecting")!;
+  expect(region).toHaveAttribute("role", "status");
+  expect(region).toBeEmptyDOMElement();
+  host.say({ reconnectShown: true });
+  expect(lines()).toEqual([translator("en")("card.reconnecting")]);
+  expect(region).toHaveTextContent(translator("en")("card.reconnecting"));
+  expect(region.querySelector(".ui-dot")).not.toBeNull();
+  expect(screen.getByText(translator("en")("card.reconnecting")).closest(".sr-only")).toBeNull();
+  host.say({ reconnectShown: false });
+  expect(lines()).toEqual([translator("en")("state.holding")]);
 });
 
 const expanded = () => document.querySelector(".floating-card")!.hasAttribute("data-expanded");
@@ -444,13 +542,13 @@ function overAt(node: Element, clientX: number, clientY: number) {
 const OFFLINE = { botLive: false, karaokeState: null, history: [],
   people: [{ thread_id: "t-login", title: "Fix the slow login", available: false, node: "fp-1", reach: { state: "offline" } }] };
 
-test.each(["pip", "card"])("%s: an offline agent shows its creature, in its offline look, and says it is offline", (format) => {
+test("the picture: an offline agent is the call screen's WANTED poster; the title card's creature wears its offline look, and the line says it", () => {
   vi.useFakeTimers();
-  page(format, {}, OFFLINE);
-  const creature = document.querySelector(".floating-card .sv-avatar")!;
-  expect(creature).toHaveAttribute("data-offline");
-  expect(creature).toHaveAttribute("data-avatar-state", "offline");
-  // The state line, with its icon, where the format has it.
+  page("pip", {}, OFFLINE);
+  expect(document.querySelector(".picture-card .stage-tile .stage-wanted")).not.toBeNull();
+  cleanup();
+  page("card", {}, OFFLINE);
+  expect(document.querySelector(".floating-card .sv-avatar")).toHaveAttribute("data-avatar-state", "offline");
   const line = document.querySelector(".floating-card .card-state")!;
   expect(line).toHaveAttribute("data-mood", "offline");
   expect(line).toHaveTextContent(translator("en")("state.offline"));
@@ -464,12 +562,6 @@ test("just the avatar: an offline agent is the stage's WANTED poster in the crea
   expect(document.querySelector(".avatar-figure .avatar-wanted[role=img] canvas")).not.toBeNull();
   expect(document.querySelector(".avatar-figure .sv-avatar")).toBeNull();
   expect(screen.getByRole("status")).toHaveTextContent(translator("en")("state.offline"));
-});
-
-test("the other formats' state line is the same for a listening agent", () => {
-  vi.useFakeTimers();
-  page("pip");
-  expect(document.querySelector(".card-heading .card-state")).toHaveAttribute("data-mood", "speaking");
 });
 
 // ---------- the avatar's column: its voice text centred on the creature (R13), the creature where it rests ----------

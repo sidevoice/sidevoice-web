@@ -1,5 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
+import { TooltipProvider } from "./Tooltip";
 import { Truncate } from "./Truncate";
 
 /* jsdom lays nothing out: a line is "cut" here when the test says its text is wider than its box. */
@@ -18,6 +19,14 @@ test("a line that fits has no tooltip and no Tab stop of its own", () => {
   expect(line).not.toHaveAttribute("data-cut");
   act(() => { line.focus(); });
   expect(screen.queryByRole("tooltip")).toBeNull();
+});
+
+test("a line cut short where tooltips are off takes no Tab stop: there is nothing to open", () => {
+  widths(300, 120);
+  render(<TooltipProvider off><Truncate><span className="line">Ruben's MacBook Pro (Living room, 2024)</span></Truncate></TooltipProvider>);
+  const line = document.querySelector<HTMLElement>(".line")!;
+  expect(line).toHaveAttribute("data-cut");
+  expect(line).not.toHaveAttribute("tabindex");
 });
 
 test("a line cut short says its whole text in a tooltip, and takes a Tab stop for it", () => {

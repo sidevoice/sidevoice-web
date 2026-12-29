@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { DescriptionItem, DescriptionList, Heading, Popover, Pressable, Text, Truncate, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import { machineStatus } from "../settings/machine-status";
@@ -50,26 +51,35 @@ export function CallDetails({ stage, rows, t }: { stage: StageConversation; rows
   );
 }
 
+/** The conversation's name, what stands beside it (`children`), and under them its machine and its agent's model: the call screen's
+ *  title and the floating card's. */
+export function HeadingWords({ title, row, children }: { title: string; row: ParticipantView | null | undefined; children?: ReactNode }) {
+  const runs = [row?.model, row?.effort].filter(Boolean).join(" · ") || agentName(row);
+  return <>
+    <span className="stage-heading-name">
+      {/* Cut short, its whole name in a tooltip (inside a button, the button keeps the press and the focus). */}
+      <Truncate><span>{title}</span></Truncate>
+      {children}
+    </span>
+    {(row?.machine || runs) && <span className="stage-runs">
+      {row?.machine && <span className="stage-machine"><MachinesIcon size={12} /><span>{row.machine}</span></span>}
+      {runs && <span className="stage-machine stage-model">{row?.harness && <AgentLogo logo={row.agent?.logo} size={12} />}<span>{runs}</span></span>}
+    </span>}
+  </>;
+}
+
 /** The stage's title: the conversation's name over its machine and its agent's model, as one button that opens the call's details in a
  *  popover under it; a dot after the name while a voice model needs something, said in words to assistive tech. A
  *  Pressable (its look is its words: the theme's wash on hover and press) in a Heading drawn in the stage's own display
  *  type (call-view.css, .stage-title h2). */
 export function StageHeading({ stage, voice }: { stage: StageConversation; voice: { rows: VoiceModelRow[]; attention: boolean } }) {
   const t = translator();
-  const row = stage.row;
-  const runs = [row?.model, row?.effort].filter(Boolean).join(" · ") || agentName(row);
   const trigger = (
     <Pressable className="stage-heading" aria-haspopup="dialog">
-      <span className="stage-heading-name">
-        {/* Cut short, its whole name in a tooltip (the button keeps the press and the focus). */}
-        <Truncate><span>{stage.title}</span></Truncate>
+      <HeadingWords title={stage.title} row={stage.row}>
         {voice.attention && <span className="stage-attention" aria-hidden="true" />}
         <ChevronIcon size={14} className="stage-heading-chevron" />
-      </span>
-      {(row?.machine || runs) && <span className="stage-runs">
-        {row?.machine && <span className="stage-machine"><MachinesIcon size={12} /><span>{row.machine}</span></span>}
-        {runs && <span className="stage-machine stage-model">{row?.harness && <AgentLogo logo={row.agent?.logo} size={12} />}<span>{runs}</span></span>}
-      </span>}
+      </HeadingWords>
       <VisuallyHidden>{voice.attention ? ` · ${t("voiceModels.attention")}` : ""} · {t("titleDetail.open")}</VisuallyHidden>
     </Pressable>
   );

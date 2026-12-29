@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { capCentre, desktopDevice, easeFraming, FRAME_EASE, OPTIC, StageFrame, stageBands, TURN_HEAD, voiceType, type FrameProbe } from "./stage-frame";
+import { capCentre, desktopDevice, easeFraming, FRAME_EASE, OPTIC, StageFrame, stageBands, TURN_HEAD, type FrameProbe } from "./stage-frame";
 
 /* The stage's framing (the design reference's fitFrame and capCentre: T21, T24d, T28, T33, T43), on a creature modelled
  * as a camera sees it: `tall` px tall at the nearest step (zk 1), smaller as it steps back (1/zk), its drawn middle
@@ -24,17 +24,6 @@ describe("the tile's bands", () => {
     expect(stageBands(300).gap).toBe(14);
     expect(stageBands(628).gap).toBeCloseTo(21.98, 2);
     expect(stageBands(628)).toMatchObject({ floor: 618, ceil: 10 });
-  });
-
-  test("the voice text's type follows the tile: u = min(w/900, h/600), the agent's clamp(25.6u, 18, 34), the person's clamp(22.4u, 16, 28), lines on whole px", () => {
-    // desktop 1440 × 900: the web's 16:9 tile
-    expect(voiceType(1118, 628)).toMatchObject({ agentLine: 37, personLine: 33 });
-    expect(voiceType(1118, 628).u).toBeCloseTo(628 / 600, 6);
-    expect(voiceType(1118, 628).agent).toBeCloseTo(25.6 * 628 / 600, 6);
-    // phone 390 × 844: the floors
-    expect(voiceType(364, 655)).toEqual({ u: 364 / 900, agent: 18, agentLine: 25, person: 16, personLine: 23 });
-    // a large screen: the ceilings
-    expect(voiceType(2400, 1500)).toMatchObject({ agent: 34, agentLine: 47, person: 28, personLine: 40 });
   });
 });
 
