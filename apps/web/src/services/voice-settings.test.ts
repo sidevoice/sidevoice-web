@@ -40,6 +40,9 @@ test("with nothing kept, the defaults on this device's catalogue, the language h
     patience: "normal", end_of_turn: "smart-turn", idle_unload_minutes: 10, turn: TURN_TUNING,
   });
   expect(readVoiceSettings(memory({ [VOICE_SETTINGS_KEY]: "{broken" }))).toEqual(defaultVoiceSettings());
+  // A voice kept from OpenAI, which has none any more, is this device's default; its transcription stays.
+  const openai = { stt: { catalog: "openai", model: "gpt-4o-transcribe", language: "es" }, tts: { catalog: "openai", model: "gpt-4o-mini-tts", voice: "nova", speed: 1 } };
+  expect(readVoiceSettings(memory({ [VOICE_SETTINGS_KEY]: JSON.stringify(openai) }))).toEqual({ ...defaultVoiceSettings(), stt: openai.stt });
   writeVoiceSettings(storage, defaultVoiceSettings());
   expect(readVoiceSettings(storage)).toEqual(defaultVoiceSettings());
 });
