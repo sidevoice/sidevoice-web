@@ -70,7 +70,7 @@ test("connected providers are rows in Your providers — the name, Connected at 
   expect(connected).toHaveAttribute("data-tone", "positive");
   expect(connected!.querySelector(".ui-badge-dot")).toHaveAttribute("data-kind", "connected");
   expect(eleven.querySelector(".provider-row-line")).toBeNull();
-  expect(card("openai")!.querySelector(".provider-card-purpose")).toHaveTextContent(/^Transcription · Voice$/);
+  expect(card("openai")!.querySelector(".provider-card-purpose")).toHaveTextContent(/^Transcription$/);
   expect(within(eleven).getByRole("button", { name: "Disconnect ElevenLabs" })).toHaveAttribute("aria-haspopup", "dialog");
   expect(row("openai")).toBeNull();
   expect(add()).toContainElement(card("openai"));
@@ -157,29 +157,29 @@ test("a key that fails for a reason with no words here says so generically: what
 });
 
 test("Disconnect asks first — what stops, that the key is forgotten, Cancel focused — then moves the provider down, its Connect focused", async () => {
-  hint("openai", "7f3a");
+  hint("elevenlabs", "7f3a");
   const settings = defaultVoiceSettings();
-  const openai = { catalog: "openai", model: "whisper-1", language: null };
-  const { actions } = renderKeys({ providerKeys: { openai: true, elevenlabs: true }, voiceSettings: { ...settings, stt: openai, tts: { ...settings.tts, catalog: "openai", model: "tts-1" } } });
-  expect(within(row("openai")!).queryByText(/In use/)).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Disconnect OpenAI" }));
-  const question = screen.getByRole("alertdialog", { name: "Disconnect OpenAI?" });
+  const elevenlabs = { catalog: "elevenlabs", model: "scribe_v2", language: null };
+  const { actions } = renderKeys({ providerKeys: { openai: true, elevenlabs: true }, voiceSettings: { ...settings, stt: elevenlabs, tts: { ...settings.tts, catalog: "elevenlabs", model: "eleven_flash_v2_5" } } });
+  expect(within(row("elevenlabs")!).queryByText(/In use/)).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Disconnect ElevenLabs" }));
+  const question = screen.getByRole("alertdialog", { name: "Disconnect ElevenLabs?" });
   expect(document.activeElement).toBe(within(question).getByRole("button", { name: "Cancel" }));
-  expect(question).toHaveTextContent("Transcription and Voice use OpenAI and will stop working");
+  expect(question).toHaveTextContent("Transcription and Voice use ElevenLabs and will stop working");
   expect(question).toHaveTextContent("Sidevoice will forget the key ending in 7f3a.");
   expect(question).toHaveTextContent("revoke it there");
   fireEvent.click(within(question).getByRole("button", { name: "Cancel" }));
   await settle();
-  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Disconnect OpenAI" }));
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Disconnect ElevenLabs" }));
   expect(actions.saveProviderKey).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole("button", { name: "Disconnect OpenAI" }));
+  fireEvent.click(screen.getByRole("button", { name: "Disconnect ElevenLabs" }));
   await act(async () => { fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Disconnect" })); });
-  expect(actions.saveProviderKey).toHaveBeenCalledWith("openai", null);
-  expect(row("openai")).toBeNull();
-  expect(card("openai")).toBeInTheDocument();
+  expect(actions.saveProviderKey).toHaveBeenCalledWith("elevenlabs", null);
+  expect(row("elevenlabs")).toBeNull();
+  expect(card("elevenlabs")).toBeInTheDocument();
   await settle();
-  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Connect OpenAI" }));
-  expect(screen.getByText("OpenAI disconnected. Its key was forgotten.")).toHaveAttribute("role", "status");
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Connect ElevenLabs" }));
+  expect(screen.getByText("ElevenLabs disconnected. Its key was forgotten.")).toHaveAttribute("role", "status");
 });
 
 test("the search shows from eight providers to add: up to seven are all in sight, with none", () => {
