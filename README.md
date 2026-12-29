@@ -14,9 +14,12 @@
 
 # sidevoice-web
 
+[Sidevoice](https://sidevoice.ai) is a free, open source app for talking with the AI agents you already use, such as
+Claude Code or Codex. [Download it](https://sidevoice.ai/#install).
+
 Reading your AI agent's plans, diffs and summaries all day is tiring. **Sidevoice** turns the conversation you
 already have with your agent into a voice call. The agent keeps its context and keeps writing as usual; it also
-speaks its replies, and you answer by voice and can interrupt it — from the sofa or on a walk, not only at your desk.
+speaks its replies, and you answer by voice and can interrupt it — from the sofa, not only at your desk.
 
 **sidevoice-web** is the call interface: the screen you talk from. It pairs a device with your machine, shows the
 conversation, and holds the call's voice: it hears you, says the agent's replies and lets you interrupt them, on the
@@ -41,7 +44,7 @@ reach its machine directly, since the relay for reaching it from outside your ne
 Beta. What works today:
 
 - Pairing with a machine through a one-time code, and calls with its conversations.
-- Speaking with turn detection on the machine, interrupting the agent mid-sentence, and typing alongside voice.
+- Speaking with turn detection on the device, interrupting the agent mid-sentence, and typing alongside voice.
 - Transcription and speech on the device itself, or through a provider (OpenAI, ElevenLabs) with your own key,
   chosen per device by model.
 - Several devices in the same conversation at once.
