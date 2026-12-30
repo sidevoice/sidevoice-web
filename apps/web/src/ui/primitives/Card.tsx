@@ -1,6 +1,8 @@
 import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from "react";
 import { cn } from "../lib/cn";
-import { CheckIcon, OpenPageIcon } from "../icons/Icons";
+import { CheckIcon, ExternalLinkIcon, OpenPageIcon } from "../icons/Icons";
+import { uiText } from "../text";
+import { VisuallyHidden } from "./VisuallyHidden";
 import { useRadioGroupDisabled, useRadioItem } from "./radio-item";
 
 /* A surface that groups things (ds-polish/card-dialog.md): a hue hairline ring and the lightest shadow; in Grafito a lighter
@@ -113,6 +115,9 @@ type ListRowOwn = {
   trail?: ReactNode;
   /** It navigates: a chevron at its end that nudges toward where it goes on hover. */
   chevron?: boolean;
+  /** An `a` that goes somewhere outside the app, opened as a Link's `external` is: the external-link arrow in the chevron's
+   *  place, and "(opens in a new tab)" to assistive technology. */
+  external?: boolean;
   size?: "list" | "compact";
   selected?: boolean;
 };
@@ -120,11 +125,11 @@ type ListRowOwn = {
 /* A row of a list inside a Group (ds-polish/row.md): a lead, a title over a line, a trailing part. A \`button\` or a link when
  * the whole row opens something (hover and pressed washes, no scale, focus inside); a \`div\` otherwise, whose actions are
  * its own buttons. Its divider starts where its text does. */
-export function ListRow({ as = "div", lead, title, sub, trail, chevron = false, size = "list", selected = false, className, children, ...props }:
+export function ListRow({ as = "div", lead, title, sub, trail, chevron = false, external = false, size = "list", selected = false, className, children, ...props }:
   ListRowOwn & { as?: "div" | "button" | "a" } & Omit<HTMLAttributes<HTMLElement> & ButtonHTMLAttributes<HTMLElement> & { href?: string }, "title">) {
   const Tag = as as "div";
   return (
-    <Tag {...(as === "button" ? { type: "button" } : {})} className={cn("ui-list-row", className)} data-size={size} data-lead={lead ? "" : undefined} data-selected={selected || undefined} {...props}>
+    <Tag {...(as === "button" ? { type: "button" } : {})} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={cn("ui-list-row", className)} data-size={size} data-lead={lead ? "" : undefined} data-selected={selected || undefined} {...props}>
       {lead && <span className="ui-list-row-lead">{lead}</span>}
       <span className="ui-list-row-text">
         <span className="ui-list-row-title">{title}</span>
@@ -133,6 +138,7 @@ export function ListRow({ as = "div", lead, title, sub, trail, chevron = false, 
       {/* Spaces between the parts: its accessible name reads as words, not run together (flex lays them out apart anyway). */}
       {trail && <>{" "}<span className="ui-list-row-trail">{trail}</span></>}
       {chevron && <span className="ui-list-row-chevron" aria-hidden><OpenPageIcon /></span>}
+      {external && <><span className="ui-list-row-chevron" aria-hidden><ExternalLinkIcon /></span><VisuallyHidden> {uiText("ui.newTab")}</VisuallyHidden></>}
       {children}
     </Tag>
   );

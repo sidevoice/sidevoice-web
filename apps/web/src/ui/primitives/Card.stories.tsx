@@ -124,7 +124,7 @@ export const ChoiceTiles: Story = { render: () => <Tiles /> };
 const TILE = { display: "grid", placeItems: "center", width: 40, height: 40, borderRadius: 10, background: "var(--sv-accent-soft)", color: "var(--sv-accent-text)" } as const;
 
 /** ListRow: a lead (a 40px tile or a 24px icon when compact), a title over a line, a trailing part; a button with a chevron when
- *  the whole row opens a page (hover wash, chevron nudge, no scale). Dividers are hue hairlines inset to where the text starts. */
+ *  the whole row opens a page (hover wash, chevron nudge, no scale), a link with the external arrow when it leaves the app. Dividers are hue hairlines inset to where the text starts. */
 export const ListRows: Story = {
   render: () => (
     <div className="catalogue-stack" style={{ maxWidth: 560 }}>
@@ -135,6 +135,9 @@ export const ListRows: Story = {
       <Group title="Downloaded">
         <ListRow size="compact" title="whisper-base" sub="148 MB" trail={<IconButton size="sm" label="Delete whisper-base"><CloseIcon /></IconButton>} />
         <ListRow size="compact" lead={<ProviderLogo provider="openai" size={20} />} title="OpenAI" sub="Transcription · Voice" trail={<Badge appearance="outline" size="sm" status="connected">Connected</Badge>} />
+      </Group>
+      <Group title="Outside the app">
+        <ListRow as="a" external href="https://sidevoice.ai/privacy" title="Privacy policy" />
       </Group>
     </div>
   ),

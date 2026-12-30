@@ -494,6 +494,8 @@ export const messages = {
   "settings.general.languageLabel": "Language",
   "settings.general.languageHint": "The language of the page's text. The voice and transcription have their own, under Voice.",
   "settings.general.languageAuto": "Automatic (this device's language)",
+  "settings.general.privacy": "Privacy policy",
+  "settings.general.support": "Support",
   "settings.general.device": "This device",
   "settings.general.deviceHint": "Settings are kept on this device only: no copy is kept anywhere else, and each device has its own.",
   "settings.general.reset": "Reset all settings on this device",

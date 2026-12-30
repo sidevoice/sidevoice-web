@@ -574,7 +574,7 @@
 .ui-list-row-chevron svg:dir(rtl) { transform: scaleX(-1); }
 /* Interactive (it opens or navigates): the hover wash, the pressed wash, no scale (a wide row scaling reads as the page
  * jumping); the chevron nudges 2px toward where it goes, the only motion in a row. Focus inside, so the card never clips it. */
-:is(a, button).ui-list-row { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:is(a, button).ui-list-row { cursor: pointer; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 @media (hover: hover) { :is(a, button).ui-list-row:hover { background: var(--sv-hover); } :is(a, button).ui-list-row:hover .ui-list-row-chevron { translate: 2px 0; } }
 :is(a, button).ui-list-row:active { background: var(--sv-pressed); }
 :is(a, button).ui-list-row:focus-visible { outline: 2px solid var(--sv-focus); outline-offset: -2px; }

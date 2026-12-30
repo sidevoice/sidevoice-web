@@ -54,6 +54,23 @@ test("the sections are General, Transcription, Voice, Call, Permissions, Provide
   expect(screen.getByRole("radiogroup", { name: "Thinking sound" })).toBeInTheDocument();
 });
 
+// A language the site does not speak opens its English pages.
+test.each([
+  ["en", "Privacy policy (opens in a new tab)", "Support (opens in a new tab)", "https://sidevoice.ai"],
+  ["es", "Política de privacidad (se abre en una pestaña nueva)", "Soporte (se abre en una pestaña nueva)", "https://sidevoice.ai/es"],
+  ["it", "Informativa sulla privacy (si apre in una nuova scheda)", "Assistenza (si apre in una nuova scheda)", "https://sidevoice.ai"],
+])("General links the site's privacy policy and support, outside the app, in the interface's language where the site has it: %s", (language, privacy, support, site) => {
+  onTestFinished(() => localStorage.removeItem("sidevoice.settings"));
+  localStorage.setItem("sidevoice.settings", JSON.stringify({ ui_language: language }));
+  open("whisper-base");
+  for (const [name, page] of [[privacy, "privacy"], [support, "support"]]) {
+    const link = screen.getByRole("link", { name });
+    expect(link).toHaveAttribute("href", site + "/" + page);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  }
+});
+
 /** A frame after Settings opened: it is up, and a section switched from then on crossfades. */
 const settle = () => act(async () => { await new Promise((resolve) => requestAnimationFrame(resolve)); });
 

@@ -1,5 +1,5 @@
 import { Fragment, memo, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Alert, Button, Dialog, Group, Nav, NavItem, Pressable, Row, Section, Segmented, Select, StatusDot, Switch, Text, Tooltip, VisuallyHidden } from "@sidevoice/ui/primitives";
+import { Alert, Button, Dialog, Group, ListRow, Nav, NavItem, Pressable, Row, Section, Segmented, Select, StatusDot, Switch, Text, Tooltip, VisuallyHidden } from "@sidevoice/ui/primitives";
 import { AdvancedIcon, ArrowLeftIcon, BackIcon, CallSettingsIcon, CheckIcon, CrashReportsIcon, DeveloperIcon, FloatingCardIcon, GeneralIcon, IntegrationsIcon, MachinesIcon, OtherMachineIcon, PermissionsIcon, RestoreIcon, ShortcutsIcon, ThisComputerIcon, TranscriptionIcon, UpdateIcon, VoicesIcon, WarningIcon } from "@sidevoice/ui/icons";
 import { ConfirmDialog, LanguagePicker } from "@sidevoice/ui/composites";
 import { MediaDuckRow } from "./MediaDuckRow";
@@ -22,6 +22,7 @@ import { PermissionsSettings } from "./PermissionsSettings";
 import { useMicrophoneAccess } from "../permissions/permission-view";
 import { listsMediaPermissions, neededPermission, useMediaDuck } from "../permissions/media-permissions";
 import type { MicrophoneAccess, MicrophoneSnapshot } from "../../services/microphone-access";
+import { sitePage } from "./site-pages";
 import { ShortcutsSettings, useShortcutsSection } from "./ShortcutsSettings";
 import { NewAtEnd, NewOnIcon, useHighlights } from "../highlights/highlights";
 import { useSeeUpdates, useUpdateMark } from "../updates/update-mark";
@@ -92,6 +93,10 @@ function GeneralSettings({ t }: { t: Translate }) {
         <LanguagePicker id="ui-language" value={language} onValueChange={(next) => window.sidevoiceActions?.setInterfaceLanguage?.(next)}
           options={[{ value: "", label: t("settings.general.languageAuto") }, ...UI_LANGUAGES.map((value) => ({ value, label: languageName(value), lang: value }))]} />
       </Row>
+    </Group>
+    <Group>
+      <ListRow as="a" external href={sitePage("privacy", uiLanguage())} title={t("settings.general.privacy")} />
+      <ListRow as="a" external href={sitePage("support", uiLanguage())} title={t("settings.general.support")} />
     </Group>
   </Section>;
 }

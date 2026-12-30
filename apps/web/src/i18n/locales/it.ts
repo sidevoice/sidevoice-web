@@ -484,6 +484,8 @@ export const messages: Messages = {
   "settings.general.languageLabel": "Lingua",
   "settings.general.languageHint": "La lingua dei testi della pagina. Voce e trascrizione hanno la loro, in Voce.",
   "settings.general.languageAuto": "Automatica (la lingua di questo dispositivo)",
+  "settings.general.privacy": "Informativa sulla privacy",
+  "settings.general.support": "Assistenza",
   "settings.general.device": "Questo dispositivo",
   "settings.general.deviceHint": "Le impostazioni sono salvate solo su questo dispositivo: non ce n’è copia altrove e ogni dispositivo ha le sue.",
   "settings.general.reset": "Ripristina tutte le impostazioni di questo dispositivo",
