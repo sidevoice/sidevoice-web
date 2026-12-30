@@ -415,7 +415,7 @@ export function machinesView(s) {
         const status = p.local ? s.localHostStatus : null;
         const localStatus = p.local ? status?.state || 'absent' : null;
         const link = s.machineLinks?.[p.fp];
-        const remoteReach = link?.reach === 'ok' ? 'connected' : ['away', 'offline', 'mismatch'].includes(link?.reach) ? 'offline' : 'checking';
+        const remoteReach = link?.reach === 'ok' ? 'connected' : [...GONE, ...Object.keys(ANSWERED_INSTEAD)].includes(link?.reach) ? 'offline' : 'checking';
         const reachableLocal = p.local && status?.reachable === true && !!local?.fp;
         const reach = p.revoked ? 'revoked' : p.local ? reachableLocal ? 'direct'
             : ['failed', 'service-failed', 'refused', 'incompatible'].includes(localStatus) ? 'offline' : 'checking'
@@ -428,6 +428,10 @@ export function machinesView(s) {
             ...(p.local ? {} : { addresses: p.addresses ?? [], lastUrl: p.last_url ?? null, addressCount: p.address_count ?? 0 }) };
     });
 }
+/** A reach that is no machine to talk to. */
+const GONE = ['away', 'offline', 'mismatch'];
+/** What is said when something answered in a machine's place, by its reach. */
+const ANSWERED_INSTEAD = { untrusted: 'pairing.untrusted', uncertified: 'addresses.uncertified', unencrypted: 'pairing.unencrypted' };
 /** The machine a reach note speaks of: the call's, else the one of the conversation being looked at, else the only one paired. */
 function notedMachine(s) {
     const pairings = s.pairings || [];
@@ -450,11 +454,16 @@ export function reachNote(s) {
     if (!fp) {
         // Several machines and none chosen: only when every one of them has answered that it is not there.
         const links = pairings.map(p => s.machineLinks?.[p.fp]?.reach);
-        return links.every(reach => ['away', 'offline', 'revoked', 'mismatch'].includes(reach)) ? noMachine() : '';
+        return links.every(reach => ['revoked', ...GONE, ...Object.keys(ANSWERED_INSTEAD)].includes(reach)) ? noMachine() : '';
     }
     const mismatch = reachMismatch(s);
     if (mismatch) return say('pairing.hostMismatch', { host: mismatch.signedHost, address: mismatch.usedHost });
     const p = pairings.find(x => x.fp === fp), reach = p?.revoked ? 'revoked' : s.machineLinks?.[fp]?.reach === 'mismatch' ? 'away' : s.machineLinks?.[fp]?.reach;
+    if (ANSWERED_INSTEAD[reach]) {
+        const text = say(ANSWERED_INSTEAD[reach], { host: p?.host ? say('pairing.named', { host: p.host }) : say('pairing.theMachine') });
+        // In some languages it starts with the machine, which without a name is in lower case.
+        return text.charAt(0).toUpperCase() + text.slice(1);
+    }
     return ['revoked', 'offline', 'away'].includes(reach) ? say('session.reach.' + reach + (p?.host ? 'Named' : ''), { host: p?.host }) : '';
 }
 /** Why machine `fp` cannot be reached, said of that machine and never of the call's: a request to a machine that is away is

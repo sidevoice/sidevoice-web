@@ -42,7 +42,7 @@ async function mockLocalHost(page) {
 
 for (const width of [1280, 390]) {
   test(`prepare after an absent host projection stays in Settings at ${width}px`, async ({ page }) => {
-    await installHarness(page);
+    await installHarness(page, { inApp: true });
     await mockLocalHost(page);
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/voice/");

@@ -32,7 +32,7 @@ const paired = (fp: string, host: string, extra: Partial<PairingSummary> = {}): 
   fp, host, urls: [`https://${host.toLowerCase().replace(/ /g, "-")}.example`], device_id: "d-" + fp, paired_at: 1_700_000_000, revoked: false, ...extra,
 });
 const NUC = paired("fp-nuc", "NUC");
-const LAB = paired("fp-lab", "Lab box", { insecure: true, urls: ["http://192.168.1.20:8768"] });
+const LAB = paired("fp-lab", "Lab box", { urls: ["https://192.168.1.20:8768"] });
 const LOCAL = paired("fp-local", "MacBook", { local: true, urls: ["http://127.0.0.1:45781"] });
 const running: LocalHostStatus = { state: "running", reachable: true, installed: true, service: "launchd", core: { version: "0.1.0", api: 1 }, calls: 0 };
 const agents: HostAgentsState = { status: "ready", value: { agents: [], scanned_at: "2026-10-02T10:00:00Z", custom: { command: "sidevoice connector mcp", snippet: "{}", version: "connector 4.2.1" } },
@@ -286,7 +286,7 @@ test("Machines is a list, each machine's state on its row; a machine is a page o
   // Connected: the green dot on its icon; not connected, nothing — both said in its name.
   expect(list.querySelector('[data-machine="fp-nuc"] .state-on-icon-dot')).not.toBeNull();
   expect(list.querySelector('[data-machine="fp-lab"] .state-on-icon-dot')).toBeNull();
-  // Paired without encryption: nothing after its name, and its name as any machine's.
+  // Nothing after its name.
   expect(list.querySelector('[data-machine="fp-lab"] svg[data-icon-key^="lock"]')).toBeNull();
   expect(list.querySelector('[data-machine="fp-lab"]')).toHaveAccessibleName(/^Lab box ?Offline$/);
   expect(list.querySelector('[data-machine="fp-nuc"]')).toHaveAccessibleName(/^NUC ?, Online$/);

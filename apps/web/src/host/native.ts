@@ -1,6 +1,6 @@
 import type {
   AppBuild, AppLogBridge, AppUpdater, AppVoice, CallControlsBridge, CallLinkBridge, AudioRouteBridge, CallSurfaceBridge, CodeScannerBridge, CrashReportsBridge, CueBridge, Host, HostDebugBridge, HostIdentity, HostPresence, HostStorage, LocalHostBridge,
-  MediaDuckBridge, MessageOverlay, MicrophoneBridge, MuteShortcutBridge, PairingsStore, ReachTransport, ResetBridge, ScreenAwake, ScreenBridge, ShortcutsBridge, TextScaleBridge,
+  MediaDuckBridge, MessageOverlay, MachinesBridge, MachineTransport, MicrophoneBridge, MuteShortcutBridge, PairingsStore, ResetBridge, ScreenAwake, ScreenBridge, ShortcutsBridge, TextScaleBridge,
 } from "./types";
 
 /* What an app injects into its page: `window.__sidevoiceHost`, the object the desktop and mobile apps share
@@ -41,15 +41,15 @@ const named = (value: unknown) => typeof value === "string" && value.trim() ? va
 
 /** The members an app offers through the global it injects, `null` for the rest; the identity here is what the app says
  *  (its build, its computer's name, its shortcut modifier), the browser's to tell where it does not. */
-export type NativeHost = Omit<Host, "callLink" | "exclusive" | "systemTextSize" | "identity" | "microphone" | "presence" | "reach" | "storage" | "voice"> & {
+export type NativeHost = Omit<Host, "callLink" | "exclusive" | "systemTextSize" | "identity" | "microphone" | "machines" | "presence" | "storage" | "voice"> & {
   identity: Omit<HostIdentity, "deviceName" | "shortcutModifier" | "followKeyboardLayout"> & { deviceName(): string | null; shortcutModifier: string | null };
   /** The app's permission bridge, and its help for a blocked one when it words it. */
   microphone: Partial<MicrophoneBridge> | null;
   /** An app hosts this page: it injected a host, even an empty one (an old app that says nothing of itself). */
   inApp: boolean;
   presence: Pick<HostPresence, "media"> & { /** The app's own hold on the screen, where it has one (a phone's webview has no Screen Wake Lock that holds); null where the app has none (the desktop app, or one that predates the member): the page offers no hold there, and the browser's lock is not handed in its place. */ screenAwake: ScreenAwake | null };
-  /** What the app says of its transport; null where it says nothing. */
-  reach: ReachTransport | null;
+  /** The app's way to a paired machine; null where the page asks it itself. */
+  machines: MachineTransport | null;
   /** The app's pairings; null where it keeps none for the page. */
   storage: { pairings: PairingsStore } | null;
   /** The call's link to the room the app holds; null where the page opens its own socket. */
@@ -75,11 +75,41 @@ export function messageOverlay(language: string): MessageOverlay {
   return overlay(injected(), language);
 }
 
+/** The longest a request to a machine may take where its caller gives it up sooner by itself: past a held answer's 25 s. */
+const MACHINE_TIMEOUT_MS = 60_000;
+
+/** `fetch` for `machine` (its fingerprint), sent by the app: a failure is a TypeError as a browser's is, with the app's key for it
+ *  (`machine_untrusted`, `machine_uncertified`…) as its `code`, and a request given up an AbortError. Text goes and text comes back. */
+function machineFetch(machines: MachinesBridge, machine: string): typeof fetch {
+  return async (input, init = {}) => {
+    const url = new URL(String(input), globalThis.location?.href);
+    // The page's own origin is no machine's.
+    if (url.origin === globalThis.location?.origin) return fetch(input, init);
+    const { signal } = init;
+    signal?.throwIfAborted();
+    let answer;
+    try {
+      answer = await machines.request({
+        url: url.href, machine, method: init.method ?? "GET", headers: [...new Headers(init.headers)],
+        body: init.body == null ? null : String(init.body), timeout: MACHINE_TIMEOUT_MS,
+      }, signal ?? undefined);
+    } catch (error) {
+      signal?.throwIfAborted();
+      const code = (error as { key?: unknown } | null)?.key;
+      throw Object.assign(new TypeError("the machine did not answer the request"), typeof code === "string" ? { code } : {});
+    }
+    // A redirect is refused as `redirect: "error"` does: the app follows none, and the page asked for none.
+    if (answer.status >= 300 && answer.status < 400) throw new TypeError("the machine answered with a redirect");
+    // A status that has no body takes none, not even an empty one.
+    return new Response([204, 205].includes(answer.status) ? null : answer.body, { status: answer.status, headers: answer.headers });
+  };
+}
+
 export function nativeHost(): NativeHost {
   const app = injected();
   const pairings = app?.pairings as PairingsStore | undefined;
   const storage: HostStorage | null = pairings && typeof pairings.read === "function" && typeof pairings.write === "function" ? { pairings } : null;
-  const reach = app?.reach as Partial<ReachTransport> | undefined;
+  const machines = member<MachinesBridge>(app, "machines", ["request"]);
   const presence = app?.presence as { media?: unknown; screenAwake?: unknown } | undefined;
   const screenAwake = presence?.screenAwake as Partial<ScreenAwake> | undefined;
   const debug = app?.debug as Partial<HostDebugBridge> | undefined;
@@ -100,7 +130,7 @@ export function nativeHost(): NativeHost {
       // Used only when it has the functions the page calls, as every member is.
       screenAwake: screenAwake && typeof screenAwake.acquire === "function" && typeof screenAwake.release === "function" && typeof screenAwake.onReleased === "function" ? screenAwake as ScreenAwake : null,
     },
-    reach: typeof reach?.plainHttpPrivate === "boolean" ? { plainHttpPrivate: reach.plainHttpPrivate } : null,
+    machines: machines && { fetch: (machine) => machineFetch(machines, machine) },
     storage,
     callLink: member<CallLinkBridge>(app, "callLink", ["open"]),
     localHost: member<LocalHostBridge>(app, "localHost", ["state", "subscribe", "pairing"]),

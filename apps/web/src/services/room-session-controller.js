@@ -1,6 +1,6 @@
 import {createRoomSessionStore,speechSegment,recordReceipt,recordReply,RECONNECT_GRACE_MS,noMachine,reachNote,unreached,conversationKey,conversationOf,personKey,focusedThread,viewedThread as viewedOf,reachOf,NO_VIEW} from '../state/room-session-state.js';
 import {pageTarget,targetAnswers,routeUrl,callSocketUrl,isNodePath,askTarget} from './rendezvous.js';
-import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,hostMismatchOf,redeemPairingCode,withLastUrl,proveNewAddress,withAddressList,withoutAddress,withRestoredAddress,usableAddresses,ADDRESS_LAST,isPrivatePlain,pairingError,VERIFIED_FOR_MS} from './device-pairing.js';
+import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,hostMismatchOf,redeemPairingCode,withLastUrl,proveNewAddress,withAddressList,withoutAddress,withRestoredAddress,withoutPlainAddresses,reachableRevokes,answeredInstead,pairingError,VERIFIED_FOR_MS} from './device-pairing.js';
 import {normalizeLocalHostPairing,localHostLocator} from './desktop-host.ts';
 import {host as pageHost} from '../host/index.ts';
 import {createHostAgentsController} from './host-agents.ts';
@@ -95,6 +95,10 @@ function roomQuery(path,fp=state.callNode){return state.sessionId&&fp===state.ca
  * own node base: an address that proved — with the key pinned when pairing — that it is that machine. Until one has
  * there is none, null, and nothing of that machine is asked: every such request carries that pairing's token. */
 const target=pageTarget();
+// What a machine is asked with, wherever it is: the host's way to it (an app's checks that the other end is that machine before
+// it says anything). Every request that carries a pairing's token or secret goes by it, but for this computer's own core's.
+// This computer's own core is no other machine: the page asks it itself, at the address the app gave for this launch alone.
+const machineFetch=fp=>(url,options)=>localPairing?.fp===fp&&String(url).startsWith(localPairing.urls[0]+'/')?fetch(url,options):pageHost().machines.fetch(fp)(url,options);
 // What the target is: asked only of a server that may answer (`targetAnswers`); a static site's origin is none.
 const describeTarget=()=>targetAnswers(target)?askTarget(target,fetch):Promise.resolve(null);
 // This device's pairings, every one of them live, kept across tabs and reloads. The tokens stay in here and in
@@ -366,7 +370,7 @@ async function renameParticipant(key,title){
 // once and written as well as it can be (host/browser-storage.ts).
 const hostStorage=pageHost().storage;
 const pageBook=hostStorage.page??null,nativeData=pageBook?null:hostStorage;
-const storedPairingState=pageBook?pageBook.readState():{list:[]};
+const storedPairingState={list:pageBook?withoutPlainAddresses(pageBook.readState().list):[]};
 let nativePairingsReady=!nativeData,nativePendingRevokes=[];
 let nativeTransactionQueue=Promise.resolve();
 function nativeTransaction(action){
@@ -452,8 +456,8 @@ function setLocalPairing(value){
  for(const pairing of duplicates)void revokePairingCopy(pairing);
 }
 async function revokePairingCopy(pairing){
- try{const place=await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:fetch,origin:location.origin});
-  if(place)await fetch(place.base+'/api/device/devices/'+encodeURIComponent(pairing.device_id),withToken({method:'DELETE'},pairing.token))}catch{}
+ try{const place=await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:machineFetch(pairing.fp),origin:location.origin});
+  if(place)await machineFetch(pairing.fp)(place.base+'/api/device/devices/'+encodeURIComponent(pairing.device_id),withToken({method:'DELETE'},pairing.token))}catch{}
 }
 function setLocalHostStatus(status){
  if(!status||typeof status!=='object'||typeof status.state!=='string')return;
@@ -602,7 +606,7 @@ async function locate(fp,{move=!(fp===state.callNode&&inCallNow()),fresh=false,h
  }
  const link=linkOf(fp),recent=base=>base!=null&&Date.now()-(verified.get(base)||0)<VERIFIED_FOR_MS;
  if(!fresh&&link.reach==='ok'&&recent(link.base)&&link.doubted!==link.base)return;
- const asked=++link.asked,deps={get:fetch,origin:location.origin},started=new Map(),aborts=new Map();
+ const asked=++link.asked,deps={get:machineFetch(fp),origin:location.origin},started=new Map(),aborts=new Map();
  let found=null,reach='away',searchFailed=false,candidates=[];
  const outcomes=[],proofs=new Map();
  try{
@@ -630,8 +634,9 @@ async function locate(fp,{move=!(fp===state.callNode&&inCallNow()),fresh=false,h
  if(hold&&fp===state.callNode&&recent(link.base))return;
  // No address proved, and one answered, correctly signed, under another name than the one asked (a proxy that does not pass the
  // Host on): that is said, not that the machine cannot be reached.
+ // Nor when something answered in its place: it could not prove it is the machine, or it spoke without encryption.
  const mismatch=hostMismatchOf(candidates,proofs,location.origin);
- settleLink(fp,null,mismatch?'mismatch':reach,mismatch);
+ settleLink(fp,null,mismatch?'mismatch':answeredInstead(proofs)??reach,mismatch);
 }
 function settleLink(fp,found,reach,mismatch=null){
  const link=linkOf(fp),base=found?.base??null,moved=base!==link.base;
@@ -653,7 +658,7 @@ const request=async(path,options,fp=state.callNode)=>{
  const url=routed(path,fp);if(!isNodePath(path))return fetch(url,options);
  const pairing=pairings.list.find(p=>p.fp===fp),link=links.get(fp),base=link?.base;if(!pairing||pairing.revoked)throw worded(noMachine());
  let response;
- try{response=await fetch(url,withToken(options,pairing.token))}catch(error){if(link&&link.base===base)link.doubted=base;throw error}
+ try{response=await machineFetch(fp)(url,withToken(options,pairing.token))}catch(error){if(link&&link.base===base)link.doubted=base;throw error}
  if(response.status===401&&await removedAnswer(response))void pairingRefused(fp,{token:pairing.token}).catch(()=>{});
  return response;
 };
@@ -1628,16 +1633,16 @@ async function pairingRefused(fp,{call=false,token=null,asked=false}={}){
  return onCall;
 }
 // A code, redeemed where the machine proves it is itself: from then on one more machine, live at once, call or not.
-async function pairDevice(code,name,address='',{insecure=false}={}){
+async function pairDevice(code,name,address=''){
  const about=await describeTarget();if(about)targetAbout=about;
  const defaultName=currentDeviceName();
  const outcomes=[];
  let redeemed;
- try{redeemed=await redeemPairingCode(code,{name:name||defaultName,address,target,about,origin:location.origin,reach:pageHost().reach,get:fetch,insecure,observe:(candidate,proof)=>{if(!proof.ok)outcomes.push(reachOutcome(candidate,proof))}})}
+ try{redeemed=await redeemPairingCode(code,{name:name||defaultName,address,target,about,origin:location.origin,observe:(candidate,proof)=>{if(!proof.ok)outcomes.push(reachOutcome(candidate,proof))}})}
  catch(error){reachLog.pairing(outcomes,error);throw error}
  const {pairing,base}=redeemed;
  if(localPairing?.fp===pairing.fp){
-  try{await fetch(base.base+'/api/device/devices/'+encodeURIComponent(pairing.device_id),withToken({method:'DELETE'},pairing.token))}catch{}
+  try{await machineFetch(pairing.fp)(base.base+'/api/device/devices/'+encodeURIComponent(pairing.device_id),withToken({method:'DELETE'},pairing.token))}catch{}
   closePairing();return {host:localPairing.host};
  }
  await keepPairings(current=>withPairing(current,pairing));
@@ -1653,10 +1658,9 @@ async function pairDevice(code,name,address='',{insecure=false}={}){
 // pass the name on is refused as `host-mismatch`. The editable pairing is a remote one.
 function editablePairing(fp){const pairing=pairings.list.find(p=>p.fp===fp);if(!pairing||pairing.local||pairing.revoked)throw pairingError('unavailable','pairing-unavailable');return pairing}
 const unavailable=()=>pairingError('unavailable','pairing-unavailable');
-async function addMachineAddress(fp,text,{replacing=null,insecure=false}={}){
+async function addMachineAddress(fp,text,{replacing=null}={}){
  const pairing=editablePairing(fp);
- const found=await proveNewAddress(pairing,text,{origin:location.origin,reach:pageHost().reach,get:fetch,insecure,replacing});
- const plain=isPrivatePlain(found.url);
+ const found=await proveNewAddress(pairing,text,{origin:location.origin,replacing});
  let saved=false;
  await keepPairings(current=>{
   const latest=current.list.find(p=>p.fp===fp);
@@ -1666,9 +1670,7 @@ async function addMachineAddress(fp,text,{replacing=null,insecure=false}={}){
   // In place when it takes the place of one, else at the end.
   const had=(latest.urls||[]).indexOf(replacing);
   had>=0?urls.splice(had,0,found.url):urls.push(found.url);
-  // An address given up for one that is not (yet) a usable address would leave the machine unreachable: the last one stays.
-  if(had>=0&&!usableAddresses({...latest,urls,insecure:latest.insecure===true||plain&&insecure}).length)throw pairingError(ADDRESS_LAST);
-  return withAddressList(current,fp,{urls,insecure:plain&&insecure});
+  return withAddressList(current,fp,{urls});
  });
  // Revoked or paired again while it was being tried: nothing was kept, and the person is told.
  if(!saved)throw unavailable();
@@ -1713,7 +1715,7 @@ async function forgetMachine(fp){
 }
 // A forgotten machine that could not be told: its token is still good there until it is. What is needed to tell it is
 // kept (this device's storage, as the pairing was) and tried again — on start, and every few minutes — until it hears.
-function pendingRevokes(){return nativeData?nativePendingRevokes:pageBook.readRevokes()}
+function pendingRevokes(){return nativeData?nativePendingRevokes:reachableRevokes(pageBook.readRevokes())}
 async function writePendingRevokes(list){
  if(nativeData)return nativeTransaction(async()=>{
   const next=typeof list==='function'?list(nativePendingRevokes):list;
@@ -1724,16 +1726,16 @@ async function writePendingRevokes(list){
  pageBook.writeRevokes(list);
 }
 async function keepPendingRevoke(pairing){
- const {fp,device_id,token,urls,public_key,host,insecure}=pairing;
- await writePendingRevokes(previous=>[...previous.filter(p=>p.fp!==fp),{fp,device_id,token,urls,public_key,host,...(insecure?{insecure}:{})}]);
+ const {fp,device_id,token,urls,public_key,host}=pairing;
+ await writePendingRevokes(previous=>[...previous.filter(p=>p.fp!==fp),{fp,device_id,token,urls,public_key,host}]);
 }
 /** Tells a machine this device is gone (its token revoked there), at an address that proves it is that machine. */
 async function revokeOn(pairing,knownBase=null){
  try{
   // The page's own origin is the base '', which is known all the same.
-  const place=knownBase!=null?{base:knownBase}:await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:fetch,origin:location.origin});
+  const place=knownBase!=null?{base:knownBase}:await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:machineFetch(pairing.fp),origin:location.origin});
   if(!place)return false;
-  const response=await fetch(place.base+'/api/device/devices/'+encodeURIComponent(pairing.device_id),withToken({method:'DELETE'},pairing.token));
+  const response=await machineFetch(pairing.fp)(place.base+'/api/device/devices/'+encodeURIComponent(pairing.device_id),withToken({method:'DELETE'},pairing.token));
   // Gone there already (401/404) is as good as told.
   return response.ok||response.status===401||response.status===404;
  }catch{return false}
@@ -1769,7 +1771,7 @@ async function hostPlace(fp){
   if(pairing.local)base=pairing.urls[0];
   else{
    let place=null;
-   try{place=await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:fetch,origin:location.origin})}catch{}
+   try{place=await firstProven(candidateBases(pairing,{target,about:targetAbout,origin:location.origin}),pairing,{get:machineFetch(fp),origin:location.origin})}catch{}
    if(!place)throw Object.assign(Error('unreachable'),{key:'unreachable'});
    base=place.base;verified.set(base,Date.now());hostAgentBases.set(fp,base);
    // A machine found here is found for its conversations too — one watched, still paired as it was asked, and not
@@ -1789,7 +1791,7 @@ async function hostFetch(fp,path,options={}){
  if(!isHostPath(path))throw Object.assign(Error('request_invalid'),{key:'request_invalid'});
  const {pairing,base}=await hostPlace(fp);
  let response;
- try{response=await fetch(base+path,withToken({...options,redirect:'error'},pairing.token))}
+ try{response=await machineFetch(fp)(base+path,withToken({...options,redirect:'error'},pairing.token))}
  catch(error){if(error?.name==='AbortError')throw error;throw Object.assign(Error('unreachable'),{key:'unreachable'})}
  if(response.status===401)void pairingRefused(fp,{token:pairing.token,asked:true}).catch(()=>{});
  return response;
@@ -1798,7 +1800,7 @@ async function hostApi(fp,path,options={}){
  const {pairing,base}=await hostPlace(fp);
  const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),23000);
  let response;
- try{response=await fetch(base+path,withToken({...options,signal:abort.signal,redirect:'error'},pairing.token))}
+ try{response=await machineFetch(fp)(base+path,withToken({...options,signal:abort.signal,redirect:'error'},pairing.token))}
  catch(error){throw Object.assign(Error('unreachable'),{key:error?.name==='AbortError'?'timeout':'unreachable'})}
  finally{clearTimeout(timer)}
  let data=null;
@@ -2834,7 +2836,7 @@ async function joinRoom(epoch,context){
  reachLog.stage(fp,'socket');
  // The host's link to the room: an app's where it holds it (it goes on while the system freezes this page), else this
  // page's own websocket. Either is driven the same way, and the room sees the same protocol from both.
- const socket=pageHost().callLink.open(roomSocketUrl(fp),protocols);
+ const socket=pageHost().callLink.open(roomSocketUrl(fp),protocols,fp===localPairing?.fp?null:fp);
  // The credential this socket carries, to tell its refusal from one of a pairing made since.
  socket.token=protocols[1].slice('sidevoice.token.'.length);
  state.ws=socket;
@@ -3567,8 +3569,8 @@ async function loadPairingsBeforeDiscovery(){
  try{
   const saved=await nativeData.pairings.read();
   if(!Array.isArray(saved.pairings)||saved.pendingRevokes!=null&&!Array.isArray(saved.pendingRevokes))throw Error('invalid pairings');
-  storedPairingState.list=saved.pairings;
-  nativePendingRevokes=saved.pendingRevokes||[];
+  storedPairingState.list=withoutPlainAddresses(saved.pairings);
+  nativePendingRevokes=reachableRevokes(saved.pendingRevokes);
   pairings=projectPairings(storedPairingState,null);
   nativePairingsReady=true;
  }catch{

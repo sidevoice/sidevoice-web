@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { PairDeviceDialog } from "./PairDeviceDialog";
+import { PairDeviceDialog, type PairedDevices } from "./PairDeviceDialog";
 import type { LocalPairingCode } from "../../host";
 
 /* Pair a device: a code asked for as it opens, shown as a QR with its time left and its text to copy; the time left told
@@ -22,19 +22,19 @@ function deferred<T>() {
 }
 
 /** The dialog behind its button, as Paired devices has it. */
-function Host({ create, onClose = () => {} }: { create: () => Promise<LocalPairingCode>; onClose?: () => void }) {
+function Host({ create, paired, onClose = () => {} }: { create: () => Promise<LocalPairingCode>; paired?: PairedDevices; onClose?: () => void }) {
   const [open, setOpen] = useState(false);
   return <>
     <button type="button" onClick={() => setOpen(true)}>Pair a device</button>
-    <PairDeviceDialog open={open} create={create} onClose={() => { setOpen(false); onClose(); }} />
+    <PairDeviceDialog open={open} create={create} paired={paired} onClose={() => { setOpen(false); onClose(); }} />
   </>;
 }
 
 const dialog = () => screen.getByRole("dialog", { name: "Pair a device" });
 const status = () => within(dialog()).getAllByRole("status").find((node) => node.classList.contains("sr-only"))!;
 const later = async (ms: number) => { await act(async () => { await vi.advanceTimersByTimeAsync(ms); }); };
-async function open(create: () => Promise<LocalPairingCode>) {
-  render(<Host create={create} />);
+async function open(create: () => Promise<LocalPairingCode>, paired?: PairedDevices) {
+  render(<Host create={create} paired={paired} />);
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pair a device" })); });
 }
 
@@ -194,4 +194,53 @@ test("the time left is counted from when the code was asked for: a slow answer n
   await later(4000);
   await act(async () => { answer.resolve(made()); });
   expect(within(dialog()).getByText("Expires in 9:56")).toBeInTheDocument();
+});
+
+// ----- the code used: whoever saw it could be who used it, so this computer says who paired -----
+const PHONE = { device_id: "d-phone", name: "Ana's iPhone", kind: "code" }, NEW = { device_id: "d-new", name: "Pixel", kind: "code" };
+
+test("a device that pairs while the code is shown is said, the code goes, and it can be revoked there", async () => {
+  let list = [PHONE, { device_id: "d-local", kind: "local" }], undone!: () => void;
+  const revoke = vi.fn(() => new Promise<void>((resolve) => { undone = resolve; }));
+  const create = vi.fn(async () => made());
+  await open(create, { list: async () => list, revoke });
+  await later(4_000);
+  // Who was paired already is nobody new.
+  expect(within(dialog()).getByRole("img", { name: "Pairing code as a QR code" })).toBeInTheDocument();
+  list = [NEW, ...list];
+  await later(2_100);
+  const notice = within(dialog()).getByText("“Pixel” is now paired").closest<HTMLElement>(".ui-alert")!;
+  expect(notice).toHaveTextContent("Not you? Revoke it: until then it can use this computer as you do.");
+  // The code was used: nothing of it is left to scan or copy.
+  expect(within(dialog()).queryByRole("img", { name: "Pairing code as a QR code" })).toBeNull();
+  expect(within(dialog()).queryByRole("button", { name: "Copy code" })).toBeNull();
+  const button = within(notice).getByRole("button", { name: "Revoke Pixel" });
+  await act(async () => { button.click(); });
+  expect(button).toHaveAttribute("aria-busy", "true");
+  await act(async () => { undone(); });
+  expect(revoke).toHaveBeenCalledExactlyOnceWith("d-new");
+  expect(within(dialog()).getByText("Device revoked.")).toBeInTheDocument();
+  // Another code when wanted.
+  await act(async () => { within(dialog()).getByRole("button", { name: "New code" }).click(); });
+  expect(create).toHaveBeenCalledTimes(2);
+  expect(within(dialog()).getByRole("img", { name: "Pairing code as a QR code" })).toBeInTheDocument();
+});
+
+test("a list that cannot be read says nothing and is read again; a revoking that fails says so and can be tried again", async () => {
+  const list = vi.fn().mockRejectedValueOnce(new Error("away")).mockResolvedValueOnce([PHONE]).mockRejectedValueOnce(new Error("away")).mockResolvedValue([PHONE, NEW]);
+  const revoke = vi.fn().mockRejectedValueOnce(new Error("away")).mockResolvedValue(undefined);
+  await open(async () => made(), { list, revoke });
+  await later(4_100);
+  expect(within(dialog()).queryByText(/is now paired/)).toBeNull();
+  await later(2_100);
+  expect(within(dialog()).getByText("“Pixel” is now paired")).toBeInTheDocument();
+  await act(async () => { within(dialog()).getByRole("button", { name: "Revoke Pixel" }).click(); });
+  expect(within(dialog()).getByText("The action could not be completed. Try again.")).toBeInTheDocument();
+  await act(async () => { within(dialog()).getByRole("button", { name: "Revoke Pixel" }).click(); });
+  expect(within(dialog()).getByText("Device revoked.")).toBeInTheDocument();
+  // Closed, nothing is read any more.
+  await act(async () => { within(dialog()).getByRole("button", { name: "Close" }).click(); });
+  const reads = list.mock.calls.length;
+  await later(10_000);
+  expect(list.mock.calls.length).toBe(reads);
 });

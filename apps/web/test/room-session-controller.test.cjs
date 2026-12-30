@@ -7,21 +7,21 @@ const PAIRED={fp:'fp-mac',public_key:'pk',host:'macbook',urls:['http://127.0.0.1
 const pageTimers=new Set();
 test.after(()=>{for(const timer of pageTimers)clearTimeout(timer)});
 const pageTimeout=(...args)=>{const timer=setTimeout(...args);pageTimers.add(timer);return timer};
-function setup({readThrows=null,strictDOM=false,paired=true,stored=paired?{pairings:[PAIRED]}:null,siteData=null,localHost=null,nativeData=null,indexedDB=null,outboxScope=null,readingMode=false,session=null}={}){
+function setup({readThrows=null,strictDOM=false,paired=true,stored=paired?{pairings:[PAIRED]}:null,siteData=null,localHost=null,nativeData=null,appMembers=null,indexedDB=null,outboxScope=null,readingMode=false,session=null}={}){
  const sourceRoot=__dirname+'/../src'; const uiSource=fs.readdirSync(sourceRoot,{recursive:true}).filter(file=>String(file).endsWith('.tsx')).map(file=>fs.readFileSync(sourceRoot+'/'+file,'utf8')).join('\n');
  class Element{constructor(id){this.id=id;this.children=[];this.dataset={};this.style={setProperty(){}};this.classList={add(){},remove(){}};this.parentElement=this;this.listeners={};this.attributes={}}addEventListener(name,fn){this.listeners[name]=fn}showModal(){this.open=true}close(){this.open=false;this.listeners.close?.()}contains(node){return node===this||this.children.includes(node)}removeAttribute(){}closest(){return null}querySelector(){return null}append(...children){this.children.push(...children)}replaceChildren(...children){this.children=[...children]}remove(){}setAttribute(name,value){this.attributes[name]=value}getAttribute(name){return this.attributes[name]}click(){this.onclick?.()}}
  const elements=new Map(),handlers={},documentHandlers={},observers=[];
  if(strictDOM){for(const match of uiSource.matchAll(/id="([^"]+)"/g))elements.set(match[1],new Element(match[1]));for(const id of ['pair-close','pair-title','connection-stats','stats-title','stats-close','language-settings','settings-title','stats-recognition','stats-response'])elements.set(id,new Element(id))}
  const saved=siteData??(stored?{'sidevoice.pairings':JSON.stringify(stored)}:{});
  const context=vm.createContext({Element,console,Date,JSON,Math,Map,Set,Promise,Uint8Array,TextEncoder,TextDecoder,URL,AbortController,URLSearchParams,crypto:globalThis.crypto,localStorage:{getItem:key=>{if(readThrows&&key===readThrows)throw new Error('blocked');return saved[key]??null},setItem(key,value){saved[key]=value},removeItem(key){delete saved[key]}},btoa:value=>Buffer.from(value,'binary').toString('base64'),sessionStorage:session?storageOf(session):{getItem:()=>null,setItem(){}},document:{getElementById:id=>{if(!elements.has(id)){if(strictDOM)return null;elements.set(id,new Element(id))}return elements.get(id)},body:new Element('body'),createElement:()=>new Element(),addEventListener:(name,fn)=>(documentHandlers[name]??=[]).push(fn)},window:{addEventListener:(name,fn)=>handlers[name]=fn},MutationObserver:class{constructor(fn){observers.push(fn)}observe(){}},fetch:()=>new Promise(()=>{}),setInterval(){},setTimeout:pageTimeout,clearTimeout,cancelAnimationFrame(){},requestAnimationFrame(){},WebSocket:{OPEN:1},location:{protocol:'https:',host:'room.example'}});
- if(localHost||nativeData)context.window.__sidevoiceHost={host:{...(localHost?{localHost}:{}),...(nativeData?{pairings:nativeData.pairings}:{})}};
+ if(localHost||nativeData||appMembers)context.window.__sidevoiceHost={host:{...appMembers,...(localHost?{localHost}:{}),...(nativeData?{pairings:nativeData.pairings}:{})}};
  // The outbox's storage across reloads, and this tab's scope in it.
  if(indexedDB)context.indexedDB=indexedDB;
  if(outboxScope)context.sessionStorage={getItem:key=>key==='sidevoice.outbox-scope'?outboxScope:null,setItem(){}};
  // Each module the controller imports becomes one object in the context, and its import line a destructuring of it;
  // a JSON import is its content. A TypeScript module is transpiled here.
- const modules={'./host-path.ts':'HostPath','./call-surface.js':'CallSurface','../services/failure-code.js':'FailureCode','./call-end.js':'CallEnd','./carried-turns.js':'CarriedTurns','./reach-log.js':'ReachLog','../services/model-catalogs.js':'ModelCatalogs','../services/voice-source.ts':'VoiceSource','../services/audio-diagnostics.ts':'AudioDiagnostics','./browser-voice.js':'HostVoice','./browser-storage':'HostStorage','./browser-keyboard':'HostKeyboard','./browser-reach':'HostReach','./browser-presence':'HostPresence','./browser-call-link':'HostCallLink','./browser-microphone':'HostMicrophone','../services/system-language.js':'SystemLanguage','@sidevoice/ui':'UiText','./locale':'UiLocale','./locales/en':'LocaleEn','./locales/es':'LocaleEs','./locales/fr':'LocaleFr','./locales/it':'LocaleIt','./locales/de':'LocaleDe','./locales/ja':'LocaleJa','./locales/zh-Hans':'LocaleZhHans','./locales/pl':'LocalePl','./locales/pt-BR':'LocalePtBR','./locales/ko':'LocaleKo','./locales/hi':'LocaleHi','../i18n/translator':'Translator','../i18n/translator.ts':'Translator','./identity':'HostIdentity','./viewport':'HostViewport','./browser-microphone-help':'HostMicrophoneHelp','./native':'HostNative','../host':'Host','../host/index.ts':'Host','./audio-diagnostics.ts':'AudioDiagnostics','./audio-choice.ts':'AudioChoice','./device-name-rules.js':'DeviceNameRules','./conversation-title.js':'ConversationTitle','../services/device-name-rules.js':'DeviceNameRules','./refusals.js':'Refusals','../state/room-session-state.js':'SessionState','./rendezvous.js':'Rendezvous','./device-pairing.js':'DevicePairing','../services/device-pairing.js':'DevicePairing','./desktop-host.ts':'DesktopHost','./desktop-host':'DesktopHost','./microphone-access':'MicrophoneAccess','./microphone-access.ts':'MicrophoneAccess','./audio-device-refresh.ts':'AudioDeviceRefresh','../services/desktop-host':'DesktopHost','./system-language.js':'SystemLanguage','../services/system-language.js':'SystemLanguage','../../services/system-language.js':'SystemLanguage','../state/device-name.ts':'DeviceName','./locales/en':'LocaleEn','../../i18n/locales/en':'LocaleEn','./locales/es':'LocaleEs','../../i18n/locales/es':'LocaleEs','./locales/fr':'LocaleFr','../../i18n/locales/fr':'LocaleFr','./locales/it':'LocaleIt','../../i18n/locales/it':'LocaleIt','./locales/de':'LocaleDe','../../i18n/locales/de':'LocaleDe','./locales/ja':'LocaleJa','../../i18n/locales/ja':'LocaleJa','./locales/zh-Hans':'LocaleZhHans','../../i18n/locales/zh-Hans':'LocaleZhHans','./locales/pl':'LocalePl','./locales/pt-BR':'LocalePtBR','./locales/ko':'LocaleKo','./locales/hi':'LocaleHi','../../i18n/locales/pl':'LocalePl','../../i18n/locales/pt-BR':'LocalePtBR','../../i18n/locales/ko':'LocaleKo','../../i18n/locales/hi':'LocaleHi','../../i18n/translator':'Translator','../i18n/translator.ts':'Translator','./outbox.js':'Outbox','./host-agents.ts':'HostAgents','./failure-code.js':'FailureCode','./site-storage.js':'SiteStorage','./model-catalogs.js':'ModelCatalogs','./voice-source.ts':'VoiceSource','./turn-relay.js':'TurnRelay','./voice-room.js':'VoiceRoom','./reply-eligibility.js':'ReplyEligibility','./reply-hearing-policy.js':'HearingPolicy','./voice-settings.js':'VoiceSettings','./voice-trial.js':'VoiceTrial','./thinking-sounds':'ThinkingSounds','./call-preferences.ts':'CallPreferences','./thinking-sound.ts':'ThinkingSound','./model-housekeeping.js':'ModelHousekeeping','./voice-install-queue.ts':'VoiceInstallQueue','../features/settings/error-message.ts':'ErrorMessage','../../services/failure-code.js':'FailureCode','./working-clock.ts':'WorkingClock','../state/shortcuts.ts':'Shortcuts','./service-version.ts':'ServiceVersion'};
- const files={HostPath:sourceRoot+'/services/host-path.ts',CallSurface:sourceRoot+'/state/call-surface.js',HostVoice:sourceRoot+'/host/browser-voice.js',HostStorage:sourceRoot+'/host/browser-storage.ts',HostKeyboard:sourceRoot+'/host/browser-keyboard.ts',HostReach:sourceRoot+'/host/browser-reach.ts',HostPresence:sourceRoot+'/host/browser-presence.ts',HostCallLink:sourceRoot+'/host/browser-call-link.ts',HostMicrophone:sourceRoot+'/host/browser-microphone.ts',HostIdentity:sourceRoot+'/host/identity.ts',HostViewport:sourceRoot+'/host/viewport.ts',HostMicrophoneHelp:sourceRoot+'/host/browser-microphone-help.ts',HostNative:sourceRoot+'/host/native.ts',Host:sourceRoot+'/host/index.ts',AudioDiagnostics:sourceRoot+'/services/audio-diagnostics.ts',AudioChoice:sourceRoot+'/services/audio-choice.ts',MicrophoneAccess:sourceRoot+'/services/microphone-access.ts',AudioDeviceRefresh:sourceRoot+'/services/audio-device-refresh.ts',Refusals:sourceRoot+'/services/refusals.js',SessionState:sourceRoot+'/state/room-session-state.js',Rendezvous:sourceRoot+'/services/rendezvous.js',DevicePairing:sourceRoot+'/services/device-pairing.js',DesktopHost:sourceRoot+'/services/desktop-host.ts',SystemLanguage:sourceRoot+'/services/system-language.js',Outbox:sourceRoot+'/services/outbox.js',HostAgents:sourceRoot+'/services/host-agents.ts',DeviceName:sourceRoot+'/state/device-name.ts',LocaleEn:sourceRoot+'/i18n/locales/en.ts',LocaleEs:sourceRoot+'/i18n/locales/es.ts',LocaleFr:sourceRoot+'/i18n/locales/fr.ts',LocaleIt:sourceRoot+'/i18n/locales/it.ts',LocaleDe:sourceRoot+'/i18n/locales/de.ts',LocaleJa:sourceRoot+'/i18n/locales/ja.ts',LocaleZhHans:sourceRoot+'/i18n/locales/zh-Hans.ts',LocalePl:sourceRoot+'/i18n/locales/pl.ts',LocalePtBR:sourceRoot+'/i18n/locales/pt-BR.ts',LocaleKo:sourceRoot+'/i18n/locales/ko.ts',LocaleHi:sourceRoot+'/i18n/locales/hi.ts',Translator:sourceRoot+'/i18n/translator.ts',UiText:sourceRoot+'/ui/text.ts',UiLocale:sourceRoot+'/i18n/locale.ts',FailureCode:sourceRoot+'/services/failure-code.js',CallEnd:sourceRoot+'/services/call-end.js',CarriedTurns:sourceRoot+'/services/carried-turns.js',ReachLog:sourceRoot+'/services/reach-log.js',SiteStorage:sourceRoot+'/services/site-storage.js',VoiceTrial:sourceRoot+'/services/voice-trial.js',ModelCatalogs:sourceRoot+'/services/model-catalogs.js',VoiceSource:sourceRoot+'/services/voice-source.ts',TurnRelay:sourceRoot+'/services/turn-relay.js',VoiceRoom:sourceRoot+'/services/voice-room.js',ReplyEligibility:sourceRoot+'/services/reply-eligibility.js',HearingPolicy:sourceRoot+'/services/reply-hearing-policy.js',VoiceSettings:sourceRoot+'/services/voice-settings.js',ThinkingSounds:sourceRoot+'/services/thinking-sounds.ts',CallPreferences:sourceRoot+'/services/call-preferences.ts',ThinkingSound:sourceRoot+'/services/thinking-sound.ts',ModelHousekeeping:sourceRoot+'/services/model-housekeeping.js',VoiceInstallQueue:sourceRoot+'/services/voice-install-queue.ts',DeviceNameRules:sourceRoot+'/services/device-name-rules.js',ConversationTitle:sourceRoot+'/services/conversation-title.js',ErrorMessage:sourceRoot+'/features/settings/error-message.ts',WorkingClock:sourceRoot+'/services/working-clock.ts',Shortcuts:sourceRoot+'/state/shortcuts.ts',ServiceVersion:sourceRoot+'/services/service-version.ts'};
+ const modules={'./host-path.ts':'HostPath','./call-surface.js':'CallSurface','../services/failure-code.js':'FailureCode','./call-end.js':'CallEnd','./carried-turns.js':'CarriedTurns','./reach-log.js':'ReachLog','../services/model-catalogs.js':'ModelCatalogs','../services/voice-source.ts':'VoiceSource','../services/audio-diagnostics.ts':'AudioDiagnostics','./browser-voice.js':'HostVoice','./browser-storage':'HostStorage','./browser-keyboard':'HostKeyboard','./browser-machines':'HostMachines','./browser-presence':'HostPresence','./browser-call-link':'HostCallLink','./browser-microphone':'HostMicrophone','../services/system-language.js':'SystemLanguage','@sidevoice/ui':'UiText','./locale':'UiLocale','./locales/en':'LocaleEn','./locales/es':'LocaleEs','./locales/fr':'LocaleFr','./locales/it':'LocaleIt','./locales/de':'LocaleDe','./locales/ja':'LocaleJa','./locales/zh-Hans':'LocaleZhHans','./locales/pl':'LocalePl','./locales/pt-BR':'LocalePtBR','./locales/ko':'LocaleKo','./locales/hi':'LocaleHi','../i18n/translator':'Translator','../i18n/translator.ts':'Translator','./identity':'HostIdentity','./viewport':'HostViewport','./browser-microphone-help':'HostMicrophoneHelp','./native':'HostNative','../host':'Host','../host/index.ts':'Host','./audio-diagnostics.ts':'AudioDiagnostics','./audio-choice.ts':'AudioChoice','./device-name-rules.js':'DeviceNameRules','./conversation-title.js':'ConversationTitle','../services/device-name-rules.js':'DeviceNameRules','./refusals.js':'Refusals','../state/room-session-state.js':'SessionState','./rendezvous.js':'Rendezvous','./device-pairing.js':'DevicePairing','../services/device-pairing.js':'DevicePairing','./desktop-host.ts':'DesktopHost','./desktop-host':'DesktopHost','./microphone-access':'MicrophoneAccess','./microphone-access.ts':'MicrophoneAccess','./audio-device-refresh.ts':'AudioDeviceRefresh','../services/desktop-host':'DesktopHost','./system-language.js':'SystemLanguage','../services/system-language.js':'SystemLanguage','../../services/system-language.js':'SystemLanguage','../state/device-name.ts':'DeviceName','./locales/en':'LocaleEn','../../i18n/locales/en':'LocaleEn','./locales/es':'LocaleEs','../../i18n/locales/es':'LocaleEs','./locales/fr':'LocaleFr','../../i18n/locales/fr':'LocaleFr','./locales/it':'LocaleIt','../../i18n/locales/it':'LocaleIt','./locales/de':'LocaleDe','../../i18n/locales/de':'LocaleDe','./locales/ja':'LocaleJa','../../i18n/locales/ja':'LocaleJa','./locales/zh-Hans':'LocaleZhHans','../../i18n/locales/zh-Hans':'LocaleZhHans','./locales/pl':'LocalePl','./locales/pt-BR':'LocalePtBR','./locales/ko':'LocaleKo','./locales/hi':'LocaleHi','../../i18n/locales/pl':'LocalePl','../../i18n/locales/pt-BR':'LocalePtBR','../../i18n/locales/ko':'LocaleKo','../../i18n/locales/hi':'LocaleHi','../../i18n/translator':'Translator','../i18n/translator.ts':'Translator','./outbox.js':'Outbox','./host-agents.ts':'HostAgents','./failure-code.js':'FailureCode','./site-storage.js':'SiteStorage','./model-catalogs.js':'ModelCatalogs','./voice-source.ts':'VoiceSource','./turn-relay.js':'TurnRelay','./voice-room.js':'VoiceRoom','./reply-eligibility.js':'ReplyEligibility','./reply-hearing-policy.js':'HearingPolicy','./voice-settings.js':'VoiceSettings','./voice-trial.js':'VoiceTrial','./thinking-sounds':'ThinkingSounds','./call-preferences.ts':'CallPreferences','./thinking-sound.ts':'ThinkingSound','./model-housekeeping.js':'ModelHousekeeping','./voice-install-queue.ts':'VoiceInstallQueue','../features/settings/error-message.ts':'ErrorMessage','../../services/failure-code.js':'FailureCode','./working-clock.ts':'WorkingClock','../state/shortcuts.ts':'Shortcuts','./service-version.ts':'ServiceVersion'};
+ const files={HostPath:sourceRoot+'/services/host-path.ts',CallSurface:sourceRoot+'/state/call-surface.js',HostVoice:sourceRoot+'/host/browser-voice.js',HostStorage:sourceRoot+'/host/browser-storage.ts',HostKeyboard:sourceRoot+'/host/browser-keyboard.ts',HostMachines:sourceRoot+'/host/browser-machines.ts',HostPresence:sourceRoot+'/host/browser-presence.ts',HostCallLink:sourceRoot+'/host/browser-call-link.ts',HostMicrophone:sourceRoot+'/host/browser-microphone.ts',HostIdentity:sourceRoot+'/host/identity.ts',HostViewport:sourceRoot+'/host/viewport.ts',HostMicrophoneHelp:sourceRoot+'/host/browser-microphone-help.ts',HostNative:sourceRoot+'/host/native.ts',Host:sourceRoot+'/host/index.ts',AudioDiagnostics:sourceRoot+'/services/audio-diagnostics.ts',AudioChoice:sourceRoot+'/services/audio-choice.ts',MicrophoneAccess:sourceRoot+'/services/microphone-access.ts',AudioDeviceRefresh:sourceRoot+'/services/audio-device-refresh.ts',Refusals:sourceRoot+'/services/refusals.js',SessionState:sourceRoot+'/state/room-session-state.js',Rendezvous:sourceRoot+'/services/rendezvous.js',DevicePairing:sourceRoot+'/services/device-pairing.js',DesktopHost:sourceRoot+'/services/desktop-host.ts',SystemLanguage:sourceRoot+'/services/system-language.js',Outbox:sourceRoot+'/services/outbox.js',HostAgents:sourceRoot+'/services/host-agents.ts',DeviceName:sourceRoot+'/state/device-name.ts',LocaleEn:sourceRoot+'/i18n/locales/en.ts',LocaleEs:sourceRoot+'/i18n/locales/es.ts',LocaleFr:sourceRoot+'/i18n/locales/fr.ts',LocaleIt:sourceRoot+'/i18n/locales/it.ts',LocaleDe:sourceRoot+'/i18n/locales/de.ts',LocaleJa:sourceRoot+'/i18n/locales/ja.ts',LocaleZhHans:sourceRoot+'/i18n/locales/zh-Hans.ts',LocalePl:sourceRoot+'/i18n/locales/pl.ts',LocalePtBR:sourceRoot+'/i18n/locales/pt-BR.ts',LocaleKo:sourceRoot+'/i18n/locales/ko.ts',LocaleHi:sourceRoot+'/i18n/locales/hi.ts',Translator:sourceRoot+'/i18n/translator.ts',UiText:sourceRoot+'/ui/text.ts',UiLocale:sourceRoot+'/i18n/locale.ts',FailureCode:sourceRoot+'/services/failure-code.js',CallEnd:sourceRoot+'/services/call-end.js',CarriedTurns:sourceRoot+'/services/carried-turns.js',ReachLog:sourceRoot+'/services/reach-log.js',SiteStorage:sourceRoot+'/services/site-storage.js',VoiceTrial:sourceRoot+'/services/voice-trial.js',ModelCatalogs:sourceRoot+'/services/model-catalogs.js',VoiceSource:sourceRoot+'/services/voice-source.ts',TurnRelay:sourceRoot+'/services/turn-relay.js',VoiceRoom:sourceRoot+'/services/voice-room.js',ReplyEligibility:sourceRoot+'/services/reply-eligibility.js',HearingPolicy:sourceRoot+'/services/reply-hearing-policy.js',VoiceSettings:sourceRoot+'/services/voice-settings.js',ThinkingSounds:sourceRoot+'/services/thinking-sounds.ts',CallPreferences:sourceRoot+'/services/call-preferences.ts',ThinkingSound:sourceRoot+'/services/thinking-sound.ts',ModelHousekeeping:sourceRoot+'/services/model-housekeeping.js',VoiceInstallQueue:sourceRoot+'/services/voice-install-queue.ts',DeviceNameRules:sourceRoot+'/services/device-name-rules.js',ConversationTitle:sourceRoot+'/services/conversation-title.js',ErrorMessage:sourceRoot+'/features/settings/error-message.ts',WorkingClock:sourceRoot+'/services/working-clock.ts',Shortcuts:sourceRoot+'/state/shortcuts.ts',ServiceVersion:sourceRoot+'/services/service-version.ts'};
  const imports=(source,dir)=>source.replace(/^import (\w+) from ['"](.*\.json)['"][^;]*;\n/gm,(_,name,from)=>'const '+name+'='+fs.readFileSync(require('node:path').resolve(dir,from),'utf8')+';\n')
   .replace(/^import \{(.*)\} from ['"](.*)['"];\n/gm,(_,names,from)=>'const {'+names.replace(/ as /g,':')+'}='+modules[from]+';\n');
  // In dependency order: a module may import one listed before it.
@@ -145,7 +145,7 @@ test('a queued old-token refusal cannot revoke a newly committed pairing',async(
  assert.equal(s.run('pairings.list[0].revoked'),undefined);
 });
 test('offline revocation stays in native storage across relaunch without WebView credentials',async()=>{
- let savedNative={pairings:[PAIRED],pendingRevokes:[]};
+ let savedNative={pairings:[{...PAIRED,urls:['https://mac.example']}],pendingRevokes:[]};
  const data={pairings:{read:async()=>savedNative,write:async value=>{savedNative=JSON.parse(JSON.stringify(value))}}};
  const s=setup({paired:false,nativeData:data});
  await new Promise(resolve=>setTimeout(resolve,0));
@@ -601,7 +601,7 @@ test('An app that cannot keep a pairing fails the change: the machine is not add
 });
 test('A browser reads the machines it could not tell when it asks, and an app keeps them with its pairings',async()=>{
  const s=setup();
- const pending={fp:'fp-gone',device_id:'d',token:'t',urls:['http://127.0.0.1:1'],public_key:'pk',host:'gone'};
+ const pending={fp:'fp-gone',device_id:'d',token:'t',urls:['https://gone.example'],public_key:'pk',host:'gone'};
  s.saved['sidevoice.pending-revokes']=JSON.stringify([pending]);
  assert.deepEqual(Array.from(s.run('pendingRevokes().map(p=>p.fp)')),['fp-gone'],'live from the page\'s storage, as another tab left it');
  const writes=[];
@@ -1180,6 +1180,89 @@ test('A machine is reached at the first of its addresses that proves it is that 
  assert.equal(s.run('roomStore.getState().machines[0].reachLabel'),undefined,'normal host rows do not expose the route');
 });
 
+/** The page in an app, on `net`: what the app was asked for, what the page asked for itself (which `net` answers too), and the calls opened. */
+function inApp(net,kept,localHost=null){
+ const app={byApp:[],byPage:[],opened:[],kept};
+ app.s=setup({paired:false,localHost,nativeData:{pairings:{read:async()=>app.kept,write:async value=>{app.kept=JSON.parse(JSON.stringify(value))}}},appMembers:{
+  machines:{request:async request=>{
+   app.byApp.push(request);
+   const answer=await net.get(request.url,{method:request.method,headers:Object.fromEntries(request.headers.map(([name,value])=>[name==='authorization'?'Authorization':name,value])),body:request.body});
+   return {status:answer.status,headers:[['content-type','application/json']],body:JSON.stringify(await answer.json())};
+  }},
+  callLink:{open:(url,protocols,machine)=>{app.opened.push({url,machine});return {readyState:0,send(){},close(){}}}},
+ }});
+ Object.assign(app.s.context,{Response,Headers});
+ app.s.context.fetch=async(url,init)=>{app.byPage.push(String(url));return net.get(String(url),init)};
+ return app;
+}
+// The first address of every core's list, in its codes and in what a device kept: its own view of itself.
+const CORE_LOOPBACK='http://127.0.0.1:10829';
+// A release is blocked by this: in an app, no request to another machine is the page's own. Each one goes to the app with the
+// fingerprint of the machine it is for, and the plain http addresses a code or a pairing lists, loopback first, are not used.
+test('In an app every request to another machine is the app\'s, for that machine\'s key, and none is the page\'s',async()=>{
+ const node=await fakeNode(),plainOnly=await fakeNode('plain'),gone=await fakeNode('gone'),fresh=await fakeNode('fresh');
+ node.tokens.add('tok-1');gone.tokens.add('tok-gone');
+ const lan='https://192.168.1.20:10829',other='https://192.168.1.21:10829',next='https://192.168.1.22:10829',plain='http://192.168.1.20:10829';
+ // Whatever listens at this computer's loopback answers as each machine would.
+ let here=node;
+ const net=network({at:{[lan]:node,[other]:gone,[next]:fresh,[plain]:node,get [CORE_LOOPBACK](){return here}}});
+ const app=inApp(net,{pairings:[pairingOf(node,{urls:[CORE_LOOPBACK,plain,lan],last_url:CORE_LOOPBACK,insecure:true}),pairingOf(plainOnly,{urls:[CORE_LOOPBACK,'http://192.168.1.30:10829'],insecure:true})],
+  pendingRevokes:[pairingOf(gone,{urls:[CORE_LOOPBACK,other],token:'tok-gone'}),pairingOf(plainOnly,{urls:[CORE_LOOPBACK],token:'tok-plain'})]});
+ const {s,byApp}=app;s.context.__fp=node.fp;
+ await settleSoon();
+ assert.deepEqual(plainOf(s,'pairings.list.map(p=>[p.fp,p.urls,!!p.revoked])'),[[node.fp,[lan],false],[plainOnly.fp,[],true]],'a machine left with no address is one to pair again');
+ assert.equal(s.run("roomStore.getState().machines.find(m=>m.pairingId==="+JSON.stringify(plainOnly.fp)+").revoked"),true);
+ s.run('callNode=__fp');
+ // Looked for, asked for its page, a held request, its devices, the call.
+ await s.run('locate(__fp,{move:true,fresh:true})');
+ assert.equal(s.run('linkBase(__fp)'),lan);
+ await s.run('refresh()');
+ await s.run("hostApi(__fp,'/api/host/status')");
+ await s.run("hostFetch(__fp,'/api/host/agents')");
+ void s.run('joinRoom(0,{})').catch(()=>{});await settleSoon();
+ // Paired with a code; what is owed to a machine forgotten earlier; an address added; a machine forgotten.
+ here=fresh;
+ await s.run('pairDevice('+JSON.stringify(codeFor(fresh,{urls:[CORE_LOOPBACK,next]}))+')');
+ here=gone;
+ await s.run('retryPendingRevokes()');
+ for(const address of ['http://192.168.1.23:10829',CORE_LOOPBACK])await assert.rejects(s.run('addMachineAddress(__fp,'+JSON.stringify(address)+')'),{code:'address-insecure'});
+ await s.run('forgetMachine(__fp)');
+ const machineOf={[lan]:node.fp,[other]:gone.fp,[next]:fresh.fp};
+ for(const {url,machine} of byApp)assert.equal(machine,machineOf[new URL(url).origin],url);
+ for(const [path,method] of [['/api/device/identity','GET'],['/api/presentation','GET'],['/api/host/status','GET'],['/api/host/agents','GET'],['/api/device/pair','POST'],['/api/device/devices/dev-1','DELETE']])
+  assert.ok(byApp.some(r=>r.method===method&&new URL(r.url).pathname===path),method+' '+path);
+ assert.deepEqual(app.opened.map(({url,machine})=>[new URL(url).origin,machine]),[[lan.replace('https:','wss:'),node.fp]]);
+ // The page itself asked nobody but its own origin.
+ assert.deepEqual(app.byPage.filter(url=>!url.startsWith('/')),[]);
+ assert.deepEqual(app.kept.pendingRevokes,[],'both owed removals are settled: one told, one with no address left to tell it at');
+ assert.doesNotMatch(JSON.stringify(app.kept),/http:/);
+});
+const plainOf=(s,code)=>plain(s.run(code));
+
+test('The desktop app\'s own core is asked by the page at its proxy, and a second pairing with it is taken back through the app',async()=>{
+ const own=await fakeNode('desk'),proxy='http://127.0.0.1:43127',lan='https://192.168.1.10:10829';
+ own.tokens.add('tok-own');own.tokens.add('tok-1');
+ const net=network({at:{[proxy]:own,[CORE_LOOPBACK]:own,[lan]:own}});
+ const local={fp:own.fp,public_key:own.public_key,host:own.host,device_id:'dev-own',token:'tok-own',urls:[proxy]};
+ const app=inApp(net,{pairings:[pairingOf(own,{urls:[CORE_LOOPBACK,lan]})],pendingRevokes:[]},
+  {state:()=>({state:'running',reachable:true,installed:true,service:'launchd',core:{version:'1.0',api:1}}),subscribe:()=>()=>{},pairing:()=>local});
+ const {s}=app;s.context.__fp=own.fp;
+ for(let i=0;i<100&&!app.byApp.some(r=>r.method==='DELETE');i++)await settleSoon();
+ // The copy that was kept, and the one a code makes: each removed at the core by its own token, for the core's key.
+ await s.run('pairDevice('+JSON.stringify(codeFor(own,{urls:[CORE_LOOPBACK,lan]}))+')');
+ const removals=app.byApp.filter(r=>r.method==='DELETE');
+ assert.deepEqual(removals.map(r=>[r.url,r.machine]),[[lan+'/api/device/devices/dev-1',own.fp],[lan+'/api/device/devices/dev-9',own.fp]]);
+ // The core itself: its proxy, by the page, and the call with no machine's key to check.
+ s.run('callNode=__fp');await s.run('refresh()');await s.run("hostApi(__fp,'/api/host/status')");
+ void s.run('joinRoom(0,{})').catch(()=>{});await settleSoon();
+ assert.equal(s.run('linkBase(__fp)'),proxy);
+ assert.deepEqual(app.opened.map(({url,machine})=>[new URL(url).origin,machine]),[['ws://127.0.0.1:43127',null]]);
+ const asked=app.byPage.filter(url=>!url.startsWith('/'));
+ assert.ok(asked.some(url=>url.startsWith(proxy+'/api/host/status')));
+ assert.deepEqual(asked.filter(url=>!url.startsWith(proxy+'/')),[]);
+ assert.equal(app.byApp.some(r=>r.url.startsWith('http:')),false);
+});
+
 test('The native local pairing is one more machine, listed first, and uses only its per-launch proxy',async()=>{
  const local={fp:'fp-local',public_key:'pk-local',host:'MacBook',device_id:'local-device',token:'local-session-secret',urls:['http://127.0.0.1:43127']};
  const bridge={state:()=>({state:'running',reachable:true,installed:true,service:'launchd',core:{version:'1.0',api:1}}),subscribe:()=>()=>{},pairing:()=>local};
@@ -1382,12 +1465,12 @@ test('A paired machine keeps its remembered conversation card after page restart
 
 test('Desktop native pairing hydration restores only card metadata after restart',async()=>{
  const node=await fakeNode();node.tokens.add('tok-1');node.people=[{thread_id:'old',title:'Old conversation',available:true}];
- const pairing=pairingOf(node,{});
+ const pairing=pairingOf(node,{urls:['https://mac.example']});
  const data={pairings:{read:async()=>({pairings:[pairing],pendingRevokes:[]}),write:async()=>{}}};
  const first=setup({paired:false,nativeData:data});first.context.__fp=node.fp;
  await new Promise(resolve=>setTimeout(resolve,0));
- first.run("const link=linkOf(__fp);link.base='http://127.0.0.1:8768';link.reach='ok';publishLinks()");
- first.context.fetch=network({at:{'http://127.0.0.1:8768':node}}).get;
+ first.run("const link=linkOf(__fp);link.base='https://mac.example';link.reach='ok';publishLinks()");
+ first.context.fetch=network({at:{'https://mac.example':node}}).get;
  await first.run('refreshPeople(__fp)');
  const restarted=setup({paired:false,siteData:first.saved,nativeData:data});
  await new Promise(resolve=>setTimeout(resolve,0));
@@ -1517,10 +1600,10 @@ test('A conversation its machine still lists stays shown where the clock reads t
 
 test('Olvidar forgets the machine here at once, and asks it to revoke this device only where it proves itself',async()=>{
  const mac=await fakeNode('macbook'),pc=await fakeNode('linux'),squatter=await fakeNode('squatter');
- const s=setup({stored:{pairings:[pairingOf(mac),pairingOf(pc,{token:'tok-pc',device_id:'dev-pc',urls:['http://10.0.0.9:8768']})]}});
+ const s=setup({stored:{pairings:[pairingOf(mac),pairingOf(pc,{token:'tok-pc',device_id:'dev-pc',urls:['https://10.0.0.9:8768']})]}});
  // A call on the Mac, and conversations of both machines listed.
  s.context.__pc=pc.fp;s.run(`ws={readyState:1,close(){}};var hungUp=0;const hangUp=disconnect;disconnect=()=>{hungUp++;hangUp()};people=[{node:callNode,thread_id:'a',title:'A',available:true},{node:__pc,thread_id:'b',title:'B',available:true}];history=[{thread:callNode+'|a',role:'assistant',text:'x',seq:1},{thread:__pc+'|b',role:'assistant',text:'y',seq:1}]`);
- const net=network({at:{'':mac,'http://10.0.0.9:8768':squatter}});s.context.fetch=net.get;
+ const net=network({at:{'':mac,'https://10.0.0.9:8768':squatter}});s.context.fetch=net.get;
  s.run(`roomStore.patch({hostAgents:{[${JSON.stringify(mac.fp)}]:{status:'ready',value:{agents:[{id:'codex',present:true,registration:'not-connected',actionable:true}],scanned_at:1},error:null,busy:{},actionErrors:{}}}})`);
  // The one in use, at the address that proved itself a moment ago.
  await s.run(`window.sidevoiceActions.forgetMachine(${JSON.stringify(mac.fp)})`);
@@ -6092,7 +6175,7 @@ test('A machine\'s addresses are edited in place and persisted; a new one is kep
  assert.deepEqual(plain(added),{url:'https://nas.example'});
  assert.deepEqual(plain(stored(s).pairings[0].urls),['https://mac.example','http://127.0.0.1:8768','https://nas.example']);
  // Not proven (somebody else answers): refused, and nothing is kept anywhere, not even apart.
- await assert.rejects(s.run("addMachineAddress(__fp,'proxy.example')"),{code:'address-not-this-machine'});
+ await assert.rejects(s.run("addMachineAddress(__fp,'proxy.example')"),{code:'machine-untrusted'});
  assert.equal(stored(s).pairings[0].urls.includes('https://proxy.example'),false);
  assert.equal(JSON.stringify(stored(s)).includes('unproven'),false,'no unproven field anywhere');
  // No token went to the address that is not the machine.

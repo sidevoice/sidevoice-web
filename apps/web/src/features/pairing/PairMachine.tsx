@@ -7,7 +7,7 @@ import { currentDeviceName } from "../../state/device-name";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { errorMessage, failureParts, type ErrorMessage } from "../settings/error-message";
 import {
-  ADDRESS_INSECURE, ADDRESS_INVALID, PAIRING_HTTP_BLOCKED, PAIRING_HTTP_ONLY, PAIRING_HTTP_PRIVATE, machineAddress, previewPairingCode,
+  ADDRESS_INSECURE, ADDRESS_INVALID, machineAddress, previewPairingCode, publicName,
   type HostMismatchError, type PairingCodePreview,
 } from "../../services/device-pairing.js";
 import { ConnectorSteps } from "./ConnectorSteps";
@@ -23,7 +23,7 @@ import "./pairing.css";
  * This computer's own machine pairs by itself and never comes here. */
 
 
-type AlertKind = "expired" | "unreachable" | "httpPrivate" | "httpOnly" | "httpBlocked" | "hostMismatch" | "said" | "failed";
+type AlertKind = "expired" | "unreachable" | "hostMismatch" | "said" | "failed";
 /** The names a `host-mismatch` is about: what the machine signed (`host`) and the host of the address asked (`address`). */
 type Mismatch = { host: string; address: string };
 /** Why a code was not redeemed, and where that is said: under the field it is about, or in the form's alert. The
@@ -34,16 +34,18 @@ type Failure = { field: "code" | "address"; key: MessageKey } | { alert: AlertKi
 const FAILURES: Record<string, Failure> = {
   [ADDRESS_INVALID]: { field: "address", key: "pairing.addressInvalid" },
   [ADDRESS_INSECURE]: { field: "address", key: "pairing.addressInsecure" },
-  [PAIRING_HTTP_PRIVATE]: { alert: "httpPrivate" },
-  [PAIRING_HTTP_ONLY]: { alert: "httpOnly" },
-  [PAIRING_HTTP_BLOCKED]: { alert: "httpBlocked" },
   "code-empty": { field: "code", key: "pairing.empty" },
   "code-invalid": { field: "code", key: "pairing.invalid" },
   "code-damaged": { field: "code", key: "pairing.invalid" },
   "code-version": { field: "code", key: "pairing.incompatible" },
   "code-expired": { alert: "expired" },
-  // The machine said the code was not one it could take: used, or expired.
+  // The machine said the code was not one it could take: used (somebody has paired with it, maybe not this person), or expired.
+  "code-used": { alert: "said", key: "pairing.used" },
   "code-spent": { alert: "expired" },
+  // Something answered in the machine's place, or without encryption: nothing was sent to it, and there is no way on from here.
+  "machine-untrusted": { alert: "said", key: "pairing.untrusted" },
+  "machine-uncertified": { alert: "said", key: "addresses.uncertified" },
+  "machine-unencrypted": { alert: "said", key: "pairing.unencrypted" },
   "code-no-address": { field: "address", key: "pairing.addressNeeded" },
   "code-plaintext": { field: "address", key: "pairing.addressNeeded" },
   "no-webcrypto": { alert: "said", key: "pairing.noWebCrypto" },
@@ -75,6 +77,10 @@ const minutesLeft = (code: PairingCodePreview, now: number) => Math.max(1, Math.
 /** The machine as a sentence names it: its name, quoted as the language quotes, or "the machine". */
 const named = (host: string | null | undefined, t: Translate) => host ? t("pairing.named", { host }) : t("pairing.theMachine");
 const upperFirst = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+/** Whether what is typed names a server in front of the machine: it reads what passes, so the field says so. */
+function throughProxy(typed: string) {
+  try { const base = machineAddress(typed); return !!base && publicName(new URL(base).hostname); } catch { return false; }
+}
 /** A phone or a tablet: the keyboard would cover the screen, so nothing takes the focus by itself. */
 const touchFirst = () => typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
 
@@ -125,8 +131,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   const addressOpenedByUser = useRef(false);
   // This code's addresses (or the one typed) did not reach its machine: in A and B, an address is needed until another code.
   const [unreached, setUnreached] = useState(false);
-  // Connecting: over https (Connect), or without encryption once the person agreed (its own button).
-  const [busy, setBusy] = useState<"https" | "insecure" | null>(null);
+  const [busy, setBusy] = useState(false);
   const [fieldError, setFieldError] = useState<{ field: "code" | "address"; key: MessageKey } | null>(null);
   // `n`: which refusal it is, so the same one again is said again (its alert drawn anew, even if its × had put it away).
   const [alert, setAlert] = useState<{ kind: AlertKind; key?: MessageKey; why?: ErrorMessage; mismatch?: Mismatch; host: string; address: string; n: number } | null>(null);
@@ -157,9 +162,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   const codeField = useRef<HTMLTextAreaElement>(null);
   const addressField = useRef<HTMLInputElement>(null);
   const alertBox = useRef<HTMLDivElement>(null);
-  const warningTitle = useRef<HTMLSpanElement>(null);
   const connectButton = useRef<HTMLButtonElement>(null);
-  const refocusConnect = useRef(false);
 
   const preview = useMemo(() => readCode(code, now), [code, now]);
   const recognised = preview !== null;
@@ -175,8 +178,6 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   useEffect(() => { if (focusAddress.current && addressOpen) { focusAddress.current = false; addressField.current?.focus(); } });
   // The form scrolls inside its dialog and Connect stays in the footer: what came of it is brought into sight.
   useEffect(() => { if (alert) alertBox.current?.scrollIntoView?.({ block: "nearest" }); }, [alert]);
-  // Asked to agree to no encryption, the person is taken to what it means, not to the button: the next Tab reaches it.
-  useEffect(() => { if (alert?.kind === "httpPrivate" && !busy) warningTitle.current?.focus(); }, [alert, busy]);
   // Leaving this screen during a scan (the page navigated, the dialog closed) lets the camera go: it is the app's, and would
   // otherwise keep running under the page. The cleanup also runs when a scan ends, where cancelling is a no-op.
   useEffect(() => {
@@ -195,12 +196,10 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
     (refocusAfterScan.current === "connect" ? connectButton : scanButton).current?.focus();
     refocusAfterScan.current = null;
   }, [scanning, scansEnded]);
-  // That button gone with what replaced the warning, the focus goes back to Connect.
-  useEffect(() => { if (!busy && refocusConnect.current) { refocusConnect.current = false; connectButton.current?.focus(); } }, [busy]);
 
   // The address is needed when the code does not say where another device finds the machine; in A and B, also once
   // the addresses it does say did not reach it. Otherwise it is optional (C: only ever when the code says nowhere).
-  const needsAddress = !!preview && !preview.reachable && !preview.plain.length;
+  const needsAddress = !!preview && !preview.reachable;
   const addressRequired = needsAddress || (recognised && unreached);
   const addressShown = addressOpen;
 
@@ -211,10 +210,7 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
     setNow(at);
     setConnected("");
     setUnreached(false);
-    // A code with an embedded private address can use it without opening the manual field.
-    if (seen) setAddressOpen(addressOpenedByUser.current || (!seen.reachable && !seen.plain.length));
-    // Agreeing to no encryption is for the code and the address it was asked about, and no other.
-    if (alert?.kind === "httpPrivate") setAlert(null);
+    if (seen) setAddressOpen(addressOpenedByUser.current || !seen.reachable);
     setHeard(seen ? t("pairing.recognised", { host: named(seen.host, t), minutes: minutesLeft(seen, at) }) : "");
     // What was said about the code, or about an address it needed, no longer stands. The code never writes in the address field.
     if (fieldError && (fieldError.field === "code" || fieldError.key === "pairing.addressNeeded" || fieldError.key === "pairing.addressUnreached")) setFieldError(null);
@@ -258,10 +254,9 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
   }
 
   function changeAddress(next: string) {
-    // Kept as typed: a scheme written is meant (a bare host is tried over https and, on a private network, http).
+    // Kept as typed: a scheme or a port written is meant (machineAddress).
     setAddress(next);
     if (fieldError?.field === "address") setFieldError(null);
-    if (alert?.kind === "httpPrivate") setAlert(null);
   }
 
   function refuse(why: Failure, host: string, typed: string, mismatch?: Mismatch) {
@@ -273,12 +268,11 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
       return;
     }
     setFieldError(null);
-    // The code's own addresses (or the one typed) did not answer: where else it might be is asked for, in its field —
-    // unless the focus is going back to Connect, from the button that agreed to no encryption.
+    // The code's own addresses (or the one typed) did not answer: where else it might be is asked for, in its field.
     if (why.alert === "unreachable") {
       setUnreached(true);
       setAddressOpen(true);
-      if (!refocusConnect.current) focusAddress.current = true;
+      focusAddress.current = true;
     }
     setAlert({ kind: why.alert, key: why.key, why: why.why, mismatch, host, address: typed, n: ++refusals.current });
   }
@@ -293,49 +287,27 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
     const host = named(seen.host, t);
     // A folded manual field is not used: only an address written in the open field is. The code's own addresses are always raced.
     const typed = (addressShown || addressRequired) && address.trim() ? address.trim() : "";
-    if (!seen.reachable && !seen.plain.length && !typed) { refuse({ field: "address", key: "pairing.addressNeeded" }, host, ""); return; }
+    if (!seen.reachable && !typed) { refuse({ field: "address", key: "pairing.addressNeeded" }, host, ""); return; }
     if (addressRequired && !typed) { refuse({ field: "address", key: "pairing.addressUnreached" }, host, ""); return; }
     if (typed) {
-      // http:// to a private-network address goes straight to agreeing to no encryption, with no https attempt; to any
-      // other, it is refused under the field (machineAddress).
-      try { machineAddress(typed, { reach: hostOfPage().reach }); } catch (reason) { refuse(failure(reason, t), host, typed); return; }
+      // Not an address, or http:// to another computer: refused under the field, nothing sent.
+      try { machineAddress(typed); } catch (reason) { refuse(failure(reason, t), host, typed); return; }
     }
-    await redeem(seen, typed, false);
-  }
-
-  /** The code redeemed at the address typed (if any): over https, or — `insecure`, the person agreed — over plain http
-   *  to that private address. Agreeing keeps the warning in sight until something else replaces it; nothing is kept on
-   *  a failure. */
-  async function redeem(seen: PairingCodePreview, typed: string, insecure: boolean) {
-    const host = named(seen.host, t);
-    setBusy(insecure ? "insecure" : "https");
+    setBusy(true);
     setFieldError(null);
-    if (!insecure) setAlert(null);
+    setAlert(null);
     try {
-      const name = currentDeviceName();
-      const result = insecure ? await window.sidevoiceActions?.pairDevice(code, name, typed, { insecure: true })
-        : await window.sidevoiceActions?.pairDevice(code, name, typed);
+      const result = await window.sidevoiceActions?.pairDevice(code, currentDeviceName(), typed);
       setCode("");
       setHeard("");
       setAlert(null);
       setUnreached(false);
       setConnected(t("pairing.connected", { host: named(result?.host ?? seen.host, t) }));
     } catch (reason) {
-      const why = failure(reason, t);
-      if (insecure && !("field" in why)) refocusConnect.current = true;
-      // Not reached without encryption either: the machine is named, not the https address.
-      refuse(why, host, insecure ? "" : typed, mismatchOf(reason));
+      refuse(failure(reason, t), host, typed, mismatchOf(reason));
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
-  }
-
-  /** Connect without encryption: Connect's attempt again, to the same address, once the person agreed. */
-  function agree() {
-    if (busy || alert?.kind !== "httpPrivate") return;
-    let seen: PairingCodePreview;
-    try { seen = previewPairingCode(code); } catch (reason) { refuse(failure(reason, t), "", ""); return; }
-    void redeem(seen, alert.address, true);
   }
 
   // Enter in the code connects; a code never needs a new line.
@@ -350,47 +322,38 @@ export function PairMachine({ idPrefix = "device-pairing", autoFocus = false, ro
     switch (alert.kind) {
       case "expired": return <Alert tone="danger" live title={t("pairing.expired")} action={<CopyCommand />} />;
       case "unreachable": return <Alert tone="danger" live title={alert.address ? t("pairing.unreachableTyped", { address: alert.address }) : t("pairing.unreachable", { host: alert.host })} />;
-      // Not an alert that interrupts: the focus is brought to it.
-      case "httpPrivate": return <Alert tone="warning" className="pairing-consent" title={<Text as="span" ref={warningTitle} tabIndex={-1}>{t("pairing.httpPrivate")}</Text>}>
-        <Button variant="secondary" className="pairing-insecure" loading={busy === "insecure"} onClick={agree}>
-          {t(busy === "insecure" ? "pairing.connectingInsecure" : "pairing.connectInsecure")}
-        </Button>
-      </Alert>;
-      case "httpOnly": return <Alert tone="danger" live title={upperFirst(t("pairing.httpOnly", { host: alert.host }))} />;
-      case "httpBlocked": return <Alert tone="warning" live title={t("pairing.httpBlocked")} />;
       // No way to go on without fixing the proxy: nothing here offers to use the address anyway.
       case "hostMismatch": return <Alert tone="danger" live title={t("pairing.hostMismatch", { host: alert.mismatch?.host ?? "", address: alert.mismatch?.address ?? "" })}
         footer={<HostMismatchHelp />} />;
-      case "said": return <Alert tone="danger" live title={t(alert.key ?? "pairing.unreachable")} />;
+      case "said": return <Alert tone="danger" live title={upperFirst(t(alert.key ?? "pairing.unreachable", { host: alert.host }))} />;
       case "failed": return <Alert tone="danger" live title={alert.why?.text ?? t("pairing.failed")} details={alert.why?.details} />;
     }
   }
 
   const cancelScan = () => { if (scanner) tell(() => scanner.cancel()); };
-  const scanBusy = !!busy || scanning;
+  const scanBusy = busy || scanning;
   const formId = `${idPrefix}-form`, howId = `${idPrefix}-how`, addressBodyId = `${idPrefix}-address-body`;
-  // Connect only ever tries https: no encryption is never the default, nor what Enter does.
-  const connect = <Button ref={connectButton} type="submit" form={formId} variant="primary" loading={busy === "https"} disabled={busy === "insecure"}><LinkIcon />{t("pairing.connect")}</Button>;
-  const status = busy === "https" ? t("pairing.connectingTo", { host: named(preview?.host, t) }) : busy ? "" : connected;
+  const connect = <Button ref={connectButton} type="submit" form={formId} variant="primary" loading={busy}><LinkIcon />{t("pairing.connect")}</Button>;
+  const status = busy ? t("pairing.connectingTo", { host: named(preview?.host, t) }) : connected;
   // The machine's address (an IP or a domain): optional while the code carries addresses that reach it, needed when not.
   // Its label is for assistive tech only (the toggle says it, the placeholder shows it); when to use it, the toggle's tip.
   const addressInput = (
     <Field className="pairing-address" label={t("pairing.address")}
       error={fieldError?.field === "address" ? t(fieldError.key) : undefined}
-      hint={needsAddress && !preview?.plain.length && fieldError?.field !== "address" ? t("pairing.addressNeeded") : undefined}>
+      hint={fieldError?.field === "address" ? undefined : throughProxy(address) ? t("addresses.proxy") : needsAddress ? t("pairing.addressNeeded") : undefined}>
       <Input ref={addressField} id={`${idPrefix}-address`} type="text" inputMode="url" value={address} placeholder={t("pairing.addressPlaceholder")}
-        required={addressRequired} readOnly={!!busy} spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off"
+        required={addressRequired} readOnly={busy} spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off"
         onChange={(event) => changeAddress(event.currentTarget.value)} />
     </Field>
   );
   const codeId = `${idPrefix}-code`;
   const codeInput = (
     <Textarea ref={codeField} id={codeId} className="pairing-code" minRows={rows} maxRows={6} value={code} placeholder={t("pairing.codePlaceholder")}
-      readOnly={!!busy} spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off"
+      readOnly={busy} spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off"
       onChange={(event) => changeCode(event.currentTarget.value)} onKeyDown={enterSubmits} />
   );
   const form = (
-    <form id={formId} className="pairing-form" onSubmit={submit} aria-busy={!!busy} noValidate>
+    <form id={formId} className="pairing-form" onSubmit={submit} aria-busy={busy} noValidate>
       <Text tone="muted">{t("pairing.intro")}</Text>
       <Field label={t("pairing.code")} error={fieldError?.field === "code" ? t(fieldError.key) : undefined}
         aside={scanner ? <Button ref={scanButton} variant="ghost" size="sm" className="pairing-scan-link" disabled={scanBusy} onClick={() => void scan()}><ScanCodeIcon />{t("pairing.scan")}</Button> : undefined}

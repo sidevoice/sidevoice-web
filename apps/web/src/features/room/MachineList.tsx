@@ -490,7 +490,7 @@ function LocalHostStatusPanel({ machine, status, titleId }: { machine: MachineVi
 
 /* The devices paired with a machine (its page's Paired devices): each with when it paired and was last seen, and Revoke for
  * any but this device. Pairing another starts here too. On this computer, where the app makes pairing codes, Pair a device
- * at the list's head opens its code (PairDeviceDialog), and the list is read again as it closes: the device it paired
+ * at the list's head opens its code (PairDeviceDialog, which says when a device pairs), and the list is read again as it closes: the device it paired
  * shows. Anywhere else (another machine, or a host that makes no codes: a browser) codes are made on the machine itself:
  * the command to run there, under the list. */
 function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: string }) {
@@ -612,7 +612,8 @@ function MachineDevicesPanel({ machine, name }: { machine: MachineView; name: st
       {!canPair && <Group><Row label={t("hosts.devices.pairAnother")} description={t("hosts.devices.pairOnMachine", { machine: name })} block>
         <Snippet text={CONNECTOR_PAIR_DEVICE} label={t("noMachine.copyPairCommand")} />
       </Row></Group>}
-      {canPair && <PairDeviceDialog open={pairing} create={() => bridge!.pairingCode!()} onClose={() => { setPairing(false); void reread(); }} />}
+      {canPair && <PairDeviceDialog open={pairing} create={() => bridge!.pairingCode!()}
+        paired={{ list: async () => await list() ?? [], revoke: async (id) => { await drop(id); } }} onClose={() => { setPairing(false); void reread(); }} />}
       <ConfirmDialog open={!!asked} className="device-revoke-dialog" title={t("hosts.devices.revokeTitle", { device: askedName })}
         confirm={t("hosts.devices.revoke", { device: askedName })} icon={<UnlinkIcon />} busy={loading} status={t("hosts.working")}
         onCancel={() => setConfirmId(null)} onConfirm={() => { if (asked) void revoke(asked.device_id); }}>

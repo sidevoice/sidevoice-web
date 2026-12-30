@@ -3,7 +3,6 @@ import type { MessageKey } from "../../i18n/locales/en";
 import type { MachineView } from "../../state/room-types";
 import {
   ADDRESS_DUPLICATE, ADDRESS_FULL, ADDRESS_INSECURE, ADDRESS_INVALID, ADDRESS_LAST, ADDRESS_LOOPBACK, ADDRESS_NOT_THIS_MACHINE, ADDRESS_TOO_LONG, MAX_PAIRING_URLS,
-  PAIRING_HTTP_BLOCKED, PAIRING_HTTP_PRIVATE,
 } from "../../services/device-pairing.js";
 import { MachineAddressList, type AddressProblem } from "./MachineAddressList";
 
@@ -14,16 +13,17 @@ import { MachineAddressList, type AddressProblem } from "./MachineAddressList";
  * actions, and says what each refusal means. */
 
 const FIELD_ERRORS: Record<string, MessageKey> = {
-  [ADDRESS_INVALID]: "pairing.addressInvalid", [ADDRESS_INSECURE]: "pairing.addressInsecure", [PAIRING_HTTP_BLOCKED]: "pairing.httpBlocked",
+  [ADDRESS_INVALID]: "pairing.addressInvalid", [ADDRESS_INSECURE]: "pairing.addressInsecure",
   [ADDRESS_DUPLICATE]: "addresses.duplicate", [ADDRESS_FULL]: "addresses.full", [ADDRESS_LAST]: "addresses.lastOne", [ADDRESS_LOOPBACK]: "addresses.loopback",
   [ADDRESS_TOO_LONG]: "addresses.tooLong", [ADDRESS_NOT_THIS_MACHINE]: "addresses.notThisMachine",
+  "machine-untrusted": "addresses.untrusted", "machine-uncertified": "addresses.uncertified",
+  "machine-unencrypted": "addresses.unencrypted",
 };
 
-/** What the app's refusal (device-pairing.js: its `code`) is to say, and where: under the field, with the proxy's fix for `host-mismatch`, or as the one choice that is the person's. */
+/** What the app's refusal (device-pairing.js: its `code`) is to say, and where: under the field, with the proxy's fix for `host-mismatch`. */
 export function problemOf(error: unknown): AddressProblem {
   const { code, signedHost, usedHost } = (error ?? {}) as { code?: string; signedHost?: unknown; usedHost?: unknown };
   if (code === "host-mismatch" && typeof signedHost === "string" && typeof usedHost === "string") return { kind: "hostMismatch", host: signedHost, address: usedHost };
-  if (code === PAIRING_HTTP_PRIVATE) return { kind: "httpPrivate" };
   return { kind: "field", key: (code && FIELD_ERRORS[code]) || "addresses.failed" };
 }
 
@@ -37,12 +37,10 @@ export function MachineAddresses({ machine }: { machine: MachineView }) {
   if (!machine.pairingId || machine.local || machine.revoked) return null;
   const actions = () => window.sidevoiceActions;
   const addresses = machine.addresses ?? [];
-  // Those it is reached by: what its pairing lists as usable (plain http to a private address, without consent, is stored but not usable).
-  const reached = machine.urls ?? [];
   const headingId = "host-addresses-" + machine.id;
   return <section className="host-section host-addresses" aria-labelledby={headingId}>
     <MachineAddressList headingId={headingId} addresses={addresses} lastUrl={machine.lastUrl ?? null}
-      usable={addresses.filter((url) => reached.includes(url))} count={Math.max(addresses.length, machine.addressCount ?? 0)} max={MAX_PAIRING_URLS}
+      count={Math.max(addresses.length, machine.addressCount ?? 0)} max={MAX_PAIRING_URLS}
       save={async (text, options) => {
         try {
           const add = actions()?.addMachineAddress;

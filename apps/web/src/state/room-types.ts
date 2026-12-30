@@ -103,7 +103,7 @@ export interface MachineView {
   localStatus?: import("../host").LocalHostStatusName | string;
   /** The addresses its pairing advertises. */
   urls?: string[];
-  /** A remote machine's addresses as the person edits them (no loopback), and the one that answered last. */
+  /** A remote machine's addresses as the person edits them (no plain loopback), and the one that answered last. */
   addresses?: string[];
   lastUrl?: string | null;
   /** How many addresses are stored, hidden loopback ones included: what the cap counts. */
@@ -264,14 +264,13 @@ export interface SidevoiceActions {
   forgetMachine(id: string): Promise<void>;
   /** Redeem a pairing code under this device's name. Rejects with the sentence to show. */
   /** Redeems a machine's pairing code; `address` is where the person says the machine is (host:port or a URL). */
-  /** `insecure`: the person agreed to pair over plain http with a machine on a private network (device-pairing.js). */
-  pairDevice(code: string, name: string, address?: string, options?: { insecure?: boolean }): Promise<{ host: string | null }>;
+  pairDevice(code: string, name: string, address?: string): Promise<{ host: string | null }>;
   openPairing(): void;
   closePairing(): void;
   /** A remote machine's addresses, edited here (this app owns the list). Each rejects with a pairing error (device-pairing.js: its `code`). `addMachineAddress`
    *  proves the machine answers there before keeping it, and refuses one that does not (`address-not-this-machine`, or `host-mismatch` with the names it is about);
-   *  `replacing` edits one in place; `insecure`: the person agreed to plain http to the machine's private addresses. */
-  addMachineAddress?(fp: string, text: string, options?: { replacing?: string | null; insecure?: boolean }): Promise<{ url: string }>;
+   *  `replacing` edits one in place. */
+  addMachineAddress?(fp: string, text: string, options?: { replacing?: string | null }): Promise<{ url: string }>;
   /** Resolves with what `restoreMachineAddress` needs to put the entry back as it was (Undo): its place, and whether it answered last. */
   removeMachineAddress?(fp: string, url: string): Promise<{ url: string; index: number; last: boolean }>;
   /** Undo of a removal: the stored entry back, without proving it again. */

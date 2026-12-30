@@ -32,6 +32,11 @@ const lasting = (seconds: number, reach: LocalPairingCode["reach"] = "direct") =
 const failing = async (): Promise<LocalPairingCode> => { throw { key: "core.unreachable" }; };
 const making = () => new Promise<LocalPairingCode>(() => {});
 const noop = () => {};
+/** A machine another device pairs with a moment after the dialog opens: "Ana's iPhone", revoked when asked. */
+const joining = () => {
+  let looks = 0;
+  return { list: async (): Promise<HostDeviceView[]> => looks++ ? [{ device_id: "d-new", name: "Ana’s iPhone", kind: "code" }] : [], revoke: async () => undefined };
+};
 
 function Specimen({ name, note, children }: { name: string; note: string; children: ReactNode }) {
   return (
@@ -62,9 +67,13 @@ export const States: Story = {
       <Specimen name="Couldn’t make one" note="an Alert (danger), Retry in New code’s place"><PairDeviceSurface create={failing} onClose={noop} /></Specimen>
       <Specimen name="Being made" note="the room its QR will take, and that it is being made"><PairDeviceSurface create={making} onClose={noop} /></Specimen>
       <Specimen name="Others can’t reach this machine" note="the code, and under it that only this computer reaches it now"><PairDeviceSurface create={lasting(600, "local-only")} onClose={noop} /></Specimen>
+      <Specimen name="A device paired" note="two seconds in: the code goes; who paired, and the way to undo it"><PairDeviceSurface create={lasting(600)} paired={joining()} onClose={noop} /></Specimen>
     </div>
   ),
 };
+
+/** A device paired with the code: the code goes, and the dialog says who, with the way to undo it. */
+export const Paired: Story = { name: "A device paired", args: { create: lasting(600), paired: joining() }, decorators: [(Story) => <div className="catalogue-dialog-preview" style={{ width: 488 }}><DialogInPlace><Story /></DialogInPlace></div>] };
 
 /** A fresh code: ten minutes left. */
 export const Fresh: Story = { args: { create: lasting(600) }, decorators: [(Story) => <div className="catalogue-dialog-preview" style={{ width: 488 }}><DialogInPlace><Story /></DialogInPlace></div>] };

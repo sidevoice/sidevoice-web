@@ -66,7 +66,7 @@ const fits = (pane) => {
 
 for (const language of ["en", "es", "fr", "it", "de", "ja", "zh-Hans", "pl", "pt-BR", "ko", "hi"]) {
   test(`Updates fits 320px in ${language}: the app's row and its action, whatever its state`, async ({ page }) => {
-    await installHarness(page);
+    await installHarness(page, { inApp: true });
     await withUpdater(page, language, STATES[1]);
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto("/voice/");
@@ -128,7 +128,7 @@ for (const language of ["en", "es"]) {
   for (const width of [390, 1024, 1280]) {
     for (const stored of [null, "title", "notification"]) {
       test(`the notice at ${width}px in ${language}${stored ? ` (stored "${stored}" for the gone variants)` : ""}: with the room's notices, its words whole beside its action, its × at its end, the stage under it, whatever it says`, async ({ page }) => {
-        await installHarness(page);
+        await installHarness(page, { inApp: true });
         await withUpdater(page, language, { state: "idle" }, stored);
         await page.setViewportSize({ width, height: 800 });
         await page.goto("/voice/");
@@ -148,7 +148,7 @@ for (const language of ["en", "es"]) {
 }
 
 test("the notice's Download acts in place, its download said in Updates only; a machine out of date is never the room's — Updates lists it, and its page says what to run", async ({ page }) => {
-  await installHarness(page);
+  await installHarness(page, { inApp: true });
   // The paired machine says a version older than the minor the page pins (service.pin.json).
   await page.route("**/api/host/status", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ version: "0.19.2" }) }));
   await withUpdater(page, "en", STATES[1]);

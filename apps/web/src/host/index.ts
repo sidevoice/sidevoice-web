@@ -4,7 +4,7 @@ import { browserMicrophoneHelp } from "./browser-microphone-help";
 import { browserCallLink } from "./browser-call-link";
 import { browserRemote, browserScreenAwake } from "./browser-presence";
 import { beginBrowserAudioActivation, pageVoice } from "./browser-voice.js";
-import { browserReach, reachOfOrigin as reachOfPage } from "./browser-reach";
+import { browserMachines } from "./browser-machines";
 import { browserStorage, exclusively } from "./browser-storage";
 import { followKeyboardLayout } from "./browser-keyboard";
 import { browserDeviceName, browserShortcutModifier, iosBodyProbe } from "./identity";
@@ -19,9 +19,6 @@ export const applyViewport = applyViewportOf;
 
 /** The browser's side of the microphone: the mechanisms only, for `MicrophoneAccess` to build the states a person sees on. */
 export const pageMicrophone = microphoneOfPage;
-
-/** The transport of a page served from an origin: what a pairing judged against that origin may do. */
-export const reachOfOrigin = reachOfPage;
 
 /** Be told once the app offers a member it did not at first (native.ts `watchHostMember`): one it offers after a reply. */
 export const onHostMember = watchHostMember;
@@ -75,9 +72,10 @@ export function host(): Host {
       followKeyboardLayout: (onMap) => followKeyboardLayout(onMap),
     },
     microphone: hostMicrophone(app.microphone),
-    reach: app.reach ?? browserReach(),
+    // The app's way to a machine, which checks its key first; else this page's own `fetch`.
+    machines: app.machines ?? browserMachines(),
     // The app's link to the room where it holds it (it goes on while the system freezes the page); else this page's own socket.
-    callLink: appLink ? { runs: "app", open: (url, protocols) => appLink.open(url, protocols) } : browserCallLink(),
+    callLink: appLink ? { runs: "app", open: (url, protocols, machine) => appLink.open(url, protocols, machine) } : browserCallLink(),
     voice: {
       runs: app.voice ? "app" : "page",
       host: () => pageOfVoice().voice(),

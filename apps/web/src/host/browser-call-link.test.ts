@@ -9,7 +9,7 @@ describe("the browser's call link", () => {
     class FakeSocket { readyState = 0; constructor(...args: unknown[]) { made.push(args); } }
     vi.stubGlobal("WebSocket", FakeSocket);
     const link = browserCallLink();
-    const socket = link.open("wss://core.example/api/presentation/ws", ["sidevoice", "sidevoice.token.t"]);
+    const socket = link.open("wss://core.example/api/presentation/ws", ["sidevoice", "sidevoice.token.t"], "fp-mac");
     expect(link.runs).toBe("page");
     expect(socket).toBeInstanceOf(FakeSocket);
     expect(made).toEqual([["wss://core.example/api/presentation/ws", ["sidevoice", "sidevoice.token.t"]]]);
