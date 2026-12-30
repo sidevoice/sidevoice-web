@@ -105,6 +105,12 @@ test("Set up waits until this device's models are read and the recommendation kn
   await click(document.querySelector(".wizard-mode .ui-alert-dismiss")!);
   await click(wizard().getByRole("button", { name: "Retry" }));
   expect(actions.loadVoiceCatalogue).toHaveBeenCalled();
+  // Retry goes as the read starts: focus is on Set up, which says why it waits.
+  catalogue("loading");
+  expect(wizard().queryByRole("button", { name: "Retry" })).toBeNull();
+  expect(go()).toHaveFocus();
+  expect(go()).toHaveAccessibleDescription("Loading the models…");
+  catalogue("failed", { error: "Couldn't read the models." });
   // Custom is not held, and its steps say the failure themselves.
   fireEvent.click(wizard().getByRole("radio", { name: /Custom/ }));
   expect(go()).not.toHaveAttribute("aria-disabled", "true");
@@ -120,6 +126,38 @@ test("Set up waits until this device's models are read and the recommendation kn
   expect(go()).not.toHaveAttribute("aria-disabled", "true");
   await click(go());
   expect(record().voice_mode).toBe("recommended");
+}, WHOLE_APP_MS);
+
+test("models that are not read, or a recommendation that never comes, offer Retry after a while; an answer that comes late is taken", async () => {
+  const store = room();
+  const go = () => document.getElementById("wizard-mode-continue")!;
+  const retry = () => wizard().queryByRole("button", { name: "Retry" });
+  const pass = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+  vi.useFakeTimers();
+  try {
+    act(() => store.patch({ voiceCatalogue: { state: "loading", catalogs: [], error: "" }, voiceRecommendation: undefined }));
+    pass(14_000);
+    expect(retry()).toBeNull();
+    pass(1_000);
+    expect(retry()).toBeInTheDocument();
+    // Asked again, the wait starts again, with focus on Set up; still held.
+    actions.loadVoiceCatalogue.mockClear();
+    act(() => { fireEvent.click(retry()!); });
+    expect(actions.loadVoiceCatalogue).toHaveBeenCalledTimes(1);
+    expect(go()).toHaveFocus();
+    expect(retry()).toBeNull();
+    // The models read, but the engine does not say which it recommends: Retry too.
+    act(() => store.patch({ voiceCatalogue: { state: "ready", catalogs: catalogs(false, 10e6), error: "" } }));
+    pass(15_000);
+    expect(retry()).toBeInTheDocument();
+    expect(go()).toHaveAttribute("aria-disabled", "true");
+    // It answers late, unasked: taken.
+    act(() => store.patch({ voiceRecommendation: null }));
+    expect(retry()).toBeNull();
+    expect(go()).not.toHaveAttribute("aria-disabled", "true");
+    pass(60_000);
+    expect(retry()).toBeNull();
+  } finally { vi.useRealTimers(); }
 }, WHOLE_APP_MS);
 
 test("Recommended waits for each model as a manual step does, by what it is for and never by its id; Skip for now asks first", async () => {

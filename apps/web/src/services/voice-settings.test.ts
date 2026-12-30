@@ -294,7 +294,7 @@ test("what a task still needs downloaded: the slot's model, or the end of turn's
   expect(modelToInstall({ ...settings, tts: { catalog: "elevenlabs", model: "eleven_flash_v2_5", voice: "v1", speed: 1 } }, "tts", catalogs(false))).toBeNull();
 });
 
-test("what Recommended downloads: the recommended models , the end of turn's and the voice detector not on disk, in the build each install takes; unknown while one size is", () => {
+test("what Recommended downloads: the recommended models, the end of turn's and the voice detector not on disk, in the build each install takes; unknown while one size is", () => {
   const catalogs = (here: string[] = [], turnBytes = 32e6) => [{ id: "local", name: null, status: { stale: false }, models: [
     local("whisper-base", "whisper", ["stt"], { installed: here.includes("whisper-base"), builds: [build("whisper-base/int8", { downloadBytes: 150e6, installed: here.includes("whisper-base") })] }),
     local("moonshine-tiny", "moonshine", ["stt"], { installed: here.includes("moonshine-tiny"), recommendedBuild: "moonshine-tiny/int8",

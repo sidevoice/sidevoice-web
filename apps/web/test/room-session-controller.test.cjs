@@ -1841,6 +1841,16 @@ test('An older catalogue read that lands or fails late never replaces the latest
   assert.deepEqual(c.seen(),['ready',['newer']],late);
  }
 });
+test('What the engine recommends is not known until it answers, however late, and an older question never replaces a newer one\'s answer',async()=>{
+ const s=setup();const asked=[];const pick=model=>({stt:{ranked:[{model,build:model}]},tts:{ranked:[]}});
+ withVoice(s,fakeVoice(),{...fakeEngine([]),recommend:()=>new Promise(resolve=>asked.push(model=>resolve(pick(model))))});
+ const known=()=>s.run('state.voiceRecommendation')&&plain(s.run('state.voiceRecommendation')).stt.ranked[0].model;
+ await s.run('loadVoiceCatalogue')();await settleSoon();
+ assert.equal(s.run('state.voiceCatalogue.state'),'ready');assert.equal(known(),undefined,'asked, not answered');
+ await s.run('loadVoiceCatalogue')();await settleSoon();assert.equal(asked.length,2);
+ asked[1]('newer');await settleSoon();assert.equal(known(),'newer');
+ asked[0]('older');await settleSoon();assert.equal(known(),'newer');
+});
 
 test('A call starts its voice with the halves of the settings, and only then joins the room with the hello the room takes',async()=>{
  const c=await callOnRoom();const {voice,firstHello}=c;
