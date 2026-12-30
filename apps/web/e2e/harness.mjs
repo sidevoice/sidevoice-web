@@ -20,6 +20,10 @@ const pairing = {
   paired_at: 1_790_000_000,
 };
 
+/* Where the paired machine is for a page that runs as the app does (its host injected): an app keeps no plain address of
+ * another machine, so not the page's own origin but a name of its own, over https. */
+const APP_MACHINE = "https://first.e2e.example";
+
 /* A second paired machine, elsewhere on the network (https), with its own key and token: the device is connected to
  * both at once. */
 const second = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
@@ -55,8 +59,8 @@ export async function respond(route, value, status = 200) {
   await route.fulfill({ status, contentType: "application/json", body: JSON.stringify(value) });
 }
 
-/** The paired machine, answering at the page's own origin; what it was asked, and how it answers next. */
-export async function installHarness(page, { onboarding = { version: 1, choice: "remote", agents_done: false, completed_at: 1, trials: {}, baseline_release: 2 }, secondMachine = false, participants = {}, agents = null, microphone = "granted", voiceReady = true, bareIdentity = false } = {}) {
+/** The paired machine, answering at the page's own origin (`inApp`: at APP_MACHINE); what it was asked, and how it answers next. */
+export async function installHarness(page, { onboarding = { version: 1, choice: "remote", agents_done: false, completed_at: 1, trials: {}, baseline_release: 2 }, secondMachine = false, participants = {}, agents = null, microphone = "granted", voiceReady = true, bareIdentity = false, inApp = false } = {}) {
   // `presentation`: every presentation request, with the machine it went to and the token it carried.
   // `renames`: every rename the room was asked for (`/api/presentation/rename`), the thread and the title as sent; `renameMode`: "normal" takes
   // it (the machine's next list has the name), "refuse" says the room could not save it.
@@ -162,7 +166,7 @@ export async function installHarness(page, { onboarding = { version: 1, choice: 
     // Machines in the list layout (VARIANTS machines B): these follow a machine from its row to its page and back.
     localStorage.setItem("sidevoice.variants", JSON.stringify({ machines: "b" }));
     window.__SIDEVOICE_TARGET__ = window.location.origin;
-  }, { hostPairing: pairing, otherPairing: secondMachine ? secondPairing : null, onboarding });
+  }, { hostPairing: inApp ? { ...pairing, urls: [APP_MACHINE] } : pairing, otherPairing: secondMachine ? secondPairing : null, onboarding });
   return fake;
 }
 

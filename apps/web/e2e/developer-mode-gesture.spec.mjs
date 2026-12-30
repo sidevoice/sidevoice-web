@@ -7,7 +7,7 @@ import { installHarness } from "./harness.mjs";
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
 async function openAdvanced(page, channel) {
-  await installHarness(page);
+  await installHarness(page, { inApp: true });
   await page.addInitScript((channel) => {
     window.__sidevoiceHost = { host: { build: { channel, version: "0.2.1-nightly.608" } } };
   }, channel);

@@ -98,7 +98,7 @@ async function open(page, { width, height, app }) {
     localStorage.setItem("sidevoice.motion", "gpu");
   }, app);
   // several conversations: each rolls its creature (body, hat, ears), so each run checks a few more of them
-  await installHarness(page, { participants: { first: [conversation("t1", "sidevoice-core"), ...["t2", "t3", "t4", "t5", "t6"].map((id) => conversation(id, "project-" + id))] } });
+  await installHarness(page, { inApp: app, participants: { first: [conversation("t1", "sidevoice-core"), ...["t2", "t3", "t4", "t5", "t6"].map((id) => conversation(id, "project-" + id))] } });
   await page.goto("/voice/");
   // A wide window lists the conversations; a narrower one keeps them in a rail; a phone in its header.
   const row = page.locator("#participants").getByText("sidevoice-core").first();
