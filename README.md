@@ -52,7 +52,8 @@ What works today:
 
 Each release attaches `sidevoice-web-X.Y.Z.tar.gz`, a static site, with its `SHA256SUMS`. Serve it over HTTPS (the
 microphone needs a secure context). `voice/target.js` may set where the interface looks first; without it, the
-pairing code says where the machine is.
+pairing code says where the machine is. A browser reaches another computer only at a public name with HTTPS in front of
+it: a machine's own address is encrypted with the machine's own key, which only the apps can check.
 
 Or run the container image, for linux/amd64 and linux/arm64 (Apple silicon natively):
 

@@ -7,14 +7,14 @@ const PAIRED={fp:'fp-mac',public_key:'pk',host:'macbook',urls:['http://127.0.0.1
 const pageTimers=new Set();
 test.after(()=>{for(const timer of pageTimers)clearTimeout(timer)});
 const pageTimeout=(...args)=>{const timer=setTimeout(...args);pageTimers.add(timer);return timer};
-function setup({readThrows=null,strictDOM=false,paired=true,stored=paired?{pairings:[PAIRED]}:null,siteData=null,localHost=null,nativeData=null,indexedDB=null,outboxScope=null,readingMode=false,session=null}={}){
+function setup({readThrows=null,strictDOM=false,paired=true,stored=paired?{pairings:[PAIRED]}:null,siteData=null,localHost=null,nativeData=null,appMembers=null,indexedDB=null,outboxScope=null,readingMode=false,session=null}={}){
  const sourceRoot=__dirname+'/../src'; const uiSource=fs.readdirSync(sourceRoot,{recursive:true}).filter(file=>String(file).endsWith('.tsx')).map(file=>fs.readFileSync(sourceRoot+'/'+file,'utf8')).join('\n');
  class Element{constructor(id){this.id=id;this.children=[];this.dataset={};this.style={setProperty(){}};this.classList={add(){},remove(){}};this.parentElement=this;this.listeners={};this.attributes={}}addEventListener(name,fn){this.listeners[name]=fn}showModal(){this.open=true}close(){this.open=false;this.listeners.close?.()}contains(node){return node===this||this.children.includes(node)}removeAttribute(){}closest(){return null}querySelector(){return null}append(...children){this.children.push(...children)}replaceChildren(...children){this.children=[...children]}remove(){}setAttribute(name,value){this.attributes[name]=value}getAttribute(name){return this.attributes[name]}click(){this.onclick?.()}}
  const elements=new Map(),handlers={},documentHandlers={},observers=[];
  if(strictDOM){for(const match of uiSource.matchAll(/id="([^"]+)"/g))elements.set(match[1],new Element(match[1]));for(const id of ['pair-close','pair-title','connection-stats','stats-title','stats-close','language-settings','settings-title','stats-recognition','stats-response'])elements.set(id,new Element(id))}
  const saved=siteData??(stored?{'sidevoice.pairings':JSON.stringify(stored)}:{});
  const context=vm.createContext({Element,console,Date,JSON,Math,Map,Set,Promise,Uint8Array,TextEncoder,TextDecoder,URL,AbortController,URLSearchParams,crypto:globalThis.crypto,localStorage:{getItem:key=>{if(readThrows&&key===readThrows)throw new Error('blocked');return saved[key]??null},setItem(key,value){saved[key]=value},removeItem(key){delete saved[key]}},btoa:value=>Buffer.from(value,'binary').toString('base64'),sessionStorage:session?storageOf(session):{getItem:()=>null,setItem(){}},document:{getElementById:id=>{if(!elements.has(id)){if(strictDOM)return null;elements.set(id,new Element(id))}return elements.get(id)},body:new Element('body'),createElement:()=>new Element(),addEventListener:(name,fn)=>(documentHandlers[name]??=[]).push(fn)},window:{addEventListener:(name,fn)=>handlers[name]=fn},MutationObserver:class{constructor(fn){observers.push(fn)}observe(){}},fetch:()=>new Promise(()=>{}),setInterval(){},setTimeout:pageTimeout,clearTimeout,cancelAnimationFrame(){},requestAnimationFrame(){},WebSocket:{OPEN:1},location:{protocol:'https:',host:'room.example'}});
- if(localHost||nativeData)context.window.__sidevoiceHost={host:{...(localHost?{localHost}:{}),...(nativeData?{pairings:nativeData.pairings}:{})}};
+ if(localHost||nativeData||appMembers)context.window.__sidevoiceHost={host:{...appMembers,...(localHost?{localHost}:{}),...(nativeData?{pairings:nativeData.pairings}:{})}};
  // The outbox's storage across reloads, and this tab's scope in it.
  if(indexedDB)context.indexedDB=indexedDB;
  if(outboxScope)context.sessionStorage={getItem:key=>key==='sidevoice.outbox-scope'?outboxScope:null,setItem(){}};
@@ -1178,6 +1178,54 @@ test('A machine is reached at the first of its addresses that proves it is that 
  assert.equal(s.run('linkBase(__fp)'),'https://mac.example');
  assert.equal(s.run('roomStore.getState().machines[0].state'),'connected');
  assert.equal(s.run('roomStore.getState().machines[0].reachLabel'),undefined,'normal host rows do not expose the route');
+});
+
+// A release is blocked by this: in an app, no request to another computer is the page's own. Each one goes to the app with the
+// fingerprint of the machine it is for, and what was kept of a plain http address is not used at all.
+test('In an app every request to a machine is the app\'s, for that machine\'s key, and none leaves the page',async()=>{
+ const node=await fakeNode(),plainOnly=await fakeNode('plain'),gone=await fakeNode('gone'),fresh=await fakeNode('fresh');
+ node.tokens.add('tok-1');gone.tokens.add('tok-gone');
+ const lan='https://192.168.1.20:10829',other='https://192.168.1.21:10829',next='https://192.168.1.22:10829',plain='http://192.168.1.20:10829';
+ const net=network({at:{[lan]:node,[other]:gone,[next]:fresh,[plain]:node,'http://192.168.1.21:10829':gone,'http://192.168.1.30:10829':plainOnly}});
+ const byApp=[],byPage=[],opened=[];
+ let kept={pairings:[pairingOf(node,{urls:[plain,lan],last_url:plain,insecure:true}),pairingOf(plainOnly,{urls:['http://192.168.1.30:10829'],insecure:true})],
+  pendingRevokes:[pairingOf(gone,{urls:['http://192.168.1.21:10829',other],token:'tok-gone'}),pairingOf(plainOnly,{urls:['http://192.168.1.30:10829'],token:'tok-plain'})]};
+ const s=setup({paired:false,nativeData:{pairings:{read:async()=>kept,write:async value=>{kept=JSON.parse(JSON.stringify(value))}}},appMembers:{
+  machines:{request:async request=>{
+   byApp.push(request);
+   const answer=await net.get(request.url,{method:request.method,headers:Object.fromEntries(request.headers.map(([name,value])=>[name==='authorization'?'Authorization':name,value])),body:request.body});
+   return {status:answer.status,headers:[['content-type','application/json']],body:JSON.stringify(await answer.json())};
+  }},
+  callLink:{open:(url,protocols,machine)=>{opened.push({url,machine});return {readyState:0,send(){},close(){}}}},
+ }});
+ Object.assign(s.context,{Response,Headers,__fp:node.fp,__fresh:fresh.fp});
+ s.context.fetch=async url=>{byPage.push(String(url));throw new TypeError('Failed to fetch')};
+ await settleSoon();
+ assert.deepEqual(Array.from(s.run('pairings.list.map(p=>p.fp)')),[node.fp],'a machine known only by plain http is no machine of this device');
+ assert.deepEqual(Array.from(s.run('pairings.list[0].urls')),[lan]);
+ s.run('callNode=__fp');
+ // Looked for, asked for its page, a held request, its devices, the call.
+ await s.run('locate(__fp,{move:true,fresh:true})');
+ assert.equal(s.run('linkBase(__fp)'),lan);
+ await s.run('refresh()');
+ await s.run("hostApi(__fp,'/api/host/status')");
+ await s.run("hostFetch(__fp,'/api/host/agents')");
+ void s.run('joinRoom(0,{})').catch(()=>{});await settleSoon();
+ // Paired with a code; what is owed to a machine forgotten earlier; an address added; a machine forgotten.
+ await s.run('pairDevice('+JSON.stringify(codeFor(fresh,{urls:['http://192.168.1.22:10829',next]}))+')');
+ await s.run('retryPendingRevokes()');
+ await assert.rejects(s.run("addMachineAddress(__fp,'http://192.168.1.23:10829')"),{code:'address-insecure'});
+ await s.run('forgetMachine(__fp)');
+ const machineOf={[lan]:node.fp,[other]:gone.fp,[next]:fresh.fp};
+ assert.ok(byApp.length>=8);
+ for(const {url,machine} of byApp)assert.equal(machine,machineOf[new URL(url).origin],url);
+ for(const [path,method] of [['/api/device/identity','GET'],['/api/presentation','GET'],['/api/host/status','GET'],['/api/host/agents','GET'],['/api/device/pair','POST'],['/api/device/devices/dev-1','DELETE']])
+  assert.ok(byApp.some(r=>r.method===method&&new URL(r.url).pathname===path),method+' '+path);
+ assert.deepEqual(opened.map(({url,machine})=>[new URL(url).origin,machine]),[[lan.replace('https:','wss:'),node.fp]]);
+ // The page itself asked nobody but its own origin.
+ assert.deepEqual(byPage.filter(url=>!url.startsWith('/')),[]);
+ assert.deepEqual(kept.pendingRevokes,[],'both owed removals are settled: one told, one dropped with its plain address');
+ assert.doesNotMatch(JSON.stringify(kept),/http:/);
 });
 
 test('The native local pairing is one more machine, listed first, and uses only its per-launch proxy',async()=>{

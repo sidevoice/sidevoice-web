@@ -67,7 +67,7 @@ test("a green dot on a connected machine's icon and nothing else; not connected,
     expect(dot(entry("Old laptop"))).toBeNull();
     expect(word(entry("Old laptop"))).toBeNull();
     expect(lines(entry("Old laptop"))).toBe(1);
-    // Paired without encryption, it reads as NUC: its dot, no word, one line, nothing after its name.
+    // Every connected machine reads as NUC: its dot, no word, one line, nothing after its name.
     expect(dot(entry("Lab box"))).toHaveAttribute("data-state", "direct");
     expect(entry("Lab box").querySelector(".machine-entry-line")!.children.length).toBe(entry("NUC").querySelector(".machine-entry-line")!.children.length);
     expect(entry("Lab box").querySelector("svg[data-icon-key^='lock']")).toBeNull();
@@ -150,7 +150,7 @@ test("This device is never \"Running\", \"Starting…\" or \"Not started\" in th
 
 test("a page's header: the long state, nothing after it, and what to do under it", () => {
   open({ machinesView: { machine: "fp-lab" } });
-  // Paired without encryption: its state alone, as any machine's.
+  // Its state alone.
   expect(header("machines").querySelector(".host-detail-state")).toHaveTextContent(/^Online$/);
   expect(header("machines").querySelector(".host-detail-state")!.children.length).toBe(1);
   expect(header("machines").querySelector("svg[data-icon-key^='lock'], .ui-infotip")).toBeNull();
@@ -175,21 +175,6 @@ test("no longer paired: its page says why and what to do — Pair again opens Ad
   cleanup();
   open({ machinesView: { machine: "fp-nuc" } });
   expect(within(header("machines")).queryByRole("button", { name: "Pair again" })).toBeNull();
-});
-
-test("machine-unencrypted is decided (none): whatever the preview's panel stored for it, nothing says not encrypted", () => {
-  for (const stored of [null, "list", "page"]) {
-    if (stored) localStorage.setItem(VARIANTS_KEY, JSON.stringify({ "machine-unencrypted": stored }));
-    open({ machinesView: { machine: "fp-lab" } });
-    for (const entry of [navEntry, row]) expect(entry("Lab box").querySelector("svg[data-icon-key^='lock']")).toBeNull();
-    expect(navEntry("Lab box")).toHaveAccessibleName("Lab box, Online");
-    expect(tooltipOf(navEntry("Lab box"))).toBe("Lab box · Online");
-    expect(header("machines").querySelector(".host-detail-state")).toHaveTextContent(/^Online$/);
-    expect(screen.queryByRole("button", { name: "About this connection" })).toBeNull();
-    expect(document.getElementById("pane-machines")).not.toHaveTextContent(/encrypt/i);
-    cleanup();
-    localStorage.removeItem(VARIANTS_KEY);
-  }
 });
 
 test("Connected on a page wears the models' Ready badge, green with its dot; not connected stays muted words", () => {
