@@ -85,7 +85,8 @@ export interface SessionFacts {
  voiceCatalogue: {state: 'idle' | 'loading' | 'ready' | 'failed'; catalogs: import('../services/model-catalogs.js').CatalogView[]; error: string; details?: string; checking?: boolean};
  /** What the engine recommends here (its local catalogue's `recommend`), for the language in use; null where the engine
   *  cannot say (the page's engine today) or before it has. */
- voiceRecommendation: import('../services/model-catalogs.js').Recommendation | null;
+ /** What the engine recommends here: `undefined` until it has been asked, `null` where it cannot say. */
+ voiceRecommendation: import('../services/model-catalogs.js').Recommendation | null | undefined;
  /** Whether this device's engine can take a model off it (`uninstallVoiceModel`). */
  modelsRemovable: boolean;
  /** How long a downloaded model not used is kept, in days; null: never; 7 until chosen (model-housekeeping.js). */

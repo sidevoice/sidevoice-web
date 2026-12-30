@@ -316,6 +316,30 @@ export function modelToInstall(settings, task, catalogs) {
   return modelReady({ ...settings, end_of_turn: 'smart-turn' }, task, catalogs) ? null : model;
 }
 
+/**
+ * What Recommended in the first-run setup downloads on this device, in bytes: the models it would put in the settings
+ * (`recommendedSetupPatch`) and the end of turn's, those not on disk only, each in the build its install takes. 0 when all of
+ * them are here; `null` while it cannot be said whole (one of them, or its size, is not in the catalogue).
+ * @param {DeviceVoiceSettings} settings
+ * @param {Recommendation | null} recommendation
+ * @param {CatalogView[]} catalogs
+ * @returns {number | null}
+ */
+export function recommendedDownloadBytes(settings, recommendation, catalogs) {
+  const recommended = editVoiceSettings(settings, recommendedSetupPatch(settings, recommendation) ?? {}, catalogs, recommendation);
+  const models = catalogs.find((catalog) => catalog.id === LOCAL_CATALOG)?.models ?? [];
+  let bytes = 0;
+  for (const task of /** @type {const} */ (['end-of-turn', 'stt', 'tts'])) {
+    const id = modelToInstall(recommended, task, catalogs);
+    if (!id) continue;
+    const model = models.find((candidate) => candidate.id === id);
+    const build = model?.builds?.find((candidate) => candidate.id === model.recommendedBuild && candidate.available) ?? model?.builds?.find((candidate) => candidate.available);
+    if (!build?.downloadBytes) return null;
+    bytes += build.downloadBytes;
+  }
+  return bytes;
+}
+
 /** Whether this device keeps voice settings of its own: once it does, nothing is preselected for it. */
 export function keepsVoiceSettings(storage) {
   try { return storage?.getItem(VOICE_SETTINGS_KEY) != null; } catch { return false; }

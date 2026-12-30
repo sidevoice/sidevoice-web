@@ -1252,6 +1252,7 @@ export const messages: Messages = {
   "autoSetup.skip.title": "इंतज़ार किए बिना जारी रखें?",
   "autoSetup.group.mode": "तैयारी",
   "autoSetup.mode.intro": "आप अपनी आवाज़ कैसे तैयार करना चाहते हैं?",
+  "autoSetup.mode.download": "डाउनलोड: {size}",
   "autoSetup.mode.custom": "कस्टम",
   "autoSetup.mode.customNote": "बारी के अंत, स्पीच से टेक्स्ट और टेक्स्ट से स्पीच के मॉडल आप खुद चुनते हैं।",
   "autoSetup.mode.later": "आप मॉडल कभी भी सेटिंग में बदल सकते हैं।",

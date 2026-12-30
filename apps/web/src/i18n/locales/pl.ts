@@ -1277,6 +1277,7 @@ export const messages: Messages = {
   "autoSetup.skip.title": "Kontynuować bez czekania?",
   "autoSetup.group.mode": "Przygotowanie",
   "autoSetup.mode.intro": "Jak chcesz przygotować swój głos?",
+  "autoSetup.mode.download": "Do pobrania: {size}",
   "autoSetup.mode.custom": "Niestandardowe",
   "autoSetup.mode.customNote": "Modele końca wypowiedzi, mowy na tekst i tekstu na mowę wybierasz samodzielnie.",
   "autoSetup.mode.later": "Modele możesz zmienić w dowolnej chwili w Ustawieniach.",

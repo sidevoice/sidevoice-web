@@ -2,6 +2,9 @@ import { ChoiceCard, RadioGroup, Text } from "@sidevoice/ui/primitives";
 import { SettingsIcon, SidevoiceMark } from "@sidevoice/ui/icons";
 import type { VoiceMode } from "../../services/onboarding-state";
 import type { Translate } from "../../i18n/translator";
+import { useRoomStore } from "../../state/room-store";
+import { recommendedDownloadBytes } from "../../services/voice-settings.js";
+import { catalogueShown, sizeText } from "../settings/ModelSetup";
 import { MicrophoneHero } from "../avatar/MicrophoneHero";
 
 /* The setup's choice of how the voice's models are got ready (WM), once the machine is seen to: Recommended, the default —
@@ -9,8 +12,20 @@ import { MicrophoneHero } from "../avatar/MicrophoneHero";
  * or Custom, today's model steps one by one (W4, W4v, W5). One choice for all the models (operator, 2026-12-20), in the two
  * cards of "Where do you use your agents?" (MachineChoices' look), the permissions step's creature calm above them: a
  * face, not a form. The title asks the question. */
+/** How much Recommended downloads here, said before it starts: "" while it is not known (the catalogue being read, the
+ *  engine not asked yet, a size it does not give). */
+function useDownloadLine(t: Translate) {
+  const settings = useRoomStore((state) => state.facts.voiceDraft ?? state.facts.voiceSettings);
+  const catalogue = useRoomStore((state) => state.facts.voiceCatalogue);
+  const recommendation = useRoomStore((state) => state.facts.voiceRecommendation);
+  if (!settings || !catalogueShown(catalogue) || recommendation === undefined) return "";
+  const bytes = recommendedDownloadBytes(settings, recommendation, catalogue.catalogs);
+  return bytes === null ? "" : bytes === 0 ? t("voice.prepare.noDownload") : t("autoSetup.mode.download", { size: sizeText(bytes) });
+}
+
 /** `note`: the choice's caption, when it is said here rather than in the footer (large text). */
 export function ModeStep({ mode, onChange, note, t }: { mode: VoiceMode; onChange(mode: VoiceMode): void; note?: string; t: Translate }) {
+  const download = useDownloadLine(t);
   return <section className="wizard-mode">
     <div className="wizard-mode-hero"><MicrophoneHero state="prompt" className="perm-hero-figure" /></div>
     <RadioGroup<VoiceMode> id="wizard-mode" className="machine-choices wizard-mode-choices" label={t("autoSetup.mode.intro")} value={mode} onValueChange={onChange}>
@@ -18,6 +33,8 @@ export function ModeStep({ mode, onChange, note, t }: { mode: VoiceMode; onChang
         <SidevoiceMark size={20} />
         <Text as="strong" weight="medium" className="machine-choice-title">{t("runtime.recommended")}</Text>
         <Text as="span" size="sm" className="machine-choice-note">{t("autoSetup.body")}</Text>
+        {/* Its line is kept, blank until the size is known, so nothing moves when it arrives. */}
+        <Text as="span" size="sm" className="machine-choice-note">{download || "\u00a0"}</Text>
       </ChoiceCard>
       <ChoiceCard value="custom" id="wizard-mode-custom" className="machine-choice">
         <SettingsIcon size={20} />

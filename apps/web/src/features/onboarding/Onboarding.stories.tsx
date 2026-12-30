@@ -144,11 +144,14 @@ export const SkipConfirm: Story = {
 
 // ----- how the voice is got ready
 
-/** The choice after the machine: Recommended (preselected) or Custom, with the caption that the models can be changed later. */
-export const Mode: Story = { name: "How to get the voice ready", render: () => <Setup step="WM" record={REMOTE} app={computer()} /> };
-export const ModePhone: Story = onAPhone({ name: "How to get the voice ready · phone", render: () => <Setup step="WM" record={REMOTE} app={phone()} /> });
-const RECOMMENDED = { ...REMOTE, voice_mode: "recommended" as const };
 const NOTHING_YET = absent("smart-turn-v3", "whisper-base", "kokoro-82m-v1.0");
+/** The choice after the machine: Recommended (preselected), with how much it downloads here, or Custom, with the caption that the
+ *  models can be changed later. */
+export const Mode: Story = { name: "How to get the voice ready", render: () => <Setup step="WM" record={REMOTE} facts={NOTHING_YET} app={computer()} /> };
+export const ModePhone: Story = onAPhone({ name: "How to get the voice ready · phone", render: () => <Setup step="WM" record={REMOTE} facts={NOTHING_YET} app={phone()} /> });
+/** Every recommended model already here: it says there is nothing to download. */
+export const ModeDownloaded: Story = { name: "How to get the voice ready · models already here", render: () => <Setup step="WM" record={REMOTE} app={computer()} /> };
+const RECOMMENDED = { ...REMOTE, voice_mode: "recommended" as const };
 const QUEUE = { voiceInstall: { task: "end-of-turn", model: "smart-turn-v3", state: "running", fraction: 0.4, error: "", details: "" },
   voiceQueue: [{ task: "stt", model: "whisper-base", state: "waiting", error: "", details: "" }, { task: "tts", model: "kokoro-82m-v1.0", state: "waiting", error: "", details: "" }] };
 /** Recommended waiting: one row a model, the first downloading and the others waiting their turn; Skip for now asks first. */

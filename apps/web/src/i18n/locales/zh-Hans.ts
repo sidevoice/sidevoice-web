@@ -1259,6 +1259,7 @@ export const messages: Messages = {
   "autoSetup.skip.title": "不等待，直接继续？",
   "autoSetup.group.mode": "准备",
   "autoSetup.mode.intro": "你想如何准备你的语音？",
+  "autoSetup.mode.download": "下载：{size}",
   "autoSetup.mode.custom": "自定义",
   "autoSetup.mode.customNote": "发言结束判定、语音转文字和文字转语音的模型由你自己选择。",
   "autoSetup.mode.later": "你可以随时在设置中更改模型。",

@@ -15,10 +15,10 @@ vi.mock("../../services/room-session-controller.js", () => ({}));
 
 const WHOLE_APP_MS = 15_000;
 
-const catalogs = (installed: boolean) => [{ id: "local", name: null, status: { stale: false }, models: [
-  { id: "whisper-base", family: "whisper", capabilities: ["stt"], languages: ["es", "en"], voices: [], parametersM: 1, license: "MIT", installed, builds: [{ id: "whisper-base/int8", available: true, reasons: [], installed }] },
-  { id: "kokoro-82m-v1.0", family: "kokoro", capabilities: ["tts"], languages: ["es"], voices: [{ id: "ef_dora", languages: ["es"] }], speed: { min: 0.5, max: 2 }, parametersM: 1, license: "MIT", installed, builds: [{ id: "kokoro/int8", available: true, reasons: [], installed }] },
-  { id: "smart-turn-v3", family: "smart-turn", capabilities: ["end-of-turn"], languages: [], voices: [], parametersM: 1, license: "MIT", installed, builds: [{ id: "smart-turn-v3/fp32", available: true, reasons: [], installed }] },
+const catalogs = (installed: boolean, downloadBytes?: number) => [{ id: "local", name: null, status: { stale: false }, models: [
+  { id: "whisper-base", family: "whisper", capabilities: ["stt"], languages: ["es", "en"], voices: [], parametersM: 1, license: "MIT", installed, builds: [{ id: "whisper-base/int8", available: true, reasons: [], installed, downloadBytes }] },
+  { id: "kokoro-82m-v1.0", family: "kokoro", capabilities: ["tts"], languages: ["es"], voices: [{ id: "ef_dora", languages: ["es"] }], speed: { min: 0.5, max: 2 }, parametersM: 1, license: "MIT", installed, builds: [{ id: "kokoro/int8", available: true, reasons: [], installed, downloadBytes }] },
+  { id: "smart-turn-v3", family: "smart-turn", capabilities: ["end-of-turn"], languages: [], voices: [], parametersM: 1, license: "MIT", installed, builds: [{ id: "smart-turn-v3/fp32", available: true, reasons: [], installed, downloadBytes }] },
 ] }] as unknown as CatalogView[];
 const NUC = { fp: "fp-nuc", device_id: "d-1", urls: ["https://nuc.example"], host: "NUC", paired_at: 1_700_000_000, revoked: false };
 
@@ -70,6 +70,22 @@ test("after the machine, the way to get the voice ready: Recommended is the defa
   await click(document.getElementById("wizard-mode-continue")!);
   expect(record().voice_mode).toBe("recommended");
   expect(title()).toHaveTextContent("Setting up Sidevoice");
+}, WHOLE_APP_MS);
+
+test("Recommended says how much it downloads once it is known, and that nothing is left to when it is all here", async () => {
+  const store = room();
+  const card = () => document.getElementById("wizard-mode-recommended")!;
+  const read = (installed: boolean, bytes?: number) => act(() => store.patch({ voiceCatalogue: { state: "ready", catalogs: catalogs(installed, bytes), error: "" } }));
+  read(false, 200e6);
+  // The engine has not been asked what it recommends yet: nothing is claimed.
+  expect(card()).not.toHaveTextContent("MB");
+  act(() => store.patch({ voiceRecommendation: null }));
+  expect(card()).toHaveTextContent("Download: 600 MB");
+  expect(document.getElementById("wizard-mode-custom")).not.toHaveTextContent("Download");
+  read(true, 200e6);
+  expect(card()).toHaveTextContent("No download needed");
+  read(false);
+  expect(card()).not.toHaveTextContent("ownload");
 }, WHOLE_APP_MS);
 
 test("Recommended waits for each model as a manual step does, by what it is for and never by its id; Skip for now asks first", async () => {

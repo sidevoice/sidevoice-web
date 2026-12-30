@@ -96,6 +96,7 @@ export function playgroundFacts(kind: HostKind): Record<string, unknown> {
     // The NUC runs the pinned minor's newest patch; the old laptop an older minor (Settings › Updates says how to update it).
     remoteHostStatus: { [NUC.fp]: { version: "0.23.0" }, [LAPTOP.fp]: { version: "0.20.3" } },
     voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" },
+    voiceRecommendation: null,
     modelsRemovable: true,
     deleteUnusedDays: 7,
     deviceName: app ? "MacBook" : null,

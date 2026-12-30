@@ -121,6 +121,7 @@ export const BASE_FACTS: Record<string, unknown> = {
   ],
   voiceSettings: { ...defaultVoiceSettings(), end_of_turn: "smart-turn" },
   voiceCatalogue: { state: "ready", catalogs: CATALOGS, error: "" },
+  voiceRecommendation: null,
   providerKeys: { elevenlabs: true, openai: false },
   localHostStatus: { state: "absent" },
   speechLanguage: "en",
@@ -234,7 +235,7 @@ export const JOURNEYS: Journey[] = [
           doc.querySelector<HTMLElement>("#wizard .host-agent-readiness-toggle")?.click();
         } },
     { id: "w2r", caption: "Another machine: how to prepare it, then its one-time code.", setup: { step: "W2r", record: { basics_done: true, choice: "remote" } }, facts: { pairings: [], callNode: null, machineLinks: {} } },
-    { id: "wm", caption: "How to get the voice ready: Recommended (preselected) or Custom, and the caption that it can be changed in Settings.", setup: { step: "WM", record: { basics_done: true, choice: "remote" } } },
+    { id: "wm", caption: "How to get the voice ready: Recommended (preselected) or Custom, and the caption that it can be changed in Settings.", setup: { step: "WM", record: { basics_done: true, choice: "remote" } }, facts: absent("smart-turn-v3", "whisper-base", "kokoro-82m-v1.0") },
     { id: "wp", caption: "Recommended, waiting: one row per model, the end of turn first; the first downloads, the others wait their turn. Skip for now asks first.", setup: { step: "WP", record: { basics_done: true, choice: "remote", voice_mode: "recommended" } },
       facts: { ...absent("smart-turn-v3", "whisper-base", "kokoro-82m-v1.0"), voiceInstall: { task: "end-of-turn", model: "smart-turn-v3", state: "running", fraction: 0.4, error: "", details: "" },
         voiceQueue: [{ task: "stt", model: "whisper-base", state: "waiting", error: "", details: "" }, { task: "tts", model: "kokoro-82m-v1.0", state: "waiting", error: "", details: "" }] } },
