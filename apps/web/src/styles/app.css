@@ -11,6 +11,10 @@
 @property --sv-inset-bottom { syntax: "<length>"; inherits: true; initial-value: 0px; }
 @property --sv-inset-left { syntax: "<length>"; inherits: true; initial-value: 0px; }
 :root { --sv-inset-top: env(safe-area-inset-top, 0px); --sv-inset-right: env(safe-area-inset-right, 0px); --sv-inset-bottom: env(safe-area-inset-bottom, 0px); --sv-inset-left: env(safe-area-inset-left, 0px); }
+/* The top edge as the desktop layout keeps clear of it: a tablet's status bar. Not a phone's (its screen's short side says so,
+ * whichever way it is held): the app on an iPhone on its side still reports the notch it has upright. */
+:root { --sv-tablet-top: var(--sv-inset-top); }
+@media (max-device-width: 500px), (max-device-height: 500px) { :root { --sv-tablet-top: 0px; } }
 [hidden] { display: none !important; }
 html, body, #root { width: 100%; max-width: 100%; min-width: 0; height: 100%; margin: 0; }
 body { overflow: hidden; background: var(--sv-bg); color: var(--sv-text); }

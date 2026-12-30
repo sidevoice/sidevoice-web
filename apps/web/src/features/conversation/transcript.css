@@ -54,6 +54,10 @@
 .transcript-heading { display: grid; flex: 1; min-width: 0; margin: 0; font-size: inherit; font-weight: inherit; line-height: 1.25; letter-spacing: inherit; color: inherit; }
 .transcript-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sv-font-lg); font-weight: var(--sv-weight-semibold); letter-spacing: -.012em; }
 .transcript-close { flex: none; }
+/* Beside the call (not a phone's sheet) the panel reaches the screen's top edge: its band starts below it (a tablet's status bar). */
+@media (min-width: 900px), (min-width: 560px) and (pointer: fine) {
+  .transcript-head { min-height: calc(var(--sv-header-height) + var(--sv-tablet-top)); padding-top: var(--sv-tablet-top); }
+}
 
 /* ----- the messages: one column scrolling under the head, the newest at its foot (the first block takes the slack) */
 .message-viewport-wrap { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
