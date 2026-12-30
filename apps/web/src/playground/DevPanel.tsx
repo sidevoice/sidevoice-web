@@ -8,6 +8,7 @@ import { useRoomStore, RoomStoreContext } from "../state/room-store";
 import { sampleCode, type AppUpdateState, type HostKind, type PairingCodeLife, type PlaygroundMock, type PlaygroundVoice } from "./mock-room";
 import type { MicrophoneAnswer } from "../journeys/simulated-voice";
 import { standCamera } from "./stand-in-camera";
+import type { NoticePlacement } from "../features/settings/ProviderConnect";
 
 /* The playground's own switches, floating at the screen's right edge: whose page it is (the desktop app's or a
  * browser's), the theme, motion, and what the mock can make happen (your voice in the call, simulated or
@@ -76,7 +77,7 @@ function reloadWith(change: Record<string, string | null>) {
 
 const UPDATE_LABELS: Record<AppUpdateState, string> = { idle: "None", available: "Available", downloading: "Downloading", ready: "Ready to restart", failed: "Download failed" };
 
-export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean }) {
+export function DevPanel({ mock, setup, notice, onNotice }: { mock: PlaygroundMock; setup: boolean; notice: NoticePlacement; onNotice: (notice: NoticePlacement) => void }) {
   const [prefs, setPrefs] = useState(readPrefs);
   const change = (next: Partial<PlaygroundPrefs>) => setPrefs((was) => ({ ...was, ...next }));
   // Kept across reloads.
@@ -125,6 +126,10 @@ export function DevPanel({ mock, setup }: { mock: PlaygroundMock; setup: boolean
               <CopyButton labelled variant="secondary" size="sm" label="Copy a pairing code" text={() => sampleCode()} />
             </Row>
             <Row label="Provider keys" description="Any key connects after a moment; one with “bad” or “wrong” in it is refused, as a provider would." />
+            <Row label="Provider data notice" description="Where Settings › Providers › Connect says what is sent and to whom. A: under the key (recommended). B: by the button. C: an alert." block>
+              <Segmented<NoticePlacement> label="Provider data notice" size="sm" value={notice} onChange={onNotice}
+                items={[{ value: "hint", label: "A · Key" }, { value: "line", label: "B · Button" }, { value: "alert", label: "C · Alert" }]} />
+            </Row>
             <Row label="First-run setup" description={setup ? "Leaving it reloads the room, set up." : "Reloads into the setup, from its first step."} block>
               <Button size="sm" variant="secondary" onClick={() => reloadWith({ setup: setup ? null : "1" })}>{setup ? "Leave the setup" : "Start the setup"}</Button>
             </Row>

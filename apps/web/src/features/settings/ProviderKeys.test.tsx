@@ -116,6 +116,26 @@ test("Connect opens the key's dialog, its field focused; a refused key says why 
   expect(screen.getByText("OpenAI connected.")).toHaveAttribute("role", "status");
 });
 
+test("the key's dialog says what the provider will be sent and that its button allows it, by what the provider does here, whichever button it is", () => {
+  const speech = { id: "speaks", name: "Speaks", status: status("credential-missing"), models: [{ id: "v", capabilities: ["tts"] }] };
+  const silent = { id: "silent", name: "Silent", status: status("credential-missing"), models: [] };
+  renderKeys({ providerKeys: { openai: false, elevenlabs: false }, voiceCatalogue: { state: "ready", catalogs: [...CATALOGS, speech, silent], error: "" } });
+  const said = (name: string) => {
+    fireEvent.click(screen.getByRole("button", { name: "Connect " + name }));
+    const dialog = screen.getByRole("dialog", { name: "Connect " + name });
+    const button = within(dialog).getByRole("button", { name: "Connect" });
+    expect(within(dialog).getByLabelText("API key")).toHaveAccessibleDescription(/^By pressing Connect, you allow Sidevoice/);
+    const notice = document.getElementById(button.getAttribute("aria-describedby")!)!.textContent;
+    fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    return notice;
+  };
+  expect(said("OpenAI")).toBe("By pressing Connect, you allow Sidevoice to send your voice straight to OpenAI, with your own key.");
+  expect(said("Speaks")).toBe("By pressing Connect, you allow Sidevoice to send the text of the replies straight to Speaks, with your own key.");
+  expect(said("ElevenLabs")).toBe("By pressing Connect, you allow Sidevoice to send your voice and the text of the replies straight to ElevenLabs, with your own key.");
+  // Nothing says what it does: both are named, never less than what may be sent.
+  expect(said("Silent")).toContain("your voice and the text of the replies straight to Silent");
+});
+
 test("while the key is tested nothing closes the dialog and it says so; a provider that can't be reached saves nothing and says to try again", async () => {
   const { actions } = renderKeys();
   const asked = pending();

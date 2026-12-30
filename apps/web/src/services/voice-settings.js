@@ -43,6 +43,16 @@ import { LOCAL_CATALOG } from './model-catalogs.js';
  *  its voices are shut down on 2027-01-06.
  *  @type {Record<string, ('stt' | 'tts')[]>} */
 export const PROVIDER_OFFERS = { openai: ['stt'], elevenlabs: ['tts', 'stt'] };
+/**
+ * What the remote provider `id` does here: known, else from the models its `catalog` lists. Empty while neither says.
+ * @param {string} id
+ * @param {CatalogView | undefined} catalog
+ * @returns {('stt' | 'tts')[]}
+ */
+export function providerOffers(id, catalog) {
+  const listed = new Set((catalog?.models ?? []).flatMap((model) => model.capabilities));
+  return PROVIDER_OFFERS[id] ?? /** @type {('stt' | 'tts')[]} */ (['stt', 'tts']).filter((task) => listed.has(task));
+}
 /** Whether `catalog` can fill `task`'s slot, as far as is known without asking it. */
 const canOffer = (catalog, task) => PROVIDER_OFFERS[catalog]?.includes(task) ?? true;
 

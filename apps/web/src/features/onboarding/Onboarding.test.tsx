@@ -456,6 +456,11 @@ for (const tried of [false, true]) {
     expect(document.querySelector("#wizard #stt-model")).toBeDisabled();
     expect(document.querySelector("#wizard #stt-model")).toHaveTextContent("Needs an API key");
     expect(wizard().getByText("OpenAI API key").closest(".ui-row")).toHaveTextContent("Needs an API key");
+    // Its key is given in the same dialog as in Settings, which says what the provider will be sent.
+    fireEvent.click(wizard().getByRole("button", { name: "Connect OpenAI" }));
+    const dialog = within(screen.getByRole("dialog", { name: "Connect OpenAI" }));
+    expect(dialog.getByLabelText("API key")).toHaveAccessibleDescription(/^By pressing Connect, you allow Sidevoice to send your voice straight to OpenAI/);
+    fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
     // Neither Continue nor Continue without trying: the try waits, saying why, and the quiet way out is the skip.
     expect(document.getElementById("wizard-stage-action")).toBeNull();
     expect(wizard().queryByRole("button", { name: "Continue" })).toBeNull();
