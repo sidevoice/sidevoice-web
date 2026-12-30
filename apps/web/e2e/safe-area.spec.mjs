@@ -99,3 +99,21 @@ test.describe("a tablet", () => {
     expect(box.y + box.height).toBeLessThanOrEqual(756 - TABLET.bottom);
   });
 });
+
+/* An iPhone on its side is wide enough for the desktop layout, and the app there still reports the notch it has upright:
+ * its layout is not the tablet's, and that inset moves nothing. */
+test.describe("a phone on its side", () => {
+  test.use({ viewport: { width: 956, height: 440 }, screen: { width: 440, height: 956 }, hasTouch: true, isMobile: true });
+
+  test("an upright phone's insets do not move the room", async ({ page }) => {
+    await installHarness(page);
+    await page.goto("/voice/");
+    await page.waitForFunction(() => !!window.sidevoiceActions);
+    await page.locator("#transcript-toggle").click();
+    const parts = [".sidebar-toggle", ".transcript-heading", ".call-column"].map((part) => page.locator(part));
+    const tops = async () => { const found = []; for (const part of parts) { await expect(part).toBeVisible(); found.push((await part.boundingBox()).y); } return found; };
+    const before = await tops();
+    await inset(page, { top: 62, bottom: 0, left: 0, right: 0 });
+    expect(await tops()).toEqual(before);
+  });
+});

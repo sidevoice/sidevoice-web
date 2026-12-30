@@ -7,8 +7,8 @@
 /* The <dialog> itself (modal: the room is behind it until the setup is done) with the browser's own look taken off, centred in
  * what the screen's own edges leave (a tablet's status bar). */
 .wizard-dialog {
-  inset-block: var(--sv-inset-top) var(--sv-inset-bottom);
-  width: min(680px + 2 * var(--sv-space-6), 100vw); height: min(760px, 100dvh - var(--sv-inset-top) - var(--sv-inset-bottom)); max-width: none; max-height: none; margin: auto; padding: 0;
+  inset-block: var(--sv-tablet-top) var(--sv-inset-bottom);
+  width: min(680px + 2 * var(--sv-space-6), 100vw); height: min(760px, 100dvh - var(--sv-tablet-top) - var(--sv-inset-bottom)); max-width: none; max-height: none; margin: auto; padding: 0;
   overflow: hidden; border: 0; background: var(--sv-bg); color: var(--sv-text); container: setup / inline-size;
 }
 .wizard-dialog[open] { display: flex; flex-direction: column; }
