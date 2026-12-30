@@ -67,9 +67,9 @@ export interface IdentityDeps {
   /** Told each candidate's outcome, in order, as `firstProven` reaches it (for the log; changes nothing). */
   observe?: (candidate: CandidateBase, proof: IdentityProof) => void;
 }
-export type IdentityWhy = "fetch_failed" | "timeout" | "http_status" | "bad_json" | "missing_fields" | "fingerprint_mismatch" | "bad_signature" | "host_mismatch" | "untrusted" | "unencrypted";
+export type IdentityWhy = "fetch_failed" | "timeout" | "http_status" | "bad_json" | "missing_fields" | "fingerprint_mismatch" | "bad_signature" | "host_mismatch" | "untrusted" | "uncertified" | "unencrypted";
 export type IdentityProof = { ok: true; publicKey: string }
-  | { ok: false; reason: "unreachable" | "impostor" | "unencrypted" | "error"; why?: IdentityWhy; status?: number; errorName?: string }
+  | { ok: false; reason: "unreachable" | "impostor" | "uncertified" | "unencrypted" | "error"; why?: IdentityWhy; status?: number; errorName?: string }
   /** The node proved itself, but signed another host name than the one the request went to (a proxy that does not pass the
    *  original Host on, or an address that relays it): `signedHost` is the name it saw, cut to a length fit to show. */
   | { ok: false; reason: "host-mismatch"; why: "host_mismatch"; signedHost: string };
@@ -119,7 +119,7 @@ export function proveIdentity(base: string, expected: { fp: string; public_key?:
  *  address asked; null when none was. `proofs` maps each candidate's base to its proof (as `observe` hears them). */
 export function hostMismatchOf(candidates: CandidateBase[], proofs: Map<string, IdentityProof>, origin?: string): { signedHost: string; usedHost: string } | null;
 /** What answered instead of the node in a race that proved no address, or null. */
-export function answeredInstead(proofs: Map<string, IdentityProof>): "untrusted" | "unencrypted" | null;
+export function answeredInstead(proofs: Map<string, IdentityProof>): "untrusted" | "uncertified" | "unencrypted" | null;
 export function candidateBases(pairing: { fp: string; urls: string[]; last_url?: string },
   context?: { target?: string; about?: TargetAbout | null; origin?: string }): CandidateBase[];
 export function firstProven(candidates: CandidateBase[], expected: { fp: string; public_key?: string | null }, deps?: IdentityDeps,
@@ -133,6 +133,7 @@ export function withLastUrl(pairings: Pairings, fp: string, url: string): Pairin
 export function revokedPairing(pairings: Pairings, fp: string): Pairings;
 /** What was kept, without the addresses nothing is sent to any more (plain http to another computer). */
 export function withoutPlainAddresses<T extends { urls?: string[]; last_url?: string }>(list: T[] | undefined): T[];
+export function reachableRevokes<T extends { urls?: string[]; last_url?: string }>(list: T[] | undefined): T[];
 export function pairingSummary(pairing: Pairing): PairingSummary;
 export const ADDRESS_DUPLICATE: string;
 export const ADDRESS_FULL: string;

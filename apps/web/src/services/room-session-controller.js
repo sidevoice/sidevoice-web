@@ -1,6 +1,6 @@
 import {createRoomSessionStore,speechSegment,recordReceipt,recordReply,RECONNECT_GRACE_MS,noMachine,reachNote,unreached,conversationKey,conversationOf,personKey,focusedThread,viewedThread as viewedOf,reachOf,NO_VIEW} from '../state/room-session-state.js';
 import {pageTarget,targetAnswers,routeUrl,callSocketUrl,isNodePath,askTarget} from './rendezvous.js';
-import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,hostMismatchOf,redeemPairingCode,withLastUrl,proveNewAddress,withAddressList,withoutAddress,withRestoredAddress,withoutPlainAddresses,answeredInstead,pairingError,VERIFIED_FOR_MS} from './device-pairing.js';
+import {projectPairings,withPairing,withoutPairing,revokedPairing,pairingSummary,candidateBases,firstProven,hostMismatchOf,redeemPairingCode,withLastUrl,proveNewAddress,withAddressList,withoutAddress,withRestoredAddress,withoutPlainAddresses,reachableRevokes,answeredInstead,pairingError,VERIFIED_FOR_MS} from './device-pairing.js';
 import {normalizeLocalHostPairing,localHostLocator} from './desktop-host.ts';
 import {host as pageHost} from '../host/index.ts';
 import {createHostAgentsController} from './host-agents.ts';
@@ -97,7 +97,8 @@ function roomQuery(path,fp=state.callNode){return state.sessionId&&fp===state.ca
 const target=pageTarget();
 // What a machine is asked with, wherever it is: the host's way to it (an app's checks that the other end is that machine before
 // it says anything). Every request that carries a pairing's token or secret goes by it, but for this computer's own core's.
-const machineFetch=fp=>pageHost().machines.fetch(fp);
+// This computer's own core is no other machine: the page asks it itself, at the address the app gave for this launch alone.
+const machineFetch=fp=>(url,options)=>localPairing?.fp===fp&&String(url).startsWith(localPairing.urls[0]+'/')?fetch(url,options):pageHost().machines.fetch(fp)(url,options);
 // What the target is: asked only of a server that may answer (`targetAnswers`); a static site's origin is none.
 const describeTarget=()=>targetAnswers(target)?askTarget(target,fetch):Promise.resolve(null);
 // This device's pairings, every one of them live, kept across tabs and reloads. The tokens stay in here and in
@@ -1714,7 +1715,7 @@ async function forgetMachine(fp){
 }
 // A forgotten machine that could not be told: its token is still good there until it is. What is needed to tell it is
 // kept (this device's storage, as the pairing was) and tried again — on start, and every few minutes — until it hears.
-function pendingRevokes(){return nativeData?nativePendingRevokes:withoutPlainAddresses(pageBook.readRevokes())}
+function pendingRevokes(){return nativeData?nativePendingRevokes:reachableRevokes(pageBook.readRevokes())}
 async function writePendingRevokes(list){
  if(nativeData)return nativeTransaction(async()=>{
   const next=typeof list==='function'?list(nativePendingRevokes):list;
@@ -2835,7 +2836,7 @@ async function joinRoom(epoch,context){
  reachLog.stage(fp,'socket');
  // The host's link to the room: an app's where it holds it (it goes on while the system freezes this page), else this
  // page's own websocket. Either is driven the same way, and the room sees the same protocol from both.
- const socket=pageHost().callLink.open(roomSocketUrl(fp),protocols,fp);
+ const socket=pageHost().callLink.open(roomSocketUrl(fp),protocols,fp===localPairing?.fp?null:fp);
  // The credential this socket carries, to tell its refusal from one of a pairing made since.
  socket.token=protocols[1].slice('sidevoice.token.'.length);
  state.ws=socket;
@@ -3569,7 +3570,7 @@ async function loadPairingsBeforeDiscovery(){
   const saved=await nativeData.pairings.read();
   if(!Array.isArray(saved.pairings)||saved.pendingRevokes!=null&&!Array.isArray(saved.pendingRevokes))throw Error('invalid pairings');
   storedPairingState.list=withoutPlainAddresses(saved.pairings);
-  nativePendingRevokes=withoutPlainAddresses(saved.pendingRevokes);
+  nativePendingRevokes=reachableRevokes(saved.pendingRevokes);
   pairings=projectPairings(storedPairingState,null);
   nativePairingsReady=true;
  }catch{

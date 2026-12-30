@@ -291,7 +291,7 @@ test("a public name typed says that the server there reads what passes; the mach
   fireEvent.click(disclosure());
   for (const [typed, said] of [["mac.example", true], ["https://core.example.com", true], ["192.168.1.20", false], ["nuc.local", false], ["", false]] as const) {
     fireEvent.change(address(), { target: { value: typed } });
-    if (said) expect(address()).toHaveAccessibleDescription("The server at this name can read everything that passes through it.");
+    if (said) expect(address()).toHaveAccessibleDescription("The server that answers at this name can read everything that passes through it.");
     else expect(address()).not.toHaveAccessibleDescription();
   }
 });
@@ -302,8 +302,9 @@ test("what answered instead of the machine is said, with no way to go on; so is 
   paste(pairingCode());
   for (const [code, words] of [
     ["machine-unencrypted", "“nuc” answered without encryption. Nothing was sent to it. Update Sidevoice on that computer."],
+    ["machine-uncertified", "This machine's public name has no valid certificate. Nothing was sent to it. Use the machine's IP address, or put HTTPS in front of it."],
     ["machine-untrusted", "Something else answered in place of “nuc”. Nothing was sent to it. Check the address and the network you're on."],
-    ["code-used", "This code was already used. If it wasn't you, revoke that device in the machine's paired devices."],
+    ["code-used", "This code was already used. If it wasn't you, revoke the device you don't recognise in the machine's paired devices."],
   ]) {
     pairDevice.mockRejectedValueOnce(pairingError(code));
     await connect();

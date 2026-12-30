@@ -26,7 +26,7 @@ const add = (text: string) => {
 test("each address is a row of plain text, https:// left out, with two icon buttons at its end; a public name says its server reads what passes", () => {
   actions();
   render(<MachineAddresses machine={machine()} />);
-  const proxy = rowOf(NUC), own = rowOf(LAN), label = "The server at this name can read everything that passes through it.";
+  const proxy = rowOf(NUC), own = rowOf(LAN), label = "The server that answers at this name can read everything that passes through it.";
   expect(within(proxy).getByText("nuc.example").tagName).toBe("CODE");
   expect(within(proxy).getByText(label)).toBeInTheDocument();
   expect(within(own).getByText("192.168.1.20:10829").tagName).toBe("CODE");
@@ -133,11 +133,13 @@ test("Cancel and Escape put the row back", () => {
 });
 
 test("what answered there instead is said under the field, and nothing offers to go on", async () => {
-  const done = actions({ addMachineAddress: vi.fn().mockRejectedValueOnce(pairingError("x", "machine-unencrypted")).mockRejectedValueOnce(pairingError("x", "machine-untrusted")) });
+  const done = actions({ addMachineAddress: vi.fn().mockRejectedValueOnce(pairingError("x", "machine-unencrypted")).mockRejectedValueOnce(pairingError("x", "machine-uncertified")).mockRejectedValueOnce(pairingError("x", "machine-untrusted")) });
   render(<MachineAddresses machine={machine()} />);
   add("192.168.1.30");
   await screen.findByText(/^This address answered without encryption\..*Update Sidevoice on that computer\.$/);
   expect(screen.queryByRole("button", { name: /anyway|without encryption/i })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await screen.findByText(/^This machine's public name has no valid certificate\..*IP address/);
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await screen.findByText(/^Something else answered at this address, not this machine\./);
   expect(done.addMachineAddress).toHaveBeenLastCalledWith("fp-nuc", "192.168.1.30", { replacing: null });

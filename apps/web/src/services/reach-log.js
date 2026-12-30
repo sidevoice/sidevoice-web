@@ -8,7 +8,7 @@
  * path or a message: a reason outside the list is `unknown`, never free text. Nothing here decides anything. */
 
 /** Why one address did not prove it is the machine. A new one is added here, and nowhere else. */
-export const REACH_WHY=Object.freeze(['fetch_failed','timeout','http_status','bad_json','missing_fields','fingerprint_mismatch','bad_signature','host_mismatch','untrusted','unencrypted','error']);
+export const REACH_WHY=Object.freeze(['fetch_failed','timeout','http_status','bad_json','missing_fields','fingerprint_mismatch','bad_signature','host_mismatch','untrusted','uncertified','unencrypted','error']);
 
 /** The kinds of route a log line names. A new one is added here, and nowhere else. */
 export const ROUTE_KINDS=Object.freeze(['loopback','lan','public','local_host','same_origin']);

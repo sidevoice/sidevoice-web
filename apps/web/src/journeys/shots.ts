@@ -273,6 +273,7 @@ export const JOURNEYS: Journey[] = [
     { id: "pair-insecure", caption: "Plain http written to another computer's address: said under the address, nothing sent.", facts: PAIRING, pairRefusal: "address-insecure", pairAddress: "http://203.0.113.5:8768" },
     { id: "pair-used", caption: "The code was already used: maybe by somebody else, and what to do then.", facts: PAIRING, pairRefusal: "code-used" },
     { id: "pair-untrusted", caption: "Something else answered in the machine's place: nothing sent, and no way on.", facts: PAIRING, pairRefusal: "machine-untrusted" },
+    { id: "pair-uncertified", caption: "A public name with no valid certificate: nothing sent; use the IP address, or put HTTPS in front.", facts: PAIRING, pairRefusal: "machine-uncertified" },
     { id: "pair-unencrypted", caption: "It answered without encryption: nothing sent, update Sidevoice there; no way to go on without it.", facts: PAIRING, pairRefusal: "machine-unencrypted" },
     { id: "pair-proxy", caption: "A public name typed: the server there can read what passes.", facts: PAIRING, pairRefusal: "code-expired", pairAddress: "mac.example" },
   ] },

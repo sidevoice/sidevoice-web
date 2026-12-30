@@ -145,7 +145,7 @@ test('a queued old-token refusal cannot revoke a newly committed pairing',async(
  assert.equal(s.run('pairings.list[0].revoked'),undefined);
 });
 test('offline revocation stays in native storage across relaunch without WebView credentials',async()=>{
- let savedNative={pairings:[PAIRED],pendingRevokes:[]};
+ let savedNative={pairings:[{...PAIRED,urls:['https://mac.example']}],pendingRevokes:[]};
  const data={pairings:{read:async()=>savedNative,write:async value=>{savedNative=JSON.parse(JSON.stringify(value))}}};
  const s=setup({paired:false,nativeData:data});
  await new Promise(resolve=>setTimeout(resolve,0));
@@ -601,7 +601,7 @@ test('An app that cannot keep a pairing fails the change: the machine is not add
 });
 test('A browser reads the machines it could not tell when it asks, and an app keeps them with its pairings',async()=>{
  const s=setup();
- const pending={fp:'fp-gone',device_id:'d',token:'t',urls:['http://127.0.0.1:1'],public_key:'pk',host:'gone'};
+ const pending={fp:'fp-gone',device_id:'d',token:'t',urls:['https://gone.example'],public_key:'pk',host:'gone'};
  s.saved['sidevoice.pending-revokes']=JSON.stringify([pending]);
  assert.deepEqual(Array.from(s.run('pendingRevokes().map(p=>p.fp)')),['fp-gone'],'live from the page\'s storage, as another tab left it');
  const writes=[];
@@ -1180,29 +1180,38 @@ test('A machine is reached at the first of its addresses that proves it is that 
  assert.equal(s.run('roomStore.getState().machines[0].reachLabel'),undefined,'normal host rows do not expose the route');
 });
 
-// A release is blocked by this: in an app, no request to another computer is the page's own. Each one goes to the app with the
-// fingerprint of the machine it is for, and what was kept of a plain http address is not used at all.
-test('In an app every request to a machine is the app\'s, for that machine\'s key, and none leaves the page',async()=>{
- const node=await fakeNode(),plainOnly=await fakeNode('plain'),gone=await fakeNode('gone'),fresh=await fakeNode('fresh');
- node.tokens.add('tok-1');gone.tokens.add('tok-gone');
- const lan='https://192.168.1.20:10829',other='https://192.168.1.21:10829',next='https://192.168.1.22:10829',plain='http://192.168.1.20:10829';
- const net=network({at:{[lan]:node,[other]:gone,[next]:fresh,[plain]:node,'http://192.168.1.21:10829':gone,'http://192.168.1.30:10829':plainOnly}});
- const byApp=[],byPage=[],opened=[];
- let kept={pairings:[pairingOf(node,{urls:[plain,lan],last_url:plain,insecure:true}),pairingOf(plainOnly,{urls:['http://192.168.1.30:10829'],insecure:true})],
-  pendingRevokes:[pairingOf(gone,{urls:['http://192.168.1.21:10829',other],token:'tok-gone'}),pairingOf(plainOnly,{urls:['http://192.168.1.30:10829'],token:'tok-plain'})]};
- const s=setup({paired:false,nativeData:{pairings:{read:async()=>kept,write:async value=>{kept=JSON.parse(JSON.stringify(value))}}},appMembers:{
+/** The page in an app, on `net`: what the app was asked for, what the page asked for itself (which `net` answers too), and the calls opened. */
+function inApp(net,kept,localHost=null){
+ const app={byApp:[],byPage:[],opened:[],kept};
+ app.s=setup({paired:false,localHost,nativeData:{pairings:{read:async()=>app.kept,write:async value=>{app.kept=JSON.parse(JSON.stringify(value))}}},appMembers:{
   machines:{request:async request=>{
-   byApp.push(request);
+   app.byApp.push(request);
    const answer=await net.get(request.url,{method:request.method,headers:Object.fromEntries(request.headers.map(([name,value])=>[name==='authorization'?'Authorization':name,value])),body:request.body});
    return {status:answer.status,headers:[['content-type','application/json']],body:JSON.stringify(await answer.json())};
   }},
-  callLink:{open:(url,protocols,machine)=>{opened.push({url,machine});return {readyState:0,send(){},close(){}}}},
+  callLink:{open:(url,protocols,machine)=>{app.opened.push({url,machine});return {readyState:0,send(){},close(){}}}},
  }});
- Object.assign(s.context,{Response,Headers,__fp:node.fp,__fresh:fresh.fp});
- s.context.fetch=async url=>{byPage.push(String(url));throw new TypeError('Failed to fetch')};
+ Object.assign(app.s.context,{Response,Headers});
+ app.s.context.fetch=async(url,init)=>{app.byPage.push(String(url));return net.get(String(url),init)};
+ return app;
+}
+// The first address of every core's list, in its codes and in what a device kept: its own view of itself.
+const CORE_LOOPBACK='http://127.0.0.1:10829';
+// A release is blocked by this: in an app, no request to another machine is the page's own. Each one goes to the app with the
+// fingerprint of the machine it is for, and the plain http addresses a code or a pairing lists, loopback first, are not used.
+test('In an app every request to another machine is the app\'s, for that machine\'s key, and none is the page\'s',async()=>{
+ const node=await fakeNode(),plainOnly=await fakeNode('plain'),gone=await fakeNode('gone'),fresh=await fakeNode('fresh');
+ node.tokens.add('tok-1');gone.tokens.add('tok-gone');
+ const lan='https://192.168.1.20:10829',other='https://192.168.1.21:10829',next='https://192.168.1.22:10829',plain='http://192.168.1.20:10829';
+ // Whatever listens at this computer's loopback answers as each machine would.
+ let here=node;
+ const net=network({at:{[lan]:node,[other]:gone,[next]:fresh,[plain]:node,get [CORE_LOOPBACK](){return here}}});
+ const app=inApp(net,{pairings:[pairingOf(node,{urls:[CORE_LOOPBACK,plain,lan],last_url:CORE_LOOPBACK,insecure:true}),pairingOf(plainOnly,{urls:[CORE_LOOPBACK,'http://192.168.1.30:10829'],insecure:true})],
+  pendingRevokes:[pairingOf(gone,{urls:[CORE_LOOPBACK,other],token:'tok-gone'}),pairingOf(plainOnly,{urls:[CORE_LOOPBACK],token:'tok-plain'})]});
+ const {s,byApp}=app;s.context.__fp=node.fp;
  await settleSoon();
- assert.deepEqual(Array.from(s.run('pairings.list.map(p=>p.fp)')),[node.fp],'a machine known only by plain http is no machine of this device');
- assert.deepEqual(Array.from(s.run('pairings.list[0].urls')),[lan]);
+ assert.deepEqual(plainOf(s,'pairings.list.map(p=>[p.fp,p.urls,!!p.revoked])'),[[node.fp,[lan],false],[plainOnly.fp,[],true]],'a machine left with no address is one to pair again');
+ assert.equal(s.run("roomStore.getState().machines.find(m=>m.pairingId==="+JSON.stringify(plainOnly.fp)+").revoked"),true);
  s.run('callNode=__fp');
  // Looked for, asked for its page, a held request, its devices, the call.
  await s.run('locate(__fp,{move:true,fresh:true})');
@@ -1212,20 +1221,46 @@ test('In an app every request to a machine is the app\'s, for that machine\'s ke
  await s.run("hostFetch(__fp,'/api/host/agents')");
  void s.run('joinRoom(0,{})').catch(()=>{});await settleSoon();
  // Paired with a code; what is owed to a machine forgotten earlier; an address added; a machine forgotten.
- await s.run('pairDevice('+JSON.stringify(codeFor(fresh,{urls:['http://192.168.1.22:10829',next]}))+')');
+ here=fresh;
+ await s.run('pairDevice('+JSON.stringify(codeFor(fresh,{urls:[CORE_LOOPBACK,next]}))+')');
+ here=gone;
  await s.run('retryPendingRevokes()');
- await assert.rejects(s.run("addMachineAddress(__fp,'http://192.168.1.23:10829')"),{code:'address-insecure'});
+ for(const address of ['http://192.168.1.23:10829',CORE_LOOPBACK])await assert.rejects(s.run('addMachineAddress(__fp,'+JSON.stringify(address)+')'),{code:'address-insecure'});
  await s.run('forgetMachine(__fp)');
  const machineOf={[lan]:node.fp,[other]:gone.fp,[next]:fresh.fp};
- assert.ok(byApp.length>=8);
  for(const {url,machine} of byApp)assert.equal(machine,machineOf[new URL(url).origin],url);
  for(const [path,method] of [['/api/device/identity','GET'],['/api/presentation','GET'],['/api/host/status','GET'],['/api/host/agents','GET'],['/api/device/pair','POST'],['/api/device/devices/dev-1','DELETE']])
   assert.ok(byApp.some(r=>r.method===method&&new URL(r.url).pathname===path),method+' '+path);
- assert.deepEqual(opened.map(({url,machine})=>[new URL(url).origin,machine]),[[lan.replace('https:','wss:'),node.fp]]);
+ assert.deepEqual(app.opened.map(({url,machine})=>[new URL(url).origin,machine]),[[lan.replace('https:','wss:'),node.fp]]);
  // The page itself asked nobody but its own origin.
- assert.deepEqual(byPage.filter(url=>!url.startsWith('/')),[]);
- assert.deepEqual(kept.pendingRevokes,[],'both owed removals are settled: one told, one dropped with its plain address');
- assert.doesNotMatch(JSON.stringify(kept),/http:/);
+ assert.deepEqual(app.byPage.filter(url=>!url.startsWith('/')),[]);
+ assert.deepEqual(app.kept.pendingRevokes,[],'both owed removals are settled: one told, one with no address left to tell it at');
+ assert.doesNotMatch(JSON.stringify(app.kept),/http:/);
+});
+const plainOf=(s,code)=>plain(s.run(code));
+
+test('The desktop app\'s own core is asked by the page at its proxy, and a second pairing with it is taken back through the app',async()=>{
+ const own=await fakeNode('desk'),proxy='http://127.0.0.1:43127',lan='https://192.168.1.10:10829';
+ own.tokens.add('tok-own');own.tokens.add('tok-1');
+ const net=network({at:{[proxy]:own,[CORE_LOOPBACK]:own,[lan]:own}});
+ const local={fp:own.fp,public_key:own.public_key,host:own.host,device_id:'dev-own',token:'tok-own',urls:[proxy]};
+ const app=inApp(net,{pairings:[pairingOf(own,{urls:[CORE_LOOPBACK,lan]})],pendingRevokes:[]},
+  {state:()=>({state:'running',reachable:true,installed:true,service:'launchd',core:{version:'1.0',api:1}}),subscribe:()=>()=>{},pairing:()=>local});
+ const {s}=app;s.context.__fp=own.fp;
+ for(let i=0;i<100&&!app.byApp.some(r=>r.method==='DELETE');i++)await settleSoon();
+ // The copy that was kept, and the one a code makes: each removed at the core by its own token, for the core's key.
+ await s.run('pairDevice('+JSON.stringify(codeFor(own,{urls:[CORE_LOOPBACK,lan]}))+')');
+ const removals=app.byApp.filter(r=>r.method==='DELETE');
+ assert.deepEqual(removals.map(r=>[r.url,r.machine]),[[lan+'/api/device/devices/dev-1',own.fp],[lan+'/api/device/devices/dev-9',own.fp]]);
+ // The core itself: its proxy, by the page, and the call with no machine's key to check.
+ s.run('callNode=__fp');await s.run('refresh()');await s.run("hostApi(__fp,'/api/host/status')");
+ void s.run('joinRoom(0,{})').catch(()=>{});await settleSoon();
+ assert.equal(s.run('linkBase(__fp)'),proxy);
+ assert.deepEqual(app.opened.map(({url,machine})=>[new URL(url).origin,machine]),[['ws://127.0.0.1:43127',null]]);
+ const asked=app.byPage.filter(url=>!url.startsWith('/'));
+ assert.ok(asked.some(url=>url.startsWith(proxy+'/api/host/status')));
+ assert.deepEqual(asked.filter(url=>!url.startsWith(proxy+'/')),[]);
+ assert.equal(app.byApp.some(r=>r.url.startsWith('http:')),false);
 });
 
 test('The native local pairing is one more machine, listed first, and uses only its per-launch proxy',async()=>{
@@ -1430,12 +1465,12 @@ test('A paired machine keeps its remembered conversation card after page restart
 
 test('Desktop native pairing hydration restores only card metadata after restart',async()=>{
  const node=await fakeNode();node.tokens.add('tok-1');node.people=[{thread_id:'old',title:'Old conversation',available:true}];
- const pairing=pairingOf(node,{});
+ const pairing=pairingOf(node,{urls:['https://mac.example']});
  const data={pairings:{read:async()=>({pairings:[pairing],pendingRevokes:[]}),write:async()=>{}}};
  const first=setup({paired:false,nativeData:data});first.context.__fp=node.fp;
  await new Promise(resolve=>setTimeout(resolve,0));
- first.run("const link=linkOf(__fp);link.base='http://127.0.0.1:8768';link.reach='ok';publishLinks()");
- first.context.fetch=network({at:{'http://127.0.0.1:8768':node}}).get;
+ first.run("const link=linkOf(__fp);link.base='https://mac.example';link.reach='ok';publishLinks()");
+ first.context.fetch=network({at:{'https://mac.example':node}}).get;
  await first.run('refreshPeople(__fp)');
  const restarted=setup({paired:false,siteData:first.saved,nativeData:data});
  await new Promise(resolve=>setTimeout(resolve,0));

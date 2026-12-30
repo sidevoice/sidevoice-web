@@ -592,14 +592,15 @@ export interface CallLink {
   open(url: string, protocols: string[], machine: string): CallSocket;
 }
 
-/** What an app offers as `host.callLink`. */
+/** What an app offers as `host.callLink`. `machine` is the paired machine's fingerprint, or null for this computer's own core,
+ *  the only one a plain `ws` address opens to. */
 export interface CallLinkBridge {
-  open(url: string, protocols: string[], machine: string): CallSocket;
+  open(url: string, protocols: string[], machine: string | null): CallSocket;
 }
 
 /** What this page asks a paired machine with: `fetch(machine)` is a `fetch` for the machine of that fingerprint. In an app the
  *  request is the app's, which sends nothing before the other end proves it is the machine; it fails with a `code`,
- *  `machine_untrusted` and `machine_unencrypted` among them. In a browser it is the browser's own. */
+ *  `machine_untrusted`, `machine_uncertified` and `machine_unencrypted` among them. In a browser it is the browser's own. */
 export interface MachineTransport {
   fetch(machine: string): typeof fetch;
 }

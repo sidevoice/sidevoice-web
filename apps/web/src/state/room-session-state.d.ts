@@ -2,7 +2,7 @@ import type { ChatMessage, ConversationView, HostAgentsState, JoinStatusView, Ma
 import type { PairingSummary } from '../services/device-pairing.js';
 /** How a paired machine is reached now: proved at an address ('ok'), being looked for, or why not. 'mismatch': no address proved, and one
  *  answered, correctly signed, under another name than the one asked (a reverse proxy that does not pass the original Host on). */
-export type NodeReach = 'ok' | 'checking' | 'revoked' | 'offline' | 'away' | 'mismatch' | 'untrusted' | 'unencrypted';
+export type NodeReach = 'ok' | 'checking' | 'revoked' | 'offline' | 'away' | 'mismatch' | 'untrusted' | 'uncertified' | 'unencrypted';
 /** What a machine answered under, for a 'mismatch': the name it signed, and the host name of the address that was asked. */
 export interface HostMismatch { signedHost: string; usedHost: string }
 export interface MachineLink { reach: NodeReach; via: '' | 'node'; /** Only with reach 'mismatch'. */ mismatch?: HostMismatch }

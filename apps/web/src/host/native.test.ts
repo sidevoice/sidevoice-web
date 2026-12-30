@@ -450,7 +450,7 @@ describe("the way to a machine", () => {
     expect(page).toHaveBeenCalledWith(URL_, { method: "DELETE" });
   });
 
-  test("in an app is the app's, with the machine's fingerprint, and answers as a fetch does; only this computer is asked by the page", async () => {
+  test("in an app is the app's, with the machine's fingerprint, and answers as a fetch does; the page asks its own origin alone", async () => {
     const page = vi.fn(async () => new Response("here"));
     vi.stubGlobal("fetch", page);
     let answer = { status: 401, headers: [["x-kind", "a"]], body: '{"error":"device.removed"}' };
@@ -467,10 +467,10 @@ describe("the way to a machine", () => {
     answer = { status: 307, headers: [["location", "https://elsewhere.example"]], body: "" };
     await expect(ask(URL_)).rejects.toThrow(TypeError);
     expect(page).not.toHaveBeenCalled();
-    // An http address of another computer is the app's to refuse: never the page's to send.
-    for (const url of ["http://192.168.1.20:10829/a", "http://127.0.0.1.attacker.net/a", "http://localhost.attacker.net/a"]) await ask(url).catch(() => {});
+    // An http address is the app's to refuse, whosever loopback it names: never the page's to send.
+    for (const url of ["http://127.0.0.1:10829/a", "http://localhost:10829/a", "http://[::1]:10829/a", "http://192.168.1.20:10829/a", "http://127.0.0.1.attacker.net/a", "http://localhost.attacker.net/a"]) await ask(url).catch(() => {});
     expect(page).not.toHaveBeenCalled();
-    for (const url of ["http://127.0.0.1:43127/api/host/status", "http://localhost:10829/a", "http://[::1]:10829/a"]) expect(await (await ask(url)).text()).toBe("here");
+    expect(await (await ask("/api/rendezvous")).text()).toBe("here");
   });
 
   test("a failure carries the app's key for it, and a request given up is an abort", async () => {

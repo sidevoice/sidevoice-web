@@ -88,11 +88,14 @@ function isLoopbackHost(hostname) {
     const dotted = host.match(/^::ffff:(\d{1,3})\.\d{1,3}\.\d{1,3}\.\d{1,3}$/);
     return !!dotted && Number(dotted[1]) === 127;
 }
-/** Whether a pairing secret or a device token may be sent to `base`: https anywhere, plain http only to loopback. A relative base
- *  is on `origin`, the page's own, and is judged by it. */
+/** Whether a pairing secret or a device token may be sent to `base`, an address of another machine: https anywhere. In a browser
+ *  plain http to loopback too, for a page on the machine itself; not in an app, where the `http://127.0.0.1` every core lists
+ *  is that machine's own view of itself and here would be this computer (whose own core the app reaches by itself, `local`).
+ *  A relative base is on `origin`, the page's own, and is judged by it. */
 export function secureBase(base, origin = '') {
     try {
         const url = new URL(base, origin || undefined);
+        if (host().inApp && /^http:/i.test(base)) return false;
         return url.protocol === 'https:' || (url.protocol === 'http:' && isLoopbackHost(url.hostname));
     } catch { return false; }
 }
@@ -192,10 +195,10 @@ const EXPIRED = 'The pairing code has expired (codes last 10 minutes).';
 export function decodePairingCode(code, now = Date.now(), { address = null } = {}) {
     const { fp, host, urls: urlList, secret, exp } = readPairingCode(code);
     if (!urlList.length && !address) throw pairingError('The pairing code gives no address for the machine.', 'code-no-address');
-    // An address the secret may never travel to (plain http to another computer) is left out. A code left with none cannot be
-    // used. Every address kept is probed, up to MAX_PAIRING_URLS.
+    // An address the secret may never travel to (`secureBase`) is left out. A code left with none cannot be used: one that
+    // named only its machine's loopback gives no address. Every address kept is probed, up to MAX_PAIRING_URLS.
     const usableUrls = urlList.filter(url => secureBase(url)).slice(0, MAX_PAIRING_URLS);
-    if (!usableUrls.length && !address) throw pairingError(PLAINTEXT, 'code-plaintext');
+    if (!usableUrls.length && !address) throw editableAddresses(urlList).length ? pairingError(PLAINTEXT, 'code-plaintext') : pairingError('The pairing code gives no address for the machine but its own loopback.', 'code-no-address');
     if (exp * 1000 <= now) throw pairingError(EXPIRED, 'code-expired');
     return { v: 1, fp, host: host || null, urls: usableUrls, secret, exp };
 }
@@ -238,7 +241,8 @@ function requestedHost(base, origin) {
 /** Ask `base` to prove it is the node `expected` names. A pairing pins its `public_key`; a code only knows the
  *  fingerprint, so the key the answer offers must hash to it first. `{ok, publicKey}` or `{ok: false, reason}`:
  *  `unreachable` (no answer, or not one of ours), `impostor` (it answered, and is not that node: it did not prove the key, or the
- *  signature), `unencrypted` (it answered without encryption, so nothing was asked of it) or `host-mismatch` (it is
+ *  signature), `uncertified` (a public name whose certificate the system does not trust), `unencrypted` (it answered without
+ *  encryption; nothing was asked of either) or `host-mismatch` (it is
  *  that node, but it signed another name than the one it was asked under: a proxy in between, or an address that relays it).
  *
  *  A node proves itself by its signature (`host_signature`) over the name it saw (`signed_host`) and the nonce, and by nothing
@@ -255,6 +259,7 @@ export async function proveIdentity(base, expected, { get = host().machines.fetc
         try { answer = await response.json(); } catch { return { ok: false, reason: 'unreachable', why: 'bad_json' }; }
     } catch (error) {
         if (error?.code === 'machine_untrusted') return { ok: false, reason: 'impostor', why: 'untrusted' };
+        if (error?.code === 'machine_uncertified') return { ok: false, reason: 'uncertified', why: 'uncertified' };
         if (error?.code === 'machine_unencrypted') return { ok: false, reason: 'unencrypted', why: 'unencrypted' };
         return { ok: false, reason: 'unreachable', ...(error?.message === 'timeout' ? { why: 'timeout' } : { why: 'fetch_failed', errorName: typeof error?.name === 'string' ? error.name : 'Error' }) };
     }
@@ -282,11 +287,12 @@ export function hostMismatchOf(candidates, proofs, origin) {
     return { signedHost: proofs.get(candidate.base).signedHost, usedHost: normalizedHost(requestedHost(candidate.base, origin)) || candidate.base };
 }
 /** What a race that proved no address met instead of the node, when something did answer: `untrusted` (it could not prove it is
- *  the node) or, failing that, `unencrypted` (it answers only without encryption); null when nothing did. `proofs` as
+ *  the node) or, failing that, `uncertified` (a public name without a valid certificate, the machine itself perhaps), or
+ *  `unencrypted` (it answers only without encryption); null when nothing did. `proofs` as
  *  `hostMismatchOf` reads them. */
 export function answeredInstead(proofs) {
     const met = new Set([...proofs.values()].map(proof => proof?.reason));
-    return met.has('impostor') ? 'untrusted' : met.has('unencrypted') ? 'unencrypted' : null;
+    return met.has('impostor') ? 'untrusted' : ['uncertified', 'unencrypted'].find(reason => met.has(reason)) ?? null;
 }
 /** Where a pairing (or a code) can be reached, in the contract's order: the target this page was pointed at when
  *  it is that node, the address that worked last (`last_url`), then each of its addresses. Each says how: `direct`. The page's own
@@ -444,15 +450,18 @@ export function withoutPairing(pairings, fp) {
 export function revokedPairing(pairings, fp) {
     return { ...pairings, list: pairings.list.map(p => p.fp === fp ? { ...p, revoked: true } : p) };
 }
-/** What this device kept, without the addresses nothing is sent to any more (plain http to another computer): a pairing or a pending
- *  removal left with none goes, as the machine removed the devices paired that way. */
+/** What this device kept, without the addresses nothing is sent to any more (`secureBase`). A pairing left with none is one to
+ *  make again, and says so as a removed one does (the machine removed the devices paired that way); see `reachableRevokes`. */
 export function withoutPlainAddresses(list) {
-    return (list || []).flatMap(p => {
+    return (list || []).map(p => {
         const urls = (p.urls || []).filter(url => secureBase(url));
-        if (!urls.length && p.urls?.length) return [];
         const { last_url, insecure: _, ...rest } = p;
-        return [{ ...rest, urls, ...(last_url && urls.includes(last_url) ? { last_url } : {}) }];
+        return { ...rest, urls, ...(last_url && urls.includes(last_url) ? { last_url } : {}), ...(!urls.length && p.urls?.length ? { revoked: true } : {}) };
     });
+}
+/** The pending removals there is still an address to tell the machine at. */
+export function reachableRevokes(list) {
+    return withoutPlainAddresses(list).filter(p => p.urls.length);
 }
 /** A pairing as the interface may see it: everything but the token. */
 export function pairingSummary(p) {
@@ -495,7 +504,7 @@ export function editableAddresses(urls) {
  *  proof: no token goes anywhere before that). `replacing` is the address this one stands in for.
  *  Throws the pairing errors of `machineAddress`, ADDRESS_DUPLICATE, ADDRESS_FULL and, when nothing proved itself, `host-mismatch`
  *  (it is the machine, behind a proxy that does not pass the name on: `signedHost` and `usedHost`, as `redeemPairingCode` says
- *  them), `machine-untrusted`, `machine-unencrypted` or ADDRESS_NOT_THIS_MACHINE. Nothing is ever kept unproven. */
+ *  them), `machine-untrusted`, `machine-uncertified`, `machine-unencrypted` or ADDRESS_NOT_THIS_MACHINE. Nothing is ever kept unproven. */
 export async function proveNewAddress(pairing, text, { origin = '', replacing = null, get, subtle } = {}) {
     if (String(text).length > MAX_URL_LENGTH) throw pairingError(ADDRESS_TOO_LONG);
     const base = machineAddress(text, { urls: pairing.urls });
@@ -519,6 +528,7 @@ export async function proveNewAddress(pairing, text, { origin = '', replacing = 
 /** The error of what answered instead of the machine (`answeredInstead`). */
 function insteadError(instead) {
     return instead === 'untrusted' ? pairingError('What answered could not prove it is the machine: nothing was sent to it.', 'machine-untrusted')
+        : instead === 'uncertified' ? pairingError('The public name has no valid certificate: nothing was sent to it.', 'machine-uncertified')
         : pairingError('What answered did so without encryption: nothing was sent to it.', 'machine-unencrypted');
 }
 /** The error of an address the machine answered at under another name than the one asked (`hostMismatchOf`'s names), as `redeemPairingCode` throws it. */

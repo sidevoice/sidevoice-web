@@ -77,11 +77,14 @@ test("out of a call, the reach note speaks of the machine of the conversation be
 });
 
 test("something else answering in a machine's place is said, and the machine is offline, not gone", () => {
-  for (const [reach, words] of [["untrusted", /^Something else answered in place of “.+”/], ["unencrypted", /^“.+” answered without encryption.*Update Sidevoice/]] as const) {
+  for (const [reach, words] of [["untrusted", /^Something else answered in place of “.+”/], ["uncertified", /^This machine's public name has no valid certificate/], ["unencrypted", /^“.+” answered without encryption.*Update Sidevoice/]] as const) {
     const store = createRoomSessionStore({ pairings: [remote], callNode: remote.fp, machinesReady: true, machineLinks: { [remote.fp]: { reach, via: "" } } });
     expect(store.getState().machines[0].state, reach).toBe("offline");
     expect(reachNote(store.getState().facts), reach).toMatch(words);
   }
+  // A machine that gave no name starts its sentence as any sentence does.
+  const nameless = createRoomSessionStore({ pairings: [{ ...remote, host: null }], callNode: remote.fp, machinesReady: true, machineLinks: { [remote.fp]: { reach: "unencrypted", via: "" } } });
+  expect(reachNote(nameless.getState().facts)).toMatch(/^The machine answered without encryption/);
 });
 
 test("a request to a machine that is away says so of that machine, never that no machine is available (web#362)", () => {

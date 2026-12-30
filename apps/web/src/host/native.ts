@@ -75,20 +75,16 @@ export function messageOverlay(language: string): MessageOverlay {
   return overlay(injected(), language);
 }
 
-/** Whether a request stays on this computer, where the page asks for itself: its own files, or this computer's core. */
-function staysHere(url: URL): boolean {
-  return url.origin === globalThis.location?.origin || /^http:\/\/(127(\.\d{1,3}){3}|localhost|\[::1\])(:\d+)?$/.test(url.origin);
-}
-
 /** The longest a request to a machine may take where its caller gives it up sooner by itself: past a held answer's 25 s. */
 const MACHINE_TIMEOUT_MS = 60_000;
 
 /** `fetch` for `machine` (its fingerprint), sent by the app: a failure is a TypeError as a browser's is, with the app's key for it
- *  (`machine_untrusted`, `machine_unencrypted`…) as its `code`, and a request given up an AbortError. Text goes and text comes back. */
+ *  (`machine_untrusted`, `machine_uncertified`…) as its `code`, and a request given up an AbortError. Text goes and text comes back. */
 function machineFetch(machines: MachinesBridge, machine: string): typeof fetch {
   return async (input, init = {}) => {
     const url = new URL(String(input), globalThis.location?.href);
-    if (staysHere(url)) return fetch(input, init);
+    // The page's own origin is no machine's.
+    if (url.origin === globalThis.location?.origin) return fetch(input, init);
     const { signal } = init;
     signal?.throwIfAborted();
     let answer;

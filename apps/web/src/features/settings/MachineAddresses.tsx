@@ -16,7 +16,8 @@ const FIELD_ERRORS: Record<string, MessageKey> = {
   [ADDRESS_INVALID]: "pairing.addressInvalid", [ADDRESS_INSECURE]: "pairing.addressInsecure",
   [ADDRESS_DUPLICATE]: "addresses.duplicate", [ADDRESS_FULL]: "addresses.full", [ADDRESS_LAST]: "addresses.lastOne", [ADDRESS_LOOPBACK]: "addresses.loopback",
   [ADDRESS_TOO_LONG]: "addresses.tooLong", [ADDRESS_NOT_THIS_MACHINE]: "addresses.notThisMachine",
-  "machine-untrusted": "addresses.untrusted", "machine-unencrypted": "addresses.unencrypted",
+  "machine-untrusted": "addresses.untrusted", "machine-uncertified": "addresses.uncertified",
+  "machine-unencrypted": "addresses.unencrypted",
 };
 
 /** What the app's refusal (device-pairing.js: its `code`) is to say, and where: under the field, with the proxy's fix for `host-mismatch`. */

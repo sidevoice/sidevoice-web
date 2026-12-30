@@ -431,7 +431,7 @@ export function machinesView(s) {
 /** A reach that is no machine to talk to. */
 const GONE = ['away', 'offline', 'mismatch'];
 /** What is said when something answered in a machine's place, by its reach. */
-const ANSWERED_INSTEAD = { untrusted: 'pairing.untrusted', unencrypted: 'pairing.unencrypted' };
+const ANSWERED_INSTEAD = { untrusted: 'pairing.untrusted', uncertified: 'addresses.uncertified', unencrypted: 'pairing.unencrypted' };
 /** The machine a reach note speaks of: the call's, else the one of the conversation being looked at, else the only one paired. */
 function notedMachine(s) {
     const pairings = s.pairings || [];
@@ -459,7 +459,11 @@ export function reachNote(s) {
     const mismatch = reachMismatch(s);
     if (mismatch) return say('pairing.hostMismatch', { host: mismatch.signedHost, address: mismatch.usedHost });
     const p = pairings.find(x => x.fp === fp), reach = p?.revoked ? 'revoked' : s.machineLinks?.[fp]?.reach === 'mismatch' ? 'away' : s.machineLinks?.[fp]?.reach;
-    if (ANSWERED_INSTEAD[reach]) return say(ANSWERED_INSTEAD[reach], { host: p?.host ? say('pairing.named', { host: p.host }) : say('pairing.theMachine') });
+    if (ANSWERED_INSTEAD[reach]) {
+        const text = say(ANSWERED_INSTEAD[reach], { host: p?.host ? say('pairing.named', { host: p.host }) : say('pairing.theMachine') });
+        // In some languages it starts with the machine, which without a name is in lower case.
+        return text.charAt(0).toUpperCase() + text.slice(1);
+    }
     return ['revoked', 'offline', 'away'].includes(reach) ? say('session.reach.' + reach + (p?.host ? 'Named' : ''), { host: p?.host }) : '';
 }
 /** Why machine `fp` cannot be reached, said of that machine and never of the call's: a request to a machine that is away is

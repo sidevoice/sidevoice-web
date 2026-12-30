@@ -44,6 +44,7 @@ const FAILURES: Record<string, Failure> = {
   "code-spent": { alert: "expired" },
   // Something answered in the machine's place, or without encryption: nothing was sent to it, and there is no way on from here.
   "machine-untrusted": { alert: "said", key: "pairing.untrusted" },
+  "machine-uncertified": { alert: "said", key: "addresses.uncertified" },
   "machine-unencrypted": { alert: "said", key: "pairing.unencrypted" },
   "code-no-address": { field: "address", key: "pairing.addressNeeded" },
   "code-plaintext": { field: "address", key: "pairing.addressNeeded" },

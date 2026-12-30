@@ -1,10 +1,10 @@
-import { expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import {
   base64ToBytes, bytesToBase64url, machineAddress, candidateBases, decodePairingCode, fingerprintOf, firstProven,
   pairingSummary, proveIdentity, projectPairings, redeemPairingCode, revokedPairing, secureBase, verifyHostBoundSignature, hostMismatchOf, type IdentityProof,
   withPairing, withoutPairing, withLastUrl, NO_WEBCRYPTO, type Pairing,
   listeningPort, privateHost, previewPairingCode, proveNewAddress, withAddressList, withoutAddress, editableAddresses,
-  ADDRESS_DUPLICATE, ADDRESS_FULL, ADDRESS_LAST, ADDRESS_LOOPBACK, ADDRESS_NOT_THIS_MACHINE, ADDRESS_TOO_LONG, withRestoredAddress, publicName, withoutPlainAddresses,
+  ADDRESS_DUPLICATE, ADDRESS_FULL, ADDRESS_LAST, ADDRESS_LOOPBACK, ADDRESS_NOT_THIS_MACHINE, ADDRESS_TOO_LONG, withRestoredAddress, publicName, withoutPlainAddresses, reachableRevokes,
 } from "./device-pairing.js";
 import { PAIRINGS_KEY, pagePairings } from "../host/browser-storage";
 
@@ -678,21 +678,60 @@ test("plain http goes to this computer and nowhere else", () => {
   expect(candidateBases({ fp: "x", urls: ["http://192.168.1.20:8768", "https://nuc.example"], last_url: "http://192.168.1.20:8768" }).map((c) => c.base)).toEqual(["https://nuc.example"]);
 });
 
-test("what was kept with an http address of another computer loses it, and goes when it has no other", () => {
+test("what was kept with an http address of another computer loses it, and is to be paired again when it has no other", () => {
   const kept = (urls: string[], extra: Record<string, unknown> = {}) => ({ fp: urls.join(), urls, device_id: "d", token: "t", ...extra });
   expect(withoutPlainAddresses([
     kept(["http://192.168.1.20:10829"], { insecure: true }),
     kept(["http://127.0.0.1:10829", "http://192.168.1.20:10829", "https://mac.example"], { insecure: true, last_url: "http://192.168.1.20:10829" }),
     kept(["https://mac.example"], { last_url: "https://mac.example" }),
   ])).toEqual([
+    { ...kept(["http://192.168.1.20:10829"]), urls: [], revoked: true },
     { ...kept(["http://127.0.0.1:10829", "http://192.168.1.20:10829", "https://mac.example"]), urls: ["http://127.0.0.1:10829", "https://mac.example"] },
     kept(["https://mac.example"], { last_url: "https://mac.example" }),
   ]);
   expect(withoutPlainAddresses(undefined)).toEqual([]);
+  // There is nobody to tell a removal to at an address nothing goes to.
+  expect(reachableRevokes([kept(["http://192.168.1.20:10829"]), kept(["https://mac.example"])]).map((p) => p.urls)).toEqual([["https://mac.example"]]);
+});
+
+describe("in an app, another machine's loopback address is not this computer", () => {
+  beforeEach(() => { (window as { __sidevoiceHost?: unknown }).__sidevoiceHost = { host: {} }; });
+  afterEach(() => { delete (window as { __sidevoiceHost?: unknown }).__sidevoiceHost; });
+  // As a core lists them: its loopback first, then its own addresses.
+  const LOOPBACK = "http://127.0.0.1:10829", LAN = "https://192.168.1.20:10829";
+
+  test("a code is redeemed at the machine's other addresses, whoever answers at this computer's, and keeps those alone", async () => {
+    const node = await fakeNode("nuc"), asked: string[] = [];
+    const get = network({ [LOOPBACK]: node, [LAN]: node }, asked);
+    const { pairing } = await redeemPairingCode(codeFor(payload(node, { urls: [LOOPBACK, LAN] })), { get, subtle, now: NOW });
+    expect(pairing).toMatchObject({ urls: [LAN], last_url: LAN });
+    expect(asked.filter((line) => line.includes(LOOPBACK))).toEqual([]);
+  });
+
+  test("a code with that address alone gives none; one typed is reached at the port it lists", async () => {
+    const node = await fakeNode("nuc"), code = codeFor(payload(node, { urls: ["http://127.0.0.1:45678"] })), asked: string[] = [];
+    await expect(redeemPairingCode(code, { get: network({}, asked), subtle, now: NOW })).rejects.toMatchObject({ code: "code-no-address" });
+    await expect(redeemPairingCode(code, { address: LOOPBACK, get: network({}, asked), subtle, now: NOW })).rejects.toMatchObject({ code: "address-insecure" });
+    expect(asked).toEqual([]);
+    const { pairing } = await redeemPairingCode(code, { address: "192.168.1.20", get: network({ "https://192.168.1.20:45678": node }), subtle, now: NOW });
+    expect(pairing.urls).toEqual(["https://192.168.1.20:45678"]);
+  });
+
+  test("a machine that is off is not said to be answered for by this computer's own core", async () => {
+    const [nuc, desk] = [await fakeNode("nuc"), await fakeNode("desk")];
+    const redeem = redeemPairingCode(codeFor(payload(nuc, { urls: [LOOPBACK, LAN] })), { get: network({ [LOOPBACK]: desk }), subtle, now: NOW });
+    await expect(redeem).rejects.toMatchObject({ code: "unreachable" });
+  });
+
+  test("what was kept loses it, and with no other address is to be paired again", () => {
+    const kept = (urls: string[]) => ({ fp: "x", urls, last_url: LOOPBACK });
+    expect(withoutPlainAddresses([kept([LOOPBACK, LAN]), kept([LOOPBACK, "http://192.168.1.20:10829"])])).toEqual([{ fp: "x", urls: [LAN] }, { fp: "x", urls: [], revoked: true }]);
+    expect(candidateBases(kept([LOOPBACK, LAN])).map((c) => c.base)).toEqual([LAN]);
+  });
 });
 
 /** An app's way to a machine: an address answers as `bases` says, or fails with the app's code for it. */
-const appNetwork = (bases: Record<string, Node | "machine_untrusted" | "machine_unencrypted">, asked: string[] = []) => {
+const appNetwork = (bases: Record<string, Node | "machine_untrusted" | "machine_uncertified" | "machine_unencrypted">, asked: string[] = []) => {
   const answers = network(Object.fromEntries(Object.entries(bases).filter((entry): entry is [string, Node] => typeof entry[1] !== "string")), asked);
   return (async (url: string, init?: RequestInit) => {
     const code = Object.entries(bases).find(([base, answer]) => typeof answer === "string" && url.startsWith(base + "/"))?.[1];
@@ -701,7 +740,7 @@ const appNetwork = (bases: Record<string, Node | "machine_untrusted" | "machine_
   }) as unknown as typeof fetch;
 };
 
-// A release is blocked by these: somebody in between who drops the encrypted connection and answers in the clear.
+// A release is blocked by these.
 test("whoever answers in the clear in a machine's place gets nothing: not the secret, not a question, whatever the person typed", async () => {
   const node = await fakeNode("nuc"), asked: string[] = [];
   // The real machine's own identity proof, passed along: it does answer correctly over http, at every address there is.
@@ -718,6 +757,8 @@ test("what answered instead of the machine is said, and there is no way on from 
   const redeem = (bases: Parameters<typeof appNetwork>[0]) => redeemPairingCode(code, { get: appNetwork(bases, asked), subtle, now: NOW });
   await expect(redeem({ "https://192.168.1.20:10829": "machine_unencrypted" })).rejects.toMatchObject({ code: "machine-unencrypted" });
   await expect(redeem({ "https://192.168.1.20:10829": "machine_untrusted", "https://10.0.0.5:10829": "machine_unencrypted" })).rejects.toMatchObject({ code: "machine-untrusted" });
+  // A public name in front of the machine whose certificate nobody vouches for is not somebody else answering.
+  await expect(redeemPairingCode(codeFor(payload(node, { urls: ["https://mac.example"] })), { get: appNetwork({ "https://mac.example": "machine_uncertified" }, asked), subtle, now: NOW })).rejects.toMatchObject({ code: "machine-uncertified" });
   // Another Sidevoice machine at the address: it proves itself, and it is not this one.
   await expect(redeem({ "https://192.168.1.20:10829": await fakeNode("other") })).rejects.toMatchObject({ code: "machine-untrusted" });
   expect(asked.filter((line) => line.startsWith("POST"))).toEqual([]);
