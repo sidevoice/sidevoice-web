@@ -649,7 +649,7 @@ test("a provider chosen without its key says so on its key's line (the badge, Co
     fireEvent.click(within(row).getByRole("button", { name: "Connect OpenAI" }));
     const field = within(screen.getByRole("dialog", { name: "Connect OpenAI" })).getByLabelText("API key");
     expect(document.activeElement).toBe(field);
-    expect(field).toHaveAccessibleDescription(/^By pressing Connect, you allow Sidevoice to send your voice straight to OpenAI/);
+    expect(field).toHaveAccessibleDescription(/By pressing Connect, you agree that OpenAI receives your voice and handles it/);
     fireEvent.change(field, { target: { value: "sk-test-1234" } });
     await act(async () => { fireEvent.keyDown(field, { key: "Enter" }); });
     expect(actions.saveProviderKey).toHaveBeenCalledWith("openai", "sk-test-1234");

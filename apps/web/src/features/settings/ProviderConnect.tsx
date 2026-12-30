@@ -1,4 +1,4 @@
-import { createContext, forwardRef, useContext, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { forwardRef, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Alert, Badge, Button, Dialog, Field, IconButton, IconSwap, Input, type InputProps, Link, Row, Text } from "@sidevoice/ui/primitives";
 import { createPortal } from "react-dom";
 import { useRoomStore } from "../../state/room-store";
@@ -66,25 +66,18 @@ export function keyError(t: Translate, error: unknown, name: string, typed = fal
   } });
 }
 
-/** Where the dialog says what the provider will be sent: right under the key, first in its hint and in the text's own ink
- *  (in sight whatever the height left: an error, a phone's keyboard); a line of its own above the buttons; or an inline
- *  Alert there. Open until the owner picks one in the playground (`?notice=`): the pick stays, the context goes. */
-export type NoticePlacement = "hint" | "line" | "alert";
-export const NoticePlacementContext = createContext<NoticePlacement>("hint");
-
-/** What connecting sends to the provider, and that pressing the button (`action`, its words) allows it, by what the
- *  provider does here: the voice (transcription), the replies' text (speech), or both — and both while nothing says which. */
+/** What the provider will receive, and that pressing the button (`action`, its words) accepts it, by what it does
+ *  here: the voice (transcription), the replies' text (speech), or both — and both while nothing says which. */
 function dataNotice(t: Translate, offers: ("stt" | "tts")[], name: string, action: string) {
   const sent = offers.length === 1 ? offers[0] : "both";
   return t(("keys.notice." + sent) as MessageKey, { action, provider: name });
 }
 
-/** Where the key is really kept, then where to get one: two muted lines, after the `notice` where it is said here. */
-function KeyHelp({ provider, name, notice, t }: { provider: string; name: string; notice: ReactNode; t: Translate }) {
+/** Where the key is really kept, then where to get one: two muted lines. */
+function KeyHelp({ provider, name, t }: { provider: string; name: string; t: Translate }) {
   const inApp = useRoomStore((state) => state.facts.inApp);
   const page = KEY_PAGES[provider];
   return <span className="provider-key-help">
-    {notice}
     <Text as="span" className="provider-key-where">{t(inApp ? "keys.where.app" : "keys.where.browser")}</Text>
     {page && <Link className="provider-key-link" href={page} external>{t("keys.getKey", { provider: name })}<ExternalLinkIcon size={14} /></Link>}
   </span>;
@@ -92,10 +85,10 @@ function KeyHelp({ provider, name, notice, t }: { provider: string; name: string
 
 /** The key's box with an eye at its end that shows or hides it, as password fields have: the eye and the struck eye are
  *  one drawing, so only the slash comes and goes (IconSwap fade). Field gives the box its id and what describes it; they
- *  go to the input. */
-const KeyInput = forwardRef<HTMLInputElement, InputProps & { shown: boolean; onReveal: () => void; t: Translate }>(function KeyInput({ shown, onReveal, t, ...input }, ref) {
+ *  go to the input, and what the provider will be sent (`notice`, its id) describes it too. */
+const KeyInput = forwardRef<HTMLInputElement, InputProps & { notice: string; shown: boolean; onReveal: () => void; t: Translate }>(function KeyInput({ notice, shown, onReveal, t, ...input }, ref) {
   return <div className="provider-key-input">
-    <Input ref={ref} {...input} type={shown ? "text" : "password"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+    <Input ref={ref} {...input} aria-describedby={[input["aria-describedby"], notice].filter(Boolean).join(" ")} type={shown ? "text" : "password"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
     <IconButton size="sm" className="provider-key-reveal" label={t(shown ? "keys.hideKey" : "keys.showKey")}
       aria-pressed={shown} onClick={onReveal}><IconSwap motion="fade" show={shown ? "hide" : "show"} faces={{ show: <EyeIcon />, hide: <EyeOffIcon /> }} /></IconButton>
   </div>;
@@ -125,7 +118,6 @@ export function KeyDialog({ provider, name, replacing, onDone, onCancel }: KeyDi
   const field = useRef<HTMLInputElement>(null);
   const titleId = useId();
   const noticeId = useId();
-  const placement = useContext(NoticePlacementContext);
   const catalog = useRoomStore((state) => state.facts.voiceCatalogue.catalogs.find((entry) => entry.id === provider));
   const action = t(replacing ? "keys.replace" : "keys.connect");
   const notice = dataNotice(t, providerOffers(provider, catalog), name, action);
@@ -154,7 +146,7 @@ export function KeyDialog({ provider, name, replacing, onDone, onCancel }: KeyDi
     void submit();
   };
   return createPortal(
-    <Dialog open size="sm" className="provider-key-dialog" titleId={titleId} descriptionId={placement === "hint" ? undefined : noticeId} initialFocus={field}
+    <Dialog open size="sm" className="provider-key-dialog" titleId={titleId} initialFocus={field}
       title={replacing ? t("keys.replaceTitle", { provider: name }) : t("keys.connectNamed", { provider: name })}
       leading={<span className="provider-mark" aria-hidden="true"><ProviderLogo provider={provider} size={18} /></span>}
       onClose={testing ? undefined : onCancel} status={testing ? t("keys.testingWith", { provider: name }) : ""}
@@ -164,12 +156,11 @@ export function KeyDialog({ provider, name, replacing, onDone, onCancel }: KeyDi
       </>}>
       {replacing && <Text className="provider-key-replacing" size="sm">{t("keys.replacing", { last4: replacing })}</Text>}
       <Field label={t("keys.apiKey")} error={error ? <>{error.text}{error.said && <span className="provider-key-detail" translate="no"> {error.said}</span>}</> : undefined} errorDetails={error?.details}
-        hint={<KeyHelp provider={provider} name={name} t={t} notice={placement === "hint" && <Text as="span" tone="default" id={noticeId}>{notice}</Text>} />}>
-        <KeyInput ref={field} shown={shown} onReveal={() => setShown(!shown)} t={t} value={value} readOnly={testing} placeholder={t("keys.placeholder.new")}
+        hint={<KeyHelp provider={provider} name={name} t={t} />}>
+        <KeyInput ref={field} notice={noticeId} shown={shown} onReveal={() => setShown(!shown)} t={t} value={value} readOnly={testing} placeholder={t("keys.placeholder.new")}
           onChange={(event) => { setValue(event.target.value); setError(null); }} onKeyDown={enter} />
       </Field>
-      {placement === "line" && <Text id={noticeId} size="sm" tone="default">{notice}</Text>}
-      {placement === "alert" && <Alert id={noticeId}>{notice}</Alert>}
+      <Alert id={noticeId}>{notice}</Alert>
     </Dialog>, document.body);
 }
 

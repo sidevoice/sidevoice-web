@@ -6,7 +6,6 @@ import { createOnboardingRepository, emptyOnboardingRecord } from "../services/o
 import { createPlaygroundMock, installPlaygroundLogs, type HostKind, type PlaygroundMock } from "./mock-room";
 import { standCamera } from "./stand-in-camera";
 import { DevPanel } from "./DevPanel";
-import { NoticePlacementContext, type NoticePlacement } from "../features/settings/ProviderConnect";
 import { openSettings } from "../features/settings/open-settings";
 
 /* The playground's page: the real app (App, without its runtime) on the mock's room, and the dev panel floating over it.
@@ -40,11 +39,7 @@ function memoryRepository(setup: boolean) {
   return createOnboardingRepository({ getItem: (key) => memory.get(key) ?? null, setItem: (key, value) => void memory.set(key, value) });
 }
 
-/** The provider notice's placement as the address names it, else the recommended one. */
-export const readNotice = (asked: string | null): NoticePlacement => asked === "line" || asked === "alert" ? asked : "hint";
-
-export function Playground({ mock, setup = false, panel = true, notice: asked = "hint", providers = false }: { mock: PlaygroundMock; setup?: boolean; panel?: boolean; notice?: NoticePlacement; providers?: boolean }) {
-  const [notice, setNotice] = useState(asked);
+export function Playground({ mock, setup = false, panel = true, providers = false }: { mock: PlaygroundMock; setup?: boolean; panel?: boolean; providers?: boolean }) {
   const [repository] = useState(() => memoryRepository(setup));
   useEffect(() => mock.bind(document), [mock]);
   useEffect(() => {
@@ -52,9 +47,9 @@ export function Playground({ mock, setup = false, panel = true, notice: asked = 
     void mock.actions.saveProviderKey("elevenlabs", null).then(() => openSettings({ section: "providers" }, mock.store));
   }, [mock, providers]);
   return (
-    <NoticePlacementContext.Provider value={notice}>
+    <>
       <App store={mock.store} runtime={false} onboarding={{ repository }} />
-      {panel && <DevPanel mock={mock} setup={setup} notice={notice} onNotice={setNotice} />}
-    </NoticePlacementContext.Provider>
+      {panel && <DevPanel mock={mock} setup={setup} />}
+    </>
   );
 }

@@ -16,15 +16,14 @@ import { startMotion } from "../lib/motion";
 import { startTextScale } from "../lib/text-scale";
 import { startNativeMenuGuard } from "../lib/native-menu";
 import { applyViewport, host } from "../host";
-import { Playground, preparePlayground, readNotice } from "./Playground";
+import { Playground, preparePlayground } from "./Playground";
 import { readPrefs, writePrefs } from "./DevPanel";
 import { setUiLanguage } from "../i18n/translator";
 
 /* The playground (playground.html, `npm run playground:build`): the real app, interactive, on a mock room — no room, no
  * core, no provider. Built as a static bundle of its own (vite.playground.config.ts) to be served by any static server.
  * `?host=browser|app` says whose page it is (the panel keeps the choice); `?setup=1` opens the first-run setup;
- * `?lang=es` the interface's language; `?notice=hint|line|alert` where connecting a provider says what it is sent, and
- * `?open=providers` opens Settings › Providers with nothing connected. */
+ * `?lang=es` is the interface's language; `?open=providers` opens Settings › Providers with nothing connected. */
 
 const params = new URLSearchParams(location.search);
 const prefs = readPrefs();
@@ -45,4 +44,4 @@ const { mock } = preparePlayground(kind, prefs.camera);
 applyViewport(document, host().identity.build !== null);
 const language = params.get("lang");
 if (language) { setUiLanguage(language); mock.store.patch({ uiLanguage: language }); }
-createRoot(document.getElementById("root")!).render(<Playground mock={mock} setup={params.has("setup")} notice={readNotice(params.get("notice"))} providers={params.get("open") === "providers"} />);
+createRoot(document.getElementById("root")!).render(<Playground mock={mock} setup={params.has("setup")} providers={params.get("open") === "providers"} />);

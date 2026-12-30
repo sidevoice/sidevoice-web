@@ -459,7 +459,7 @@ for (const tried of [false, true]) {
     // Its key is given in the same dialog as in Settings, which says what the provider will be sent.
     fireEvent.click(wizard().getByRole("button", { name: "Connect OpenAI" }));
     const dialog = within(screen.getByRole("dialog", { name: "Connect OpenAI" }));
-    expect(dialog.getByLabelText("API key")).toHaveAccessibleDescription(/^By pressing Connect, you allow Sidevoice to send your voice straight to OpenAI/);
+    expect(dialog.getByLabelText("API key")).toHaveAccessibleDescription(/By pressing Connect, you agree that OpenAI receives your voice and handles it/);
     fireEvent.click(dialog.getByRole("button", { name: "Cancel" }));
     // Neither Continue nor Continue without trying: the try waits, saying why, and the quiet way out is the skip.
     expect(document.getElementById("wizard-stage-action")).toBeNull();
