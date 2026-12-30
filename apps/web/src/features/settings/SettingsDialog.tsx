@@ -95,8 +95,8 @@ function GeneralSettings({ t }: { t: Translate }) {
       </Row>
     </Group>
     <Group>
-      <ListRow as="a" external href={sitePage("privacy", uiLanguage())} title={t("settings.general.privacy")} />
-      <ListRow as="a" external href={sitePage("support", uiLanguage())} title={t("settings.general.support")} />
+      <ListRow as="a" external className="settings-site-link" href={sitePage("privacy", uiLanguage())} title={t("settings.general.privacy")} />
+      <ListRow as="a" external className="settings-site-link" href={sitePage("support", uiLanguage())} title={t("settings.general.support")} />
     </Group>
   </Section>;
 }

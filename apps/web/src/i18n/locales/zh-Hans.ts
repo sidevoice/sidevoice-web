@@ -475,7 +475,7 @@ export const messages: Messages = {
   "settings.general.languageHint": "页面文字的语言。语音和转写有各自的语言设置，位于“语音”中。",
   "settings.general.languageAuto": "自动（此设备的语言）",
   "settings.general.privacy": "隐私政策",
-  "settings.general.support": "支持",
+  "settings.general.support": "技术支持",
   "settings.general.device": "此设备",
   "settings.general.deviceHint": "设置只保存在此设备上：其他任何地方都没有副本，每台设备各有一份。",
   "settings.general.reset": "重置此设备上的所有设置",
