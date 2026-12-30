@@ -124,16 +124,16 @@ test("the key's dialog says what the provider will be sent and that its button a
     fireEvent.click(screen.getByRole("button", { name: "Connect " + name }));
     const dialog = screen.getByRole("dialog", { name: "Connect " + name });
     const button = within(dialog).getByRole("button", { name: "Connect" });
-    expect(within(dialog).getByLabelText("API key")).toHaveAccessibleDescription(/By pressing Connect, you agree that/);
+    expect(within(dialog).getByLabelText("API key")).toHaveAccessibleDescription(/By pressing Connect, you agree to/);
     const notice = document.getElementById(button.getAttribute("aria-describedby")!)!.textContent;
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
     return notice;
   };
-  expect(said("OpenAI")).toBe("By pressing Connect, you agree that OpenAI receives your voice and handles it under its own privacy policy. It will only receive it when you use its models.");
-  expect(said("Speaks")).toBe("By pressing Connect, you agree that Speaks receives the text of the replies and handles it under its own privacy policy. It will only receive it when you use its models.");
-  expect(said("ElevenLabs")).toBe("By pressing Connect, you agree that ElevenLabs receives your voice and the text of the replies, and handles them under its own privacy policy. It will only receive them when you use its models.");
+  expect(said("OpenAI")).toBe("By pressing Connect, you agree to OpenAI receiving your voice and handling it under its own privacy policy. It will only receive it when you use its models.");
+  expect(said("Speaks")).toBe("By pressing Connect, you agree to Speaks receiving the text of the replies and handling it under its own privacy policy. It will only receive it when you use its models.");
+  expect(said("ElevenLabs")).toBe("By pressing Connect, you agree to ElevenLabs receiving your voice and the text of the replies, and handling them under its own privacy policy. It will only receive them when you use its models.");
   // Nothing says what it does: both are named, never less than what may be sent.
-  expect(said("Silent")).toContain("Silent receives your voice and the text of the replies");
+  expect(said("Silent")).toContain("Silent receiving your voice and the text of the replies");
 });
 
 test("while the key is tested nothing closes the dialog and it says so; a provider that can't be reached saves nothing and says to try again", async () => {
