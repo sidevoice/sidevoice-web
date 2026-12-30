@@ -68,3 +68,34 @@ test("with no insets nothing moves", async ({ page }) => {
   expect(box.x).toBe(0);
   expect(box.width).toBe(1280);
 });
+
+/* A tablet has the desktop layout (no header) under a status bar: what stands at the top of each plane starts below it. */
+test.describe("a tablet", () => {
+  const TABLET = { top: 32, bottom: 20, left: 0, right: 0 };
+  test.use({ viewport: { width: 1158, height: 756 }, hasTouch: true, isMobile: true });
+
+  const top = async (locator) => { await expect(locator).toBeVisible(); return (await locator.boundingBox()).y; };
+
+  test("the room's planes and Settings start below the status bar, by its height", async ({ page }) => {
+    await installHarness(page);
+    await page.goto("/voice/");
+    await page.waitForFunction(() => !!window.sidevoiceActions);
+    await page.locator("#transcript-toggle").click();
+    const parts = [".sidebar-toggle", ".transcript-heading", ".call-column"].map((part) => page.locator(part));
+    const before = await Promise.all(parts.map(top));
+    await inset(page, TABLET);
+    for (const [index, part] of parts.entries()) expect(await top(part)).toBeCloseTo(before[index] + TABLET.top, 0);
+
+    await page.locator("#conversations .sidebar-settings").click();
+    expect(await top(page.locator("#settings-close"))).toBeGreaterThanOrEqual(TABLET.top);
+  });
+
+  test("the first-run setup starts below the status bar and ends above the home indicator", async ({ page }) => {
+    await installHarness(page, { onboarding: null });
+    await page.goto("/voice/");
+    await inset(page, TABLET);
+    const box = await page.locator("#wizard").boundingBox();
+    expect(box.y).toBeGreaterThanOrEqual(TABLET.top);
+    expect(box.y + box.height).toBeLessThanOrEqual(756 - TABLET.bottom);
+  });
+});

@@ -26,6 +26,10 @@
 @keyframes settings-pane-out { to { opacity: 0; } }
 @keyframes settings-pane-fade-in { from { opacity: 0; } }
 @keyframes settings-pane-slide-in { from { translate: 0 calc(8px * var(--pane-way, 1)); } }
+/* The page reaches the screen's top edge: its head starts below it (a tablet's status bar), and what is under it follows. A phone's is below. */
+@media (min-width: 768px) {
+  .ui-dialog.settings-page[data-layout] .ui-dialog-head { min-height: calc(var(--sv-header-height) + var(--sv-inset-top)); padding-top: calc(var(--sv-space-3) + var(--sv-inset-top)); }
+}
 .settings-build { font-size: var(--sv-font-sm); }
 /* The build of a nightly is a Pressable (the way into Developer options): it looks as the text did, with no pointer of a
  * button's. */
