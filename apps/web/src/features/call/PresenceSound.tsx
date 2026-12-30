@@ -1,8 +1,10 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { host, onHostMember } from "../../host";
+import type { CueWhen } from "../../host/types";
 import { useRoomStore } from "../../state/room-store";
 import { readCallPreferences, subscribeCallPreferences, type PresenceSound as PresenceChoice } from "../../services/call-preferences";
-import { playThinkingSound, thinkingSoundHeldForLock, type ThinkingSoundLoop } from "../../services/thinking-sound";
+import { playThinkingSound, type ThinkingSoundLoop } from "../../services/thinking-sound";
+import { thinkingSound, thinkingSoundGain, thinkingSoundIntervalScale } from "../../services/thinking-sounds";
 import { selectInCall, useStageConversation } from "./stage-view";
 
 /* While the agent works on your turn in a call, a soft sound says so: for a call that goes on with the screen off — a
@@ -10,9 +12,11 @@ import { selectInCall, useStageConversation } from "./stage-view";
  * the screen is off, or always), which sound, how loud and how often. Who decides when it plays is here; the sound itself is the
  * player's (services/thinking-sound.ts).
  *
- * "Only with the screen off" where the app plays the cue itself and holds it for the lock (iOS): the page may be suspended
- * once the screen locks, and could not start it then. So the page holds the app's cue for as long as the agent works, locked
- * or not, with `whileLocked`, and the app plays it only while the screen is locked, starting and stopping by itself. */
+ * An app that plays the sound itself (`host.cue`, iOS) also decides when: the page may be frozen once the screen is off, and
+ * could neither start nor stop it then. It gets the person's settings, and the page plays nothing. */
+
+/** The settings' words for when, as the app takes them. */
+const WHEN: Record<PresenceChoice, CueWhen> = { off: "never", hidden: "screen-off", always: "always" };
 
 /** Whether the sound plays: in a call, while its agent works, as the person chose (`hidden`: only while the screen is off,
  *  as `useScreenOff` reads it). */
@@ -75,15 +79,21 @@ export function PresenceSound() {
   const working = useStageConversation().mood === "working";
   const [prefs, setPrefs] = useState(readCallPreferences);
   useEffect(() => subscribeCallPreferences(() => setPrefs(readCallPreferences())), []);
-  // Read as it draws, and drawn again when the app's cue is offered: the phone app offers it once it has answered whether the
-  // phone has a player, which may be after a working call is back. Then the sound is handed over: the page's own copy fades
-  // out and the app's cue is held for the lock (the effect below, by `whileLocked`). Only the phone app grows a cue: the
+  // Read as it draws, and drawn again when it is offered: the phone app offers it once it has answered whether the phone has a
+  // player, which may be after a working call is back; the page's own copy ends then. Only the phone app grows a cue: the
   // desktop app (its call controls) and a browser are not watched.
   const [, cueOffered] = useReducer((count: number) => count + 1, 0);
   useEffect(() => (host().callControls ? undefined : onHostMember("cue", cueOffered)), []);
-  const whileLocked = prefs.presence === "hidden" && thinkingSoundHeldForLock();
-  const screenOff = useScreenOff(inCall && working && prefs.presence === "hidden" && !whileLocked);
-  const plays = whileLocked ? inCall && working : breathPlays({ inCall, working, presence: prefs.presence, screenOff });
+  const { cue } = host();
+  const { presence, sound, soundGainDb, soundIntervalScale } = prefs;
+  useEffect(() => {
+    cue?.rule({
+      when: WHEN[presence], sound: thinkingSound(sound).id, gainDb: thinkingSoundGain(soundGainDb), intervalScale: thinkingSoundIntervalScale(soundIntervalScale),
+    });
+  }, [cue, presence, sound, soundGainDb, soundIntervalScale]);
+  const pageWorking = inCall && working && !cue;
+  const screenOff = useScreenOff(pageWorking && presence === "hidden");
+  const plays = breathPlays({ inCall, working: pageWorking, presence, screenOff });
   const loop = useRef<ThinkingSoundLoop | null>(null);
   const gainDb = useRef(prefs.soundGainDb);
   const intervalScale = useRef(prefs.soundIntervalScale);
@@ -91,8 +101,7 @@ export function PresenceSound() {
   // volume and frequency set.
   useEffect(() => { gainDb.current = prefs.soundGainDb; loop.current?.setGain(prefs.soundGainDb); }, [prefs.soundGainDb]);
   useEffect(() => { intervalScale.current = prefs.soundIntervalScale; loop.current?.setIntervalScale(prefs.soundIntervalScale); }, [prefs.soundIntervalScale]);
-  // What played last, still fading out: the next starts once it has faded, never over it (the page's copy handing over to
-  // the app's cue mid-pulse).
+  // What played last, still fading out: the next starts once it has faded, never over it.
   const fading = useRef<Promise<void> | null>(null);
   useEffect(() => {
     if (!plays) return;
@@ -100,7 +109,7 @@ export function PresenceSound() {
     let gone = false;
     const start = () => {
       if (gone) return;
-      playing = playThinkingSound({ sound: prefs.sound, gainDb: gainDb.current, intervalScale: intervalScale.current, ...(whileLocked ? { whileLocked } : {}) });
+      playing = playThinkingSound({ sound: prefs.sound, gainDb: gainDb.current, intervalScale: intervalScale.current });
       loop.current = playing;
     };
     const before = fading.current;
@@ -114,6 +123,6 @@ export function PresenceSound() {
       fading.current = faded;
       void faded.then(() => { if (fading.current === faded) fading.current = null; });
     };
-  }, [plays, prefs.sound, whileLocked]);
+  }, [plays, prefs.sound]);
   return null;
 }

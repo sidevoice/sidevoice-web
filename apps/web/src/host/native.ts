@@ -145,7 +145,7 @@ export function nativeHost(): NativeHost {
     textScale: member<TextScaleBridge>(app, "textScale", ["get"]),
     callControls: member<CallControlsBridge>(app, "callControls", ["settings", "setAlwaysShown"]),
     callSurface: member<CallSurfaceBridge>(app, "callSurface", ["active", "still", "forget"]),
-    cue: member<CueBridge>(app, "cue", ["start", "stop"]),
+    cue: member<CueBridge>(app, "cue", ["rule"]),
     audioRoute: member<AudioRouteBridge>(app, "audioRoute", ["open", "current", "subscribe"]),
     screen: member<ScreenBridge>(app, "screen", ["locked"]),
     crashReports: member<CrashReportsBridge>(app, "crashReports", ["get", "set"]),

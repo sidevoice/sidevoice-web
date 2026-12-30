@@ -194,7 +194,7 @@ describe("the members an app calls through", () => {
       muteShortcut: { get: async () => ({}) },
       callControls: { settings: async () => ({}) },
       callSurface: { active: () => true },
-      cue: { start() {} },
+      cue: { start() {}, stop() {} },
       audioRoute: { open: async () => {}, current: async () => null },
       screen: {},
       updater: { cancel: async () => {} },
@@ -219,7 +219,7 @@ describe("the members an app calls through", () => {
     const callControls = { settings: async () => ({}), setAlwaysShown: async () => ({}) };
     const updater = { status: async () => ({}), cancel: async () => {} };
     const callSurface = { active: () => true, still() {}, forget() {} };
-    const cue = { start() {}, stop() {} };
+    const cue = { rule() {} };
     const audioRoute = { open: async () => {}, current: async () => null, subscribe: () => () => {} };
     const screen = { locked: async () => false };
     const crashReports = { get: async () => "auto", set: async () => {}, subscribe: () => () => {} };

@@ -515,27 +515,17 @@ export interface AudioRouteBridge {
   subscribe(listener: (name: string | null) => void): () => void;
 }
 
-/** The app's own sound for the cues the page decides on (`host.cue`): the page says when, the app plays it through the
- *  audio session its call already owns, where a webview's Web Audio is not sure to come out (a phone's native call session,
- *  sidevoice-web#439). `thinking` is the sound that says the agent works. `start` and `stop` are idempotent. An app
- *  without it leaves the page to play the cue in its own Web Audio. */
-export type CueName = "thinking";
-/** Which thinking sound a start plays, how loud and how often (services/thinking-sounds.ts): `sound`, an id of the manifest
- *  the app bundles with the web; `gainDb`, the person's offset from its level; `intervalScale`, the person's frequency, a
- *  factor from 0.5 to 3 on the silence after each play (drawn in the sound's `interval`; 1: its own cadence). Without them,
- *  the default sound at its level and cadence; an app before the frequency plays the sound's own cadence. `whileLocked`:
- *  the app holds the cue and plays it only while the screen is locked, starting and stopping it itself at lock and unlock
- *  (a page may be suspended once the screen locks, and could not start it then); none, it plays at once. */
-export interface CueOptions { sound?: string; gainDb?: number; intervalScale?: number; whileLocked?: boolean }
+/** When the thinking sound is heard: never, only while the screen is off, or whenever the agent works. */
+export type CueWhen = "never" | "screen-off" | "always";
+/** The thinking sound played by the app (`host.cue`), which also decides when it is heard: a phone freezes the page soon after
+ *  its screen goes off, and the sound is for then; and its call session owns the audio, which a webview's Web Audio is not sure
+ *  to come out through (sidevoice-web#439). The page hands over the person's settings and nothing else. An app without it
+ *  leaves the sound, and when it plays, to the page. */
 export interface CueBridge {
-  /** A start while the cue plays changes nothing with the same options, and plays the new ones instead with others. */
-  start(cue: CueName, options?: CueOptions): void;
-  stop(cue: CueName): void;
-  /** The options `start` honours, by name (`sound`, `gainDb`, `intervalScale`, `whileLocked`). An app before them has
-   *  none: its start plays a sound of its own, whatever is asked, and the page plays the chosen one itself instead. The
-   *  frequency is sent whether or not it is listed: an app before it plays the sound's own cadence, which the page has
-   *  nothing better than. `whileLocked` is sent only to an app that lists it: one before it would play at once. */
-  readonly options?: readonly string[];
+  /** The person's settings, whole, each time they change; they hold until the next. `sound` is an id of the manifest the app
+   *  bundles with the web (services/thinking-sounds.ts), `gainDb` the person's offset from its level, `intervalScale` the
+   *  person's frequency (a factor from 0.5 to 3 on the silence after each play). */
+  rule(rule: { when: CueWhen; sound: string; gainDb: number; intervalScale: number }): void;
 }
 
 /** What the app says of the person's screen (`host.screen`), where the system tells it: whether it is locked now. A page
