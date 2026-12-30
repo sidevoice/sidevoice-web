@@ -111,7 +111,11 @@ test("another conversation is not shown the pill of the one before, in the trans
   await inTheTranscript(page, "listening");
   await expect(page.locator(".stage-captions .turn-pill")).toHaveCount(1);
   const left = await page.evaluate(async (copies) => {
-    [...document.querySelectorAll("#participants button")].find((button) => button.textContent.includes("project-4")).click();
+    // The harness's room answers that the call has no conversation, so the call asks for this one again: until it is told, every
+    // row waits (disabled), and a press then does nothing. Pressed in the same task as the row is seen to take it.
+    const row = () => [...document.querySelectorAll("#participants button")].find((button) => button.textContent.includes("project-4"));
+    while (row().disabled) await new Promise(requestAnimationFrame);
+    row().click();
     const seen = [];
     for (let i = 0; i < 12; i += 1) { await new Promise(requestAnimationFrame); seen.push(document.querySelectorAll(copies).length); }
     return seen;
