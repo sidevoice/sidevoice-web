@@ -4,13 +4,13 @@ import { StopIcon, TryIcon } from "@sidevoice/ui/icons";
 import type { MessageKey, Translate } from "../../i18n/translator";
 import { uiLocale } from "../../i18n/locale";
 import { THINKING_SOUNDS, THINKING_SOUND_GAIN, THINKING_SOUND_INTERVAL_SCALES, scaledInterval, thinkingSound, thinkingSoundIntervalScale } from "../../services/thinking-sounds";
-import { previewThinkingSound, type ThinkingSoundLoop } from "../../services/thinking-sound";
+import { playThinkingSound, type ThinkingSoundLoop } from "../../services/thinking-sound";
 
 /* Settings → Call, under the thinking sound's when: which sound, how loud, how often, and a try of it. Off ("No"), the rows
  * stay in view, disabled. The volume is an offset from the sound's own level (0 dB: as it is), and the frequency a factor on
  * the sound's own gaps between plays (1: its own cadence), read as the gaps it makes for the sound chosen ("every 7–10 s");
  * each with ↺ to bring it back, as a shortcut's default is brought back. The try plays the sound for about TRY_SECONDS at
- * the volume and frequency set, in this page (services/thinking-sound.ts `previewThinkingSound`): another sound starts it
+ * the volume and frequency set, in this page (services/thinking-sound.ts `playThinkingSound`): another sound starts it
  * again from the beginning, another volume or frequency applies at once, and the sound turned off, the section left or
  * Settings closed stop it.
  *
@@ -83,7 +83,7 @@ export interface ThinkingSoundRowsProps {
   /** The catalogue's comparison only (see FrequencyControl). */
   frequencyControl?: FrequencyControl;
   /** What plays the try: the page's own player; the catalogue passes a silent one. */
-  preview?: typeof previewThinkingSound;
+  preview?: typeof playThinkingSound;
 }
 
 export function ThinkingSoundRows({ t, sound, gainDb, intervalScale, disabled, active, onChange, frequencyControl = "slider", preview }: ThinkingSoundRowsProps) {
@@ -114,11 +114,11 @@ export function ThinkingSoundRows({ t, sound, gainDb, intervalScale, disabled, a
         : <Select id="thinking-sound-frequency" value={String(scale)} disabled={disabled} onValueChange={(next) => onChange({ soundIntervalScale: Number(next) })}
           options={[...SCALES].reverse().map((each) => ({ value: String(each), label: frequencyText(t, sound, each) }))} />}
     </Row>
-    <ThinkingSoundTry t={t} sound={sound} gainDb={gainDb} intervalScale={scale} disabled={disabled} active={active} preview={preview ?? previewThinkingSound} />
+    <ThinkingSoundTry t={t} sound={sound} gainDb={gainDb} intervalScale={scale} disabled={disabled} active={active} preview={preview ?? playThinkingSound} />
   </>;
 }
 
-type TryProps = Pick<ThinkingSoundRowsProps, "t" | "sound" | "gainDb" | "intervalScale" | "disabled" | "active"> & { preview: typeof previewThinkingSound };
+type TryProps = Pick<ThinkingSoundRowsProps, "t" | "sound" | "gainDb" | "intervalScale" | "disabled" | "active"> & { preview: typeof playThinkingSound };
 
 function ThinkingSoundTry({ t, sound, gainDb, intervalScale, disabled, active, preview }: TryProps) {
   // When the try that plays began, and how far it has got; null while none plays.

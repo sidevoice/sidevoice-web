@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, onTestFinished, test, vi } from "vitest";
-import { playThinkingSound, previewThinkingSound, primeThinkingSound, resetThinkingSoundForTests, thinkingSoundHeldForLock } from "./thinking-sound";
+import { playThinkingSound, primeThinkingSound, resetThinkingSoundForTests } from "./thinking-sound";
 import { DEFAULT_THINKING_SOUND, THINKING_SOUNDS, thinkingSound } from "./thinking-sounds";
 import { DEFAULT_CALL_PREFERENCES } from "./call-preferences";
 
@@ -114,8 +114,8 @@ test("without a tap (an app's webview) the context is made when the sound first 
 test("a page without Web Audio plays nothing and does not fail", () => {
   vi.stubGlobal("AudioContext", undefined);
   primeThinkingSound();
-  expect(() => playThinkingSound(SOFT).stop()).not.toThrow();
-  expect(() => previewThinkingSound(SOFT).setGain(3)).not.toThrow();
+  const loop = playThinkingSound(SOFT);
+  expect(() => { loop.setGain(3); loop.stop(); }).not.toThrow();
 });
 
 test("the chosen sound plays now, then again a gap in its interval after each play ends, one play ahead on the clock", async () => {
@@ -241,84 +241,23 @@ test("a sound is fetched and decoded once for the page; one this build no longer
   expect(THINKING_SOUNDS[0].id).toBe(DEFAULT_THINKING_SOUND);
 });
 
-test("the try plays in the page, even where the app plays the call's cue", async () => {
-  const cue = { start: vi.fn(), stop: vi.fn(), options: ["sound", "gainDb"] };
-  withCue(cue);
-  const preview = previewThinkingSound({ sound: "single-beat", gainDb: 2 });
+test("where the app plays the call's sound, joining begins no audio in the page; Settings' Try is still the page's", async () => {
+  Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { cue: { rule: vi.fn() } } } });
+  onTestFinished(() => { Reflect.deleteProperty(window, "__sidevoiceHost"); });
+  primeThinkingSound();
+  expect(FakeContext.made).toHaveLength(0);
+  const tried = playThinkingSound({ sound: "single-beat", gainDb: 2 });
   await vi.advanceTimersByTimeAsync(0);
-  expect(cue.start).not.toHaveBeenCalled();
   expect(fetched).toEqual(["single-beat.m4a"]);
   expect(FakeContext.made[0].sources).toHaveLength(2);
-  preview.stop();
+  tried.stop();
 });
 
-/* An app that plays the cue itself (host.cue) is asked to, with the sound, the offset and the frequency, and the page makes no Web Audio
- * of its own; an app before the sounds (whose start takes no options) would play its own sound, so the page plays it. */
-function withCue(cue: unknown) {
-  Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { cue } } });
-  onTestFinished(() => { Reflect.deleteProperty(window, "__sidevoiceHost"); });
-}
-
-test("an app that takes the sound plays the chosen one at the offset, once, and the page makes no context", () => {
-  const cue = { start: vi.fn(), stop: vi.fn(), options: ["sound", "gainDb"] };
-  withCue(cue);
-  primeThinkingSound();
-  const loop = playThinkingSound({ sound: "deep-heartbeat", gainDb: -4 });
-  expect(cue.start).toHaveBeenCalledWith("thinking", { sound: "deep-heartbeat", gainDb: -4, intervalScale: 1 });
-  loop.setGain(-4);
-  expect(cue.start).toHaveBeenCalledTimes(1);
-  loop.setGain(2);
-  expect(cue.start).toHaveBeenLastCalledWith("thinking", { sound: "deep-heartbeat", gainDb: 2, intervalScale: 1 });
-  loop.stop(); loop.stop();
-  expect(cue.stop).toHaveBeenCalledTimes(1);
-  expect(cue.stop).toHaveBeenCalledWith("thinking");
-  expect(FakeContext.made).toHaveLength(0);
-  // A sound it would not know is asked for as the default; an offset or a frequency out of range, as the nearest.
-  playThinkingSound({ sound: "a-sound-from-before", gainDb: 50, intervalScale: 9 }).stop();
-  expect(cue.start).toHaveBeenLastCalledWith("thinking", { sound: DEFAULT_THINKING_SOUND, gainDb: 10, intervalScale: 3 });
-});
-
-test("an app whose cue takes no options (before the sounds): the page plays the chosen sound, and priming begins its audio", async () => {
-  const cue = { start: vi.fn(), stop: vi.fn() };
-  withCue(cue);
-  primeThinkingSound();
-  expect(FakeContext.made).toHaveLength(1);
-  const loop = playThinkingSound({ sound: "slow-breath", gainDb: 0 });
-  await vi.advanceTimersByTimeAsync(0);
-  expect(cue.start).not.toHaveBeenCalled();
-  expect(fetched).toEqual(["slow-breath.m4a"]);
-  loop.stop();
-  // Nor one that takes the sound and not the offset: what it played would not be what the person set.
-  withCue({ start: vi.fn(), stop: vi.fn(), options: ["sound"] });
-  playThinkingSound(SOFT).stop();
-  expect(FakeContext.made[0].sources.length).toBeGreaterThan(0);
-});
-
-test("an app cue that throws on start breaks nothing, and is still told to stop", () => {
-  const cue = { start: () => { throw new Error("no audio"); }, stop: vi.fn(), options: ["sound", "gainDb"] };
-  withCue(cue);
-  expect(() => playThinkingSound(SOFT).stop()).not.toThrow();
-  expect(cue.stop).toHaveBeenCalledWith("thinking");
-  expect(FakeContext.made).toHaveLength(0);
-});
-
-test("an app without the cue's functions leaves the sound to the page's Web Audio", async () => {
-  withCue({ start: vi.fn(), options: ["sound", "gainDb"] });
-  const loop = playThinkingSound(SOFT);
-  expect(FakeContext.made).toHaveLength(1);
-  loop.stop();
-  await vi.advanceTimersByTimeAsync(1000);
-});
-
-test("by default the sound plays at its own level, in the page and in the app: the file's level is the default's", async () => {
+test("by default the sound plays at its own level: the file's level is the default's", async () => {
   const loop = playThinkingSound({ sound: DEFAULT_CALL_PREFERENCES.sound, gainDb: DEFAULT_CALL_PREFERENCES.soundGainDb });
   await vi.advanceTimersByTimeAsync(0);
   expect(FakeContext.made[0].gains[0].gain.value).toBe(1);
   loop.stop();
-  const cue = { start: vi.fn(), stop: vi.fn(), options: ["sound", "gainDb"] };
-  withCue(cue);
-  playThinkingSound({ sound: DEFAULT_CALL_PREFERENCES.sound, gainDb: DEFAULT_CALL_PREFERENCES.soundGainDb }).stop();
-  expect(cue.start).toHaveBeenCalledWith("thinking", { sound: "soft-heartbeat", gainDb: 0, intervalScale: 1 });
 });
 
 test("the frequency stretches or shortens the gaps the page plays at; none is the sound's own cadence", async () => {
@@ -329,7 +268,7 @@ test("the frequency stretches or shortens the gaps the page plays at; none is th
   expect(starts()).toEqual([0, 0.6 + 2 * min]);
   twice.stop();
   resetThinkingSoundForTests();
-  const half = previewThinkingSound({ ...SOFT, intervalScale: 0.5 }, () => 1);
+  const half = playThinkingSound({ ...SOFT, intervalScale: 0.5 }, () => 1);
   await vi.advanceTimersByTimeAsync(0);
   expect(starts()).toEqual([0, 0.6 + 0.5 * max]);
   half.stop();
@@ -364,56 +303,6 @@ test("another frequency moves the play waiting on the clock, from the end of the
   expect(context.sources.map((source) => source.stops.length)).toEqual([1, 1, 1, 1, 1]);
   await vi.advanceTimersByTimeAsync(60_000);
   expect(starts()).toHaveLength(5);
-});
-
-test("an app's cue is asked for the frequency on every start, and asked again when it changes while the cue plays", () => {
-  const cue = { start: vi.fn(), stop: vi.fn(), options: ["sound", "gainDb", "intervalScale"] };
-  withCue(cue);
-  const loop = playThinkingSound({ sound: "deep-heartbeat", gainDb: -4, intervalScale: 2 });
-  expect(cue.start).toHaveBeenCalledWith("thinking", { sound: "deep-heartbeat", gainDb: -4, intervalScale: 2 });
-  loop.setIntervalScale(0.5);
-  expect(cue.start).toHaveBeenLastCalledWith("thinking", { sound: "deep-heartbeat", gainDb: -4, intervalScale: 0.5 });
-  // The same frequency again asks nothing; a volume change keeps the frequency set.
-  loop.setIntervalScale(0.5);
-  expect(cue.start).toHaveBeenCalledTimes(2);
-  loop.setGain(1);
-  expect(cue.start).toHaveBeenLastCalledWith("thinking", { sound: "deep-heartbeat", gainDb: 1, intervalScale: 0.5 });
-  loop.stop();
-  loop.setIntervalScale(1);
-  expect(cue.start).toHaveBeenCalledTimes(3);
-  expect(FakeContext.made).toHaveLength(0);
-});
-
-test("an app before the frequency (its options do not list it) is still asked with it, and still plays the cue, not the page", () => {
-  const cue = { start: vi.fn(), stop: vi.fn(), options: ["sound", "gainDb"] };
-  withCue(cue);
-  const loop = playThinkingSound({ sound: "single-beat", gainDb: 0, intervalScale: 1.5 });
-  expect(cue.start).toHaveBeenCalledWith("thinking", { sound: "single-beat", gainDb: 0, intervalScale: 1.5 });
-  loop.setIntervalScale(0.75);
-  expect(cue.start).toHaveBeenLastCalledWith("thinking", { sound: "single-beat", gainDb: 0, intervalScale: 0.75 });
-  loop.stop();
-  expect(FakeContext.made).toHaveLength(0);
-});
-
-test("whileLocked goes only to an app that holds the cue for the lock; one before it, or the page, is never asked to wait", async () => {
-  expect(thinkingSoundHeldForLock()).toBe(false);
-  const holds = { start: vi.fn(), stop: vi.fn(), options: ["sound", "gainDb", "intervalScale", "whileLocked"] };
-  withCue(holds);
-  expect(thinkingSoundHeldForLock()).toBe(true);
-  const held = playThinkingSound({ ...SOFT, whileLocked: true });
-  expect(holds.start).toHaveBeenLastCalledWith("thinking", { sound: "soft-heartbeat", gainDb: 0, intervalScale: 1, whileLocked: true });
-  held.setGain(-2);
-  expect(holds.start).toHaveBeenLastCalledWith("thinking", { sound: "soft-heartbeat", gainDb: -2, intervalScale: 1, whileLocked: true });
-  held.stop();
-  playThinkingSound(SOFT).stop();
-  expect(holds.start.mock.calls.at(-1)?.[1]).not.toHaveProperty("whileLocked");
-  // An app that does not list it would play at once: it is not sent.
-  const before = { start: vi.fn(), stop: vi.fn(), options: ["sound", "gainDb", "intervalScale"] };
-  withCue(before);
-  expect(thinkingSoundHeldForLock()).toBe(false);
-  playThinkingSound({ ...SOFT, whileLocked: true }).stop();
-  expect(before.start.mock.calls[0][1]).not.toHaveProperty("whileLocked");
-  expect(FakeContext.made).toHaveLength(0);
 });
 
 /** Whether `promise` has settled by now (its callbacks run). */

@@ -15,7 +15,7 @@ import { chooseOption, listOptions, selectedValue } from "../../test/select";
 type Choice = { sound: string; gainDb: number; intervalScale: number };
 const preview = vi.hoisted(() => ({ started: [] as Choice[], gains: [] as number[], scales: [] as number[], playing: 0 }));
 vi.mock("../../services/thinking-sound", () => ({
-  previewThinkingSound: (choice: Choice) => {
+  playThinkingSound: (choice: Choice) => {
     preview.started.push(choice); preview.playing++;
     let stopped = false;
     return {

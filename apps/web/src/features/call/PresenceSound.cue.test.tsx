@@ -6,20 +6,18 @@ import { createRoomStore } from "../../state/room-store";
 import { writeCallPreferences, type PresenceSound as PresenceChoice } from "../../services/call-preferences";
 import { resetThinkingSoundForTests } from "../../services/thinking-sound";
 
-/* The thinking sound through the app's own player (host.cue, iOS), with the real player: "only with the screen off" holds the
- * app's cue for as long as the agent works, locked or not, with `whileLocked`, and the app plays it only while the screen is
- * locked (a page may be suspended once it locks, and could not start it then). "Always" asks for it at once, as before. */
+/* The thinking sound where the app plays it (host.cue, iOS), with the page's real player: the app gets the person's settings
+ * and decides when it is heard, since the page may be frozen then; the page plays nothing, and asks the screen nothing. */
 
 vi.mock("../../services/room-session-controller.js", () => ({}));
 
 const KEY = "node|t1";
 const person = { thread_id: "t1", node: "node", title: "sidevoice-web", available: true, reach: { state: "listening" } };
-const ALL = ["sound", "gainDb", "intervalScale", "whileLocked"];
 
-/** A phone app with the cue's player (its options as given) and a screen that is not locked. */
-function asPhone(options: string[]) {
-  const cue = { start: vi.fn(), stop: vi.fn(), options };
-  const screen = { locked: vi.fn(async () => false) };
+/** A phone app that plays the sound, and a screen that is locked. */
+function asPhone() {
+  const cue = { rule: vi.fn() };
+  const screen = { locked: vi.fn(async () => true) };
   Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { cue, screen } } });
   return { cue, screen };
 }
@@ -38,64 +36,32 @@ function inCall(presence: PresenceChoice) {
 beforeEach(() => { localStorage.clear(); });
 afterEach(() => { cleanup(); Reflect.deleteProperty(window, "__sidevoiceHost"); resetThinkingSoundForTests(); vi.unstubAllGlobals(); });
 
-test("screen off: while the agent works, the app's cue is held with whileLocked, the screen unlocked, and stopped when the work ends", async () => {
-  const { cue, screen } = asPhone(ALL);
+test("the app gets the person's settings once, and again as each changes, whatever the call does", () => {
+  const { cue } = asPhone();
   const { work } = inCall("hidden");
-  expect(cue.start).not.toHaveBeenCalled();
+  expect(cue.rule.mock.calls).toEqual([[{ when: "screen-off", sound: "soft-heartbeat", gainDb: 0, intervalScale: 1 }]]);
   work(true);
-  expect(cue.start).toHaveBeenCalledTimes(1);
-  expect(cue.start).toHaveBeenCalledWith("thinking", { sound: "soft-heartbeat", gainDb: 0, intervalScale: 1, whileLocked: true });
-  // The app decides by the lock: the page does not ask the screen for it.
-  await act(async () => { await Promise.resolve(); });
-  expect(screen.locked).not.toHaveBeenCalled();
-  // A volume or a frequency changed while it is held keeps it held for the lock.
-  act(() => { writeCallPreferences({ soundIntervalScale: 2 }); });
-  expect(cue.start).toHaveBeenLastCalledWith("thinking", { sound: "soft-heartbeat", gainDb: 0, intervalScale: 2, whileLocked: true });
   work(false);
-  expect(cue.stop).toHaveBeenCalledWith("thinking");
-});
-
-test("screen off: the call ended, or the setting changed, stops the held cue; Always asks for it at once, with no whileLocked", () => {
-  const { cue } = asPhone(ALL);
-  const { store, work, unmount } = inCall("hidden");
-  work(true);
-  act(() => store.patch({ ws: null, reconnecting: false } as never));
-  expect(cue.stop).toHaveBeenCalledTimes(1);
-  unmount();
-
-  const again = inCall("hidden");
-  again.work(true);
-  expect(cue.start).toHaveBeenCalledTimes(2);
+  expect(cue.rule).toHaveBeenCalledTimes(1);
+  act(() => { writeCallPreferences({ sound: "deep-heartbeat", soundGainDb: -4, soundIntervalScale: 2 }); });
+  expect(cue.rule).toHaveBeenLastCalledWith({ when: "screen-off", sound: "deep-heartbeat", gainDb: -4, intervalScale: 2 });
   act(() => { writeCallPreferences({ presence: "always" }); });
-  expect(cue.stop).toHaveBeenCalledTimes(2);
-  expect(cue.start).toHaveBeenCalledTimes(3);
-  expect(cue.start.mock.calls.at(-1)).toEqual(["thinking", { sound: "soft-heartbeat", gainDb: 0, intervalScale: 1 }]);
+  expect(cue.rule.mock.calls.at(-1)?.[0].when).toBe("always");
   act(() => { writeCallPreferences({ presence: "off" }); });
-  expect(cue.stop).toHaveBeenCalledTimes(3);
+  expect(cue.rule.mock.calls.at(-1)?.[0].when).toBe("never");
+  expect(cue.rule).toHaveBeenCalledTimes(4);
 });
 
-test("always: the app's cue at once, never whileLocked", () => {
-  const { cue } = asPhone(ALL);
-  const { work } = inCall("always");
-  work(true);
-  expect(cue.start).toHaveBeenCalledTimes(1);
-  expect(cue.start.mock.calls[0][1]).not.toHaveProperty("whileLocked");
-  work(false);
-  expect(cue.stop).toHaveBeenCalledTimes(1);
-});
-
-test("an app whose cue does not hold for the lock (before whileLocked): screen off waits for the screen, as before", async () => {
+test.each(["hidden", "always"] as const)("%s: the page plays nothing of its own there, and does not ask for the screen", async (presence) => {
   vi.useFakeTimers();
   try {
-    const { cue, screen } = asPhone(["sound", "gainDb", "intervalScale"]);
-    const { work } = inCall("hidden");
+    const { plays } = fakeWebAudio();
+    const { screen } = asPhone();
+    const { work } = inCall(presence);
     work(true);
-    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
-    expect(screen.locked).toHaveBeenCalled();
-    expect(cue.start).not.toHaveBeenCalled();
-    screen.locked.mockImplementation(async () => true);
-    await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
-    expect(cue.start).toHaveBeenCalledWith("thinking", { sound: "soft-heartbeat", gainDb: 0, intervalScale: 1 });
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
+    expect(plays).toHaveLength(0);
+    expect(screen.locked).not.toHaveBeenCalled();
   } finally { vi.useRealTimers(); }
 });
 
@@ -104,7 +70,6 @@ test("an app whose cue does not hold for the lock (before whileLocked): screen o
  *  timer would say the fade is through long before it is. */
 function fakeWebAudio() {
   const plays: { stops: number; until: number }[] = [];
-  const contexts: { currentTime: number }[] = [];
   const origin = Date.now();
   const clock = () => (Date.now() - origin) / 2000;
   const param = () => ({ value: 1, setTargetAtTime: vi.fn(), cancelScheduledValues: vi.fn() });
@@ -124,7 +89,6 @@ function fakeWebAudio() {
     }
   }
   class Context extends EventTarget {
-    constructor() { super(); contexts.push(this); }
     state = "running";
     get currentTime() { return clock(); }
     destination = {};
@@ -140,47 +104,30 @@ function fakeWebAudio() {
   }
   vi.stubGlobal("AudioContext", Context);
   vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(8) })));
-  return { plays, now: () => contexts[0].currentTime };
+  return { plays };
 }
 
-test("the app's cue offered after a working call is back: the page's copy stops and the cue is held for the lock", async () => {
+test("the app's cue offered after a working call is back: it gets the settings, and the page's copy stops", async () => {
   vi.useFakeTimers();
   try {
-    const { plays, now } = fakeWebAudio();
+    const { plays } = fakeWebAudio();
     // An iPhone whose bridge has not had the app's answer yet: no cue, a screen that is locked.
-    let cue: { start: ReturnType<typeof vi.fn>; stop: ReturnType<typeof vi.fn>; options: string[] } | null = null;
+    let cue: { rule: ReturnType<typeof vi.fn> } | null = null;
     const screen = { locked: vi.fn(async () => true) };
     Object.defineProperty(window, "__sidevoiceHost", { configurable: true, value: { host: { screen, get cue() { return cue; } } } });
     const { work } = inCall("hidden");
     work(true);
     await act(async () => { await vi.advanceTimersByTimeAsync(0); });
     // Until then, the screen decides and the page plays its own copy.
-    expect(screen.locked).toHaveBeenCalled();
-    expect(plays.length).toBeGreaterThan(0);
     expect(plays.some((play) => play.stops === 0)).toBe(true);
-    // The app answers mid-pulse: its cue is offered, and the page hands the sound over to it. The page's copy fades out
-    // first; the app's cue starts once the pulse has ended on the audio clock, never over it: not when a page's timer of
-    // the fade's length would have said so (150 ms; 300 ms here, the audio clock at half pace).
-    let startedAt = -1;
-    cue = { start: vi.fn(() => { startedAt = now(); }), stop: vi.fn(), options: ALL };
+    cue = { rule: vi.fn() };
     await act(async () => { await vi.advanceTimersByTimeAsync(250); });
+    expect(cue.rule.mock.calls).toEqual([[{ when: "screen-off", sound: "soft-heartbeat", gainDb: 0, intervalScale: 1 }]]);
     expect(plays.every((play) => play.stops > 0)).toBe(true);
-    const faded = Math.max(...plays.map((play) => play.until));
-    expect(faded).toBeGreaterThan(now());
-    await act(async () => { await vi.advanceTimersByTimeAsync(200); });
-    expect(cue.start).not.toHaveBeenCalled();
-    await act(async () => { await vi.advanceTimersByTimeAsync(120); });
-    expect(cue.start).toHaveBeenCalledTimes(1);
-    expect(cue.start).toHaveBeenCalledWith("thinking", { sound: "soft-heartbeat", gainDb: 0, intervalScale: 1, whileLocked: true });
-    expect(startedAt).toBeGreaterThanOrEqual(faded - 1e-9);
-    // From then on the app decides by the lock: the screen is not asked, and the page plays nothing of its own.
-    const asked = screen.locked.mock.calls.length;
-    const played = plays.length;
+    const [asked, played] = [screen.locked.mock.calls.length, plays.length];
     await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
     expect(screen.locked).toHaveBeenCalledTimes(asked);
     expect(plays).toHaveLength(played);
-    work(false);
-    expect(cue.stop).toHaveBeenCalledWith("thinking");
   } finally { vi.useRealTimers(); }
 });
 
