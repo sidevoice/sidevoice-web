@@ -468,7 +468,7 @@ export function pairingSummary(p) {
     return { fp: p.fp, host: p.host || null, urls: p.urls || [], device_id: p.device_id,
         paired_at: typeof p.paired_at === 'number' ? p.paired_at : null, revoked: !!p.revoked, local: !!p.local,
         ...(p.local ? {} : { address_count: new Set(p.urls || []).size }),
-        // What the person edits (the machine's page): every stored address but a loopback one, and the one that answered last.
+        // What the person edits (the machine's page): every stored address but a plain loopback one, and the one that answered last.
         ...(p.local ? {} : { addresses: editableAddresses(p.urls), ...(p.last_url ? { last_url: p.last_url } : {}) }) };
 }
 /** The address that answered last, kept on the pairing so a reconnection asks it first. The book itself when nothing changes. */
@@ -490,15 +490,21 @@ export const ADDRESS_FULL = 'address-full';
 export const ADDRESS_LAST = 'address-last';
 /** Nothing at the address answered as this machine: it is refused, and nothing is kept that did not prove itself. */
 export const ADDRESS_NOT_THIS_MACHINE = 'address-not-this-machine';
-/** A loopback address is the machine's view of itself, not somewhere to reach it from another device. */
+/** A plain http loopback address is the machine's view of itself, not somewhere to reach it from another device. */
 export const ADDRESS_LOOPBACK = 'address-loopback';
 /** The address is longer than the desktop's store keeps (MAX_URL_LENGTH). */
 export const ADDRESS_TOO_LONG = 'address-too-long';
 /** The longest address the desktop's pairing store accepts (pairings.rs). */
 export const MAX_URL_LENGTH = 2048;
-/** The addresses a person edits: those stored, minus a loopback one (the machine's own view of itself, not an address to reach it by). */
+/** The machine's own view of itself, as its core lists it: loopback over plain http. Over https it is an address like any other: the
+ *  end of a tunnel to the machine, which proves its key there. */
+function ownLoopback(url) {
+    const { protocol, hostname } = new URL(url);
+    return protocol === 'http:' && isLoopbackHost(hostname);
+}
+/** The addresses a person edits: those stored, minus the machine's own view of itself (`ownLoopback`), not one to reach it by. */
 export function editableAddresses(urls) {
-    return (urls || []).filter(url => { try { return !isLoopbackHost(new URL(url).hostname); } catch { return false; } });
+    return (urls || []).filter(url => { try { return !ownLoopback(url); } catch { return false; } });
 }
 /** The base a typed address stands for (`machineAddress`), once the machine answers there *as this pairing's machine* (identity
  *  proof: no token goes anywhere before that). `replacing` is the address this one stands in for.
@@ -510,7 +516,7 @@ export async function proveNewAddress(pairing, text, { origin = '', replacing = 
     const base = machineAddress(text, { urls: pairing.urls });
     if (!base) throw pairingError(ADDRESS_INVALID);
     if (base.length > MAX_URL_LENGTH) throw pairingError(ADDRESS_TOO_LONG);
-    if (isLoopbackHost(new URL(base).hostname)) throw pairingError(ADDRESS_LOOPBACK);
+    if (ownLoopback(base)) throw pairingError(ADDRESS_LOOPBACK);
     const others = (pairing.urls || []).filter(url => url !== replacing);
     if (others.includes(base)) throw pairingError(ADDRESS_DUPLICATE);
     if (others.length + 1 > MAX_PAIRING_URLS) throw pairingError(ADDRESS_FULL);

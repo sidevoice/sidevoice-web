@@ -358,7 +358,7 @@ export const messages: Messages = {
   "addresses.loopback": "该地址仅在计算机本机上有效。请输入此设备能访问到它的地址。",
   "addresses.tooLong": "地址太长（最多 2048 个字符）。",
   "addresses.untrusted": "在此地址响应的不是这台计算机，而是其他设备。未向其发送任何内容。",
-  "addresses.uncertified": "这台计算机的公共名称没有有效的证书。未发送任何内容。请使用该计算机的 IP 地址，或在其前面设置 HTTPS。",
+  "addresses.uncertified": "这台计算机的公网域名没有有效的证书。未发送任何内容。请使用该计算机的 IP 地址，或在其前面设置 HTTPS。",
   "addresses.unencrypted": "此地址的响应未加密。未向其发送任何内容。请在那台计算机上更新 Sidevoice。",
   "addresses.proxy": "使用此名称的服务器可以读取经过它的所有内容。",
   "hosts.pageBack": "返回计算机列表",

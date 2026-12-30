@@ -26,7 +26,7 @@ import "./machine-address-list.css";
 export type AddressProblem = { kind: "field"; key: MessageKey } | { kind: "hostMismatch"; host: string; address: string };
 
 export interface MachineAddressListProps {
-  /** Its addresses as the person edits them (no loopback). */
+  /** Its addresses as the person edits them (no plain loopback). */
   addresses: string[];
   /** The one in use now: the address that answered last. */
   lastUrl?: string | null;

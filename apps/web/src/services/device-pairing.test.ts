@@ -1008,9 +1008,27 @@ test("the last address a person can see is never removed; a stored loopback does
 test("a loopback or over-long address is refused with its own message", async () => {
   const node = await fakeNode(), get = network({ "https://nas.example": node }, []);
   const why = (text: string) => proveNewAddress(stored(node), text, { get, subtle, origin: HERE }).catch((error) => (error as { code: string }).code);
-  expect(await why("localhost")).toBe(ADDRESS_LOOPBACK);
+  expect(await why("http://localhost:10829")).toBe(ADDRESS_LOOPBACK);
   expect(await why("http://127.0.0.1:8768")).toBe(ADDRESS_LOOPBACK);
   expect(await why("https://" + "a".repeat(2050) + ".example")).toBe(ADDRESS_TOO_LONG);
+});
+
+test("a tunnel to the machine at this computer's loopback is an address like any other over https, never over plain http", async () => {
+  const tunnel = "https://localhost:8443", node = await fakeNode(), other = await fakeNode("other"), asked: string[] = [];
+  const get = network({ [tunnel]: node, "http://localhost:8443": node, "https://localhost:9443": other }, asked);
+  (window as { __sidevoiceHost?: unknown }).__sidevoiceHost = { host: {} };
+  try {
+    // Paired through it: Settings lists it, and it can be the only one.
+    const { pairing } = await redeemPairingCode(codeFor(payload(node, { urls: ["http://127.0.0.1:10829"] })), { address: "localhost:8443", get, subtle, now: NOW });
+    expect(pairingSummary(pairing)).toMatchObject({ addresses: [tunnel], address_count: 1 });
+    const two = withAddressList({ list: [pairing] }, node.fp, { urls: [tunnel, "https://nas.example"] });
+    expect(withoutAddress(two, node.fp, "https://nas.example").list[0].urls).toEqual([tunnel]);
+    // Added in Settings: as typed when pairing, once the machine proves its key there.
+    await expect(proveNewAddress(stored(node), "localhost:8443", { get, subtle })).resolves.toEqual({ url: tunnel });
+    await expect(proveNewAddress(stored(node), "localhost:9443", { get, subtle })).rejects.toMatchObject({ code: "machine-untrusted" });
+    await expect(proveNewAddress(stored(node), "http://localhost:8443", { get, subtle })).rejects.toMatchObject({ code: "address-insecure" });
+  } finally { delete (window as { __sidevoiceHost?: unknown }).__sidevoiceHost; }
+  expect(asked.filter((line) => line.includes(" http:"))).toEqual([]);
 });
 
 test("Undo puts a removed entry back as it was: its place, its last-answered mark, and nothing is asked of the machine", async () => {

@@ -103,7 +103,7 @@ export interface MachineView {
   localStatus?: import("../host").LocalHostStatusName | string;
   /** The addresses its pairing advertises. */
   urls?: string[];
-  /** A remote machine's addresses as the person edits them (no loopback), and the one that answered last. */
+  /** A remote machine's addresses as the person edits them (no plain loopback), and the one that answered last. */
   addresses?: string[];
   lastUrl?: string | null;
   /** How many addresses are stored, hidden loopback ones included: what the cap counts. */

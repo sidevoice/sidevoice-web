@@ -23,7 +23,7 @@ import { CallLayoutContext } from "../../state/call-layout";
  *
  * The section is the real component, its words the app's catalogue; the machine behind it is make-believe (below), reached the way the
  * app's is: in the page stories through the app's actions (the page's MachineAddresses), in the specimens through the list's own
- * props. Things to type in the field: an address already listed (duplicate), localhost (loopback), http://192.168.1.30 (no
+ * props. Things to type in the field: an address already listed (duplicate), http://localhost (loopback), http://192.168.1.30 (no
  * encryption: refused), other.example (something else answered),
  * proxy.example (the machine, behind a proxy that does not pass the domain on); anything else is kept. */
 
@@ -63,7 +63,7 @@ class MockMachine {
     try { url = new URL(/^[a-z]+:\/\//i.test(raw) ? raw : "https://" + raw); } catch { throw pairingError("x", ADDRESS_INVALID); }
     if (!/^https?:$/.test(url.protocol) || !url.hostname || /\s/.test(raw)) throw pairingError("x", ADDRESS_INVALID);
     const host = url.hostname.toLowerCase();
-    if (loopback(host)) throw pairingError("x", ADDRESS_LOOPBACK);
+    if (url.protocol === "http:" && loopback(host)) throw pairingError("x", ADDRESS_LOOPBACK);
     if (url.protocol === "http:") throw pairingError("x", ADDRESS_INSECURE);
     const base = url.origin;
     const others = this.addresses.filter((each) => each !== replacing);

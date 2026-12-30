@@ -29,7 +29,7 @@ export interface Pairing {
 export type PairingSummary = Omit<Pairing, "token" | "public_key" | "paired_at" | "revoked"> & { paired_at: number | null; revoked: boolean; local?: boolean;
   /** Renamed on this device: `host` is the person's name for it, `machine_host` the machine's own. */
   alias?: boolean; machine_host?: string | null;
-  /** A remote machine's addresses as the person edits them (no loopback) and the one that answered last. */
+  /** A remote machine's addresses as the person edits them (no plain loopback) and the one that answered last. */
   addresses?: string[]; last_url?: string;
   /** How many addresses are stored (loopback included): what the cap counts. */
   address_count?: number };

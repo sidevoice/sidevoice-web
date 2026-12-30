@@ -351,7 +351,7 @@ export const messages: Messages = {
   "addresses.loopback": "이 주소는 해당 컴퓨터 안에서만 쓸 수 있어요. 이 기기에서 접속할 수 있는 주소를 입력하세요.",
   "addresses.tooLong": "주소가 너무 길어요. 최대 2048자까지 쓸 수 있어요.",
   "addresses.untrusted": "이 주소에서 이 컴퓨터가 아닌 다른 것이 응답했어요. 아무것도 보내지 않았어요.",
-  "addresses.uncertified": "이 컴퓨터의 공개 이름에 유효한 인증서가 없어요. 아무것도 보내지 않았어요. 컴퓨터의 IP 주소를 사용하거나 앞단에 HTTPS를 설정하세요.",
+  "addresses.uncertified": "이 컴퓨터의 공개 도메인 이름에 유효한 인증서가 없어요. 아무것도 보내지 않았어요. 컴퓨터의 IP 주소를 사용하거나 앞단에 HTTPS를 설정하세요.",
   "addresses.unencrypted": "이 주소가 암호화 없이 응답했어요. 아무것도 보내지 않았어요. 그 컴퓨터에서 Sidevoice를 업데이트하세요.",
   "addresses.proxy": "이 이름의 서버는 거쳐 가는 모든 내용을 읽을 수 있어요.",
   "hosts.pageBack": "컴퓨터 목록으로 돌아가기",

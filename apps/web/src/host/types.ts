@@ -588,8 +588,9 @@ export interface CallSocket {
 export interface CallLink {
   /** Who holds the socket: the page, or the app. */
   readonly runs: "page" | "app";
-  /** Opens the socket to `url` with the subprotocols `protocols`; `machine`: the fingerprint of the paired machine it is to. */
-  open(url: string, protocols: string[], machine: string): CallSocket;
+  /** Opens the socket to `url` with the subprotocols `protocols`; `machine`: the fingerprint of the paired machine it is to, or
+   *  null for this computer's own core. */
+  open(url: string, protocols: string[], machine: string | null): CallSocket;
 }
 
 /** What an app offers as `host.callLink`. `machine` is the paired machine's fingerprint, or null for this computer's own core,

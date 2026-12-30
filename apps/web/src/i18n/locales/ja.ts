@@ -359,7 +359,7 @@ export const messages: Messages = {
   "addresses.loopback": "このアドレスはマシン自身でしか使えません。このデバイスから接続できるアドレスを入力してください。",
   "addresses.tooLong": "アドレスが長すぎます（最大2048文字）。",
   "addresses.untrusted": "このアドレスで応答したのは、このマシンではなく別のものです。何も送信していません。",
-  "addresses.uncertified": "このマシンの公開名には有効な証明書がありません。何も送信していません。マシンの IP アドレスを使うか、手前に HTTPS を設定してください。",
+  "addresses.uncertified": "このマシンの公開ドメイン名には有効な証明書がありません。何も送信していません。マシンの IP アドレスを使うか、マシンの手前に HTTPS を設定してください。",
   "addresses.unencrypted": "このアドレスは暗号化せずに応答しました。何も送信していません。そのコンピュータの Sidevoice を更新してください。",
   "addresses.proxy": "この名前のサーバーは、通過する内容をすべて読み取れます。",
   "hosts.pageBack": "マシン一覧に戻る",
