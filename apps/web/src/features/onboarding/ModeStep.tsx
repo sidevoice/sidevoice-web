@@ -1,5 +1,6 @@
-import { ChoiceCard, RadioGroup, Text } from "@sidevoice/ui/primitives";
-import { SettingsIcon, SidevoiceMark } from "@sidevoice/ui/icons";
+import { useEffect } from "react";
+import { Alert, Button, ChoiceCard, RadioGroup, Text } from "@sidevoice/ui/primitives";
+import { RefreshIcon, SettingsIcon, SidevoiceMark } from "@sidevoice/ui/icons";
 import type { VoiceMode } from "../../services/onboarding-state";
 import type { Translate } from "../../i18n/translator";
 import { useRoomStore } from "../../state/room-store";
@@ -23,9 +24,23 @@ function useDownloadLine(t: Translate) {
   return bytes === null ? "" : bytes === 0 ? t("voice.prepare.noDownload") : t("autoSetup.mode.download", { size: sizeText(bytes) });
 }
 
+/** Why Recommended cannot start yet, in words, or "": what it downloads is known once this device's models are read and the
+ *  engine has said which it recommends, so it waits for both; a read that failed is asked for again (Retry, in the step). A size
+ *  the engine does not give holds nothing. */
+export function useRecommendedWait(t: Translate) {
+  const catalogue = useRoomStore((state) => state.facts.voiceCatalogue);
+  const asked = useRoomStore((state) => state.facts.voiceRecommendation !== undefined);
+  if (catalogue.state === "failed") return catalogue.error || t("voice.loading");
+  return catalogueShown(catalogue) && asked ? "" : t("voice.loading");
+}
+
 /** `note`: the choice's caption, when it is said here rather than in the footer (large text). */
 export function ModeStep({ mode, onChange, note, t }: { mode: VoiceMode; onChange(mode: VoiceMode): void; note?: string; t: Translate }) {
   const download = useDownloadLine(t);
+  const catalogue = useRoomStore((state) => state.facts.voiceCatalogue);
+  const load = () => void window.sidevoiceActions?.loadVoiceCatalogue?.();
+  useEffect(() => { if (catalogue.state === "idle") load(); }, []);
+  const retry = <Button type="button" variant="secondary" size="sm" id="wizard-mode-retry" onClick={load}><RefreshIcon />{t("voice.retry")}</Button>;
   return <section className="wizard-mode">
     <div className="wizard-mode-hero"><MicrophoneHero state="prompt" className="perm-hero-figure" /></div>
     <RadioGroup<VoiceMode> id="wizard-mode" className="machine-choices wizard-mode-choices" label={t("autoSetup.mode.intro")} value={mode} onValueChange={onChange}>
@@ -42,6 +57,7 @@ export function ModeStep({ mode, onChange, note, t }: { mode: VoiceMode; onChang
         <Text as="span" size="sm" className="machine-choice-note">{t("autoSetup.mode.customNote")}</Text>
       </ChoiceCard>
     </RadioGroup>
+    {mode === "recommended" && catalogue.state === "failed" && <Alert tone="danger" live className="voice-catalogue-error" title={catalogue.error} details={catalogue.details} action={retry} />}
     {note && <Text size="sm">{note}</Text>}
   </section>;
 }

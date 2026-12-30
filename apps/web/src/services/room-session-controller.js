@@ -22,7 +22,7 @@ import {primeThinkingSound} from './thinking-sound.ts';
 import {clampDeviceName,deviceNameProblem} from './device-name-rules.js';
 import {normalizeConversationTitle,conversationTitleProblem} from './conversation-title.js';
 import {readDeleteUnused,writeDeleteUnused,staleModels} from './model-housekeeping.js';
-import {readVoiceSettings,writeVoiceSettings,editVoiceSettings,recommendationLanguages,recommendedPatch,recommendedSetupPatch,installTarget,modelToInstall,keepsVoiceSettings,defaultVoiceSettings,remoteProviders,voiceSettingsHere,voiceSettingsToLoad,endOfTurnModel,readyVoiceSettings,modelReady,voiceHalves,voiceInput,voiceOutput} from './voice-settings.js';
+import {buildHere,readVoiceSettings,writeVoiceSettings,editVoiceSettings,recommendationLanguages,recommendedPatch,recommendedSetupPatch,installTarget,modelToInstall,keepsVoiceSettings,defaultVoiceSettings,remoteProviders,voiceSettingsHere,voiceSettingsToLoad,endOfTurnModel,readyVoiceSettings,modelReady,voiceHalves,voiceInput,voiceOutput} from './voice-settings.js';
 import {createInstallQueue} from './voice-install-queue.ts';
 import {createTurnRelay} from './turn-relay.js';
 import {turnMessage,playbackReport,sayingRange} from './voice-room.js';
@@ -3260,8 +3260,7 @@ const installs=createInstallQueue({
   const model=state.voiceCatalogue.catalogs.find(c=>c.id===slot?.catalog)?.models.find(m=>m.id===slot?.model);
   // Only a build that runs here is downloaded: the one chosen when it does, else the recommended one, else the first. With
   // none, the refusal is said as a failed install (the slot shows it), never silence.
-  const chosen=slot?.build?model?.builds?.find(b=>b.id===slot.build):undefined;
-  const build=(chosen?.available?chosen:undefined)??model?.builds?.find(b=>b.id===model.recommendedBuild&&b.available)??model?.builds?.find(b=>b.available);
+  const build=buildHere(model,slot?.build);
   const failed=error=>{const words=installFailure(error);roomStore.patch({voiceInstall:{task,model:id,state:'failed',fraction:null,...words}});return{result:'failed',error:words.error,details:words.details}};
   if(model?.builds&&!build)return failed(Object.assign(Error('no-build-available'),{code:'no-build-available'}));
   const at=fraction=>{if(!signal.aborted)roomStore.patch({voiceInstall:{task,model:id,state:'running',fraction,error:''}})};

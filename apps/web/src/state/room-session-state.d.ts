@@ -83,9 +83,8 @@ export interface SessionFacts {
   *  key is kept for each remote provider. */
  voiceSettings: import('../services/voice-settings.js').DeviceVoiceSettings | null; voiceDraft: import('../services/voice-settings.js').DeviceVoiceSettings | null;
  voiceCatalogue: {state: 'idle' | 'loading' | 'ready' | 'failed'; catalogs: import('../services/model-catalogs.js').CatalogView[]; error: string; details?: string; checking?: boolean};
- /** What the engine recommends here (its local catalogue's `recommend`), for the language in use; null where the engine
-  *  cannot say (the page's engine today) or before it has. */
- /** What the engine recommends here: `undefined` until it has been asked, `null` where it cannot say. */
+ /** What the engine recommends here (its local catalogue's `recommend`), for the language in use: `undefined` until it has
+  *  been asked, `null` where it cannot say (the page's engine today). */
  voiceRecommendation: import('../services/model-catalogs.js').Recommendation | null | undefined;
  /** Whether this device's engine can take a model off it (`uninstallVoiceModel`). */
  modelsRemovable: boolean;

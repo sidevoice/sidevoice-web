@@ -294,7 +294,7 @@ test("what a task still needs downloaded: the slot's model, or the end of turn's
   expect(modelToInstall({ ...settings, tts: { catalog: "elevenlabs", model: "eleven_flash_v2_5", voice: "v1", speed: 1 } }, "tts", catalogs(false))).toBeNull();
 });
 
-test("what Recommended downloads: the recommended models and the end of turn's not on disk, in the build each install takes; unknown while one size is", () => {
+test("what Recommended downloads: the recommended models , the end of turn's and the voice detector not on disk, in the build each install takes; unknown while one size is", () => {
   const catalogs = (here: string[] = [], turnBytes = 32e6) => [{ id: "local", name: null, status: { stale: false }, models: [
     local("whisper-base", "whisper", ["stt"], { installed: here.includes("whisper-base"), builds: [build("whisper-base/int8", { downloadBytes: 150e6, installed: here.includes("whisper-base") })] }),
     local("moonshine-tiny", "moonshine", ["stt"], { installed: here.includes("moonshine-tiny"), recommendedBuild: "moonshine-tiny/int8",
@@ -308,6 +308,12 @@ test("what Recommended downloads: the recommended models and the end of turn's n
   expect(recommendedDownloadBytes(remote, null, catalogs())).toBe(150e6 + 130e6 + 32e6);
   expect(recommendedDownloadBytes(defaultVoiceSettings(), null, catalogs(["kokoro-82m-v1.0"]))).toBe(150e6 + 32e6);
   expect(recommendedDownloadBytes(defaultVoiceSettings(), null, catalogs(["whisper-base", "kokoro-82m-v1.0", "smart-turn-v3"]))).toBe(0);
+  // The voice detector, which the voice installs by itself, with whichever build of it is here counting as here.
+  const detector = (installed: boolean, available = true) => catalogs(["whisper-base", "kokoro-82m-v1.0", "smart-turn-v3"]).map((catalog) => ({ ...catalog, models: [...catalog.models,
+    local("silero-vad", "silero-vad", ["vad"], { recommendedBuild: "silero-vad/a", builds: [build("silero-vad/a", { downloadBytes: 2e6, available }), build("silero-vad/b", { downloadBytes: 3e6, installed, available })] })] })) as CatalogView[];
+  expect(recommendedDownloadBytes(defaultVoiceSettings(), null, detector(false))).toBe(2e6);
+  expect(recommendedDownloadBytes(defaultVoiceSettings(), null, detector(true))).toBe(0);
+  expect(recommendedDownloadBytes(defaultVoiceSettings(), null, detector(false, false))).toBe(0);
   expect(recommendedDownloadBytes(defaultVoiceSettings(), null, catalogs([], 0))).toBeNull();
   expect(recommendedDownloadBytes(defaultVoiceSettings(), null, [])).toBeNull();
 });

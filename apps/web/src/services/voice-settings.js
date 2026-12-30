@@ -317,8 +317,20 @@ export function modelToInstall(settings, task, catalogs) {
 }
 
 /**
+ * The build of a model of this device that is installed, and that it runs as: the one chosen when it runs here, else the
+ * recommended one, else the first that runs; `undefined` when none does.
+ * @param {CatalogModel | null | undefined} model
+ * @param {string} [chosen]
+ */
+export function buildHere(model, chosen) {
+  const here = model?.builds?.filter((build) => build.available) ?? [];
+  return (chosen ? here.find((build) => build.id === chosen) : undefined) ?? here.find((build) => build.id === model?.recommendedBuild) ?? here[0];
+}
+
+/**
  * What Recommended in the first-run setup downloads on this device, in bytes: the models it would put in the settings
- * (`recommendedSetupPatch`) and the end of turn's, those not on disk only, each in the build its install takes. 0 when all of
+ * (`recommendedSetupPatch`), the end of turn's, and the voice detector every call uses (`vadModel`), which the voice installs
+ * by itself when it first loads, right after them; those not on disk only, each in the build its install takes. 0 when all of
  * them are here; `null` while it cannot be said whole (one of them, or its size, is not in the catalogue).
  * @param {DeviceVoiceSettings} settings
  * @param {Recommendation | null} recommendation
@@ -328,12 +340,13 @@ export function modelToInstall(settings, task, catalogs) {
 export function recommendedDownloadBytes(settings, recommendation, catalogs) {
   const recommended = editVoiceSettings(settings, recommendedSetupPatch(settings, recommendation) ?? {}, catalogs, recommendation);
   const models = catalogs.find((catalog) => catalog.id === LOCAL_CATALOG)?.models ?? [];
+  const ids = /** @type {const} */ (['end-of-turn', 'stt', 'tts']).map((task) => modelToInstall(recommended, task, catalogs)).filter((id) => id !== null);
+  // The voice loads whichever build of the detector is on disk.
+  const vad = vadModel(catalogs);
+  if (vad && !vad.builds?.some((build) => build.available && build.installed)) ids.push(vad.id);
   let bytes = 0;
-  for (const task of /** @type {const} */ (['end-of-turn', 'stt', 'tts'])) {
-    const id = modelToInstall(recommended, task, catalogs);
-    if (!id) continue;
-    const model = models.find((candidate) => candidate.id === id);
-    const build = model?.builds?.find((candidate) => candidate.id === model.recommendedBuild && candidate.available) ?? model?.builds?.find((candidate) => candidate.available);
+  for (const id of ids) {
+    const build = buildHere(models.find((model) => model.id === id));
     if (!build?.downloadBytes) return null;
     bytes += build.downloadBytes;
   }

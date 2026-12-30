@@ -1260,7 +1260,7 @@ export const messages: Messages = {
   "autoSetup.skip.title": "待たずに続けますか？",
   "autoSetup.group.mode": "準備",
   "autoSetup.mode.intro": "音声をどのように準備しますか？",
-  "autoSetup.mode.download": "ダウンロード: {size}",
+  "autoSetup.mode.download": "ダウンロード：{size}",
   "autoSetup.mode.custom": "カスタム",
   "autoSetup.mode.customNote": "ターン終了の検出、音声認識、音声合成のモデルを自分で選びます。",
   "autoSetup.mode.later": "モデルはいつでも設定で変更できます。",

@@ -36,7 +36,7 @@ afterEach(() => { delete window.sidevoiceActions; vi.restoreAllMocks(); localSto
 
 function room({ installed = false }: { installed?: boolean } = {}) {
   const store = createRoomStore();
-  act(() => store.patch({ machinesReady: true, speechLanguage: "es", voiceSettings: defaultVoiceSettings(),
+  act(() => store.patch({ machinesReady: true, speechLanguage: "es", voiceSettings: defaultVoiceSettings(), voiceRecommendation: null,
     voiceCatalogue: { state: "ready", catalogs: catalogs(installed), error: "" },
     pairings: [NUC], machineLinks: { [NUC.fp]: { reach: "ok", via: "node" } } }));
   render(<App store={store} />);
@@ -74,6 +74,7 @@ test("after the machine, the way to get the voice ready: Recommended is the defa
 
 test("Recommended says how much it downloads once it is known, and that nothing is left to when it is all here", async () => {
   const store = room();
+  act(() => store.patch({ voiceRecommendation: undefined }));
   const card = () => document.getElementById("wizard-mode-recommended")!;
   const read = (installed: boolean, bytes?: number) => act(() => store.patch({ voiceCatalogue: { state: "ready", catalogs: catalogs(installed, bytes), error: "" } }));
   read(false, 200e6);
@@ -86,6 +87,37 @@ test("Recommended says how much it downloads once it is known, and that nothing 
   expect(card()).toHaveTextContent("No download needed");
   read(false);
   expect(card()).not.toHaveTextContent("ownload");
+}, WHOLE_APP_MS);
+
+test("Set up waits until this device's models are read and the recommendation known, saying why; a failed read has Retry, and Custom never waits", async () => {
+  const store = room();
+  const go = () => document.getElementById("wizard-mode-continue")!;
+  const catalogue = (state: string, extra = {}) => act(() => store.patch({ voiceCatalogue: { state, catalogs: [], error: "", ...extra } } as never));
+  catalogue("loading");
+  expect(go()).toHaveAttribute("aria-disabled", "true");
+  expect(go()).toHaveAccessibleDescription("Loading the models…");
+  await click(go());
+  expect(record().voice_mode ?? null).toBeNull();
+  expect(actions.setUpRecommendedVoice).not.toHaveBeenCalled();
+  catalogue("failed", { error: "Couldn't read the models." });
+  expect(go()).toHaveAttribute("aria-disabled", "true");
+  await click(wizard().getByRole("button", { name: "Retry" }));
+  expect(actions.loadVoiceCatalogue).toHaveBeenCalled();
+  // Custom is not held, and its steps say the failure themselves.
+  fireEvent.click(wizard().getByRole("radio", { name: /Custom/ }));
+  expect(go()).not.toHaveAttribute("aria-disabled", "true");
+  expect(wizard().queryByRole("button", { name: "Retry" })).toBeNull();
+  fireEvent.click(wizard().getByRole("radio", { name: /Recommended/ }));
+  // Read again: held until the engine has said what it recommends too. No size in this catalogue: a blank line holds nothing.
+  act(() => store.patch({ voiceRecommendation: undefined }));
+  catalogue("ready", { catalogs: catalogs(false) });
+  expect(go()).toHaveAttribute("aria-disabled", "true");
+  act(() => store.patch({ voiceRecommendation: null }));
+  expect(wizard().queryByRole("button", { name: "Retry" })).toBeNull();
+  expect(document.getElementById("wizard-mode-recommended")).not.toHaveTextContent("MB");
+  expect(go()).not.toHaveAttribute("aria-disabled", "true");
+  await click(go());
+  expect(record().voice_mode).toBe("recommended");
 }, WHOLE_APP_MS);
 
 test("Recommended waits for each model as a manual step does, by what it is for and never by its id; Skip for now asks first", async () => {
