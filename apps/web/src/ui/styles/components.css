@@ -1346,8 +1346,9 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 .ui-dialog[data-layout="page"] .ui-dialog-title { font-size: var(--sv-font-xl); line-height: calc(1.625rem * var(--sv-line-k, 1)); }
 .ui-dialog[data-layout="page"] .ui-dialog-foot { background: var(--sv-surface); }
 /* A page with a plane at its start side (`sideHead`): the head is that plane's top, the page beside it starts at the top.
- * The plane is as wide as the sidebar's. */
-@media (min-width: 768px) { .ui-dialog[data-layout="page"][data-side-head] .ui-dialog-head { box-sizing: border-box; width: var(--ui-side-plane, 264px); border-bottom: 0; border-inline-end: 1px solid var(--sv-hairline); background: var(--sv-bg-sunken); } }
+ * The plane is as wide as the sidebar's. It reaches the screen's top edge, so what it says starts below a tablet's status bar,
+ * and the page beside it follows. */
+@media (min-width: 768px) { .ui-dialog[data-layout="page"][data-side-head] .ui-dialog-head { box-sizing: border-box; width: var(--ui-side-plane, 264px); min-height: calc(var(--sv-header-height) + var(--sv-tablet-top, 0px)); padding-top: calc(var(--sv-space-3) + var(--sv-tablet-top, 0px)); border-bottom: 0; border-inline-end: 1px solid var(--sv-hairline); background: var(--sv-bg-sunken); } }
 .ui-dialog-head { display: flex; align-items: center; gap: var(--sv-space-3); flex: none; min-height: 64px; padding: var(--sv-space-5) var(--sv-space-6) var(--sv-space-3); }
 .ui-dialog-titles { display: grid; gap: 2px; flex: 1; min-width: 0; }
 .ui-dialog-eyebrow { font-size: var(--sv-font-sm); line-height: calc(1.25rem * var(--sv-line-k, 1)); color: var(--sv-text-muted); }
@@ -1388,7 +1389,7 @@ button.ui-chip:is([aria-pressed="true"], [data-selected]):not(:disabled):active 
 /* A short window that is not a phone's (a phone on its side): the card takes nearly all the height there is, its head and
  * footer closer, so what it says keeps the room. Settings and the setup, pages, are as they were. */
 @media (min-width: 600px) and (max-height: 500px) {
-  .ui-dialog[data-layout="dialog"] .ui-dialog-surface { max-height: calc(100dvh - var(--sv-space-6)); }
+  .ui-dialog[data-layout="dialog"] .ui-dialog-surface { max-height: calc(100dvh - max(var(--sv-space-6), 2 * var(--sv-tablet-top, 0px))); }
   .ui-dialog[data-layout="dialog"] .ui-dialog-head { min-height: 0; padding-block: var(--sv-space-3) var(--sv-space-2); }
   .ui-dialog[data-layout="dialog"] .ui-dialog-body { padding-bottom: var(--sv-space-4); }
   .ui-dialog[data-layout="dialog"] .ui-dialog-foot { padding-block: var(--sv-space-3); }

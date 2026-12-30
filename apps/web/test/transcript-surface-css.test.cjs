@@ -77,6 +77,8 @@ function mediaMatches(condition, env) {
         case "max-width": return env.width <= px();
         case "min-height": return env.height >= px();
         case "max-height": return env.height <= px();
+        case "max-device-width": return env.width <= px(); // each of these layouts is its whole screen
+        case "max-device-height": return env.height <= px();
         case "pointer": case "any-pointer": return value === env.pointer;
         case "hover": case "any-hover": return value === env.hover;
         case "prefers-reduced-motion": return value === "reduce" ? Boolean(env.reduced) : !env.reduced;

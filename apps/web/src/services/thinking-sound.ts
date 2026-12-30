@@ -1,26 +1,17 @@
 import { host } from "../host";
-import type { CueBridge, CueOptions } from "../host/types";
 import { nextGapSeconds, thinkingSound, thinkingSoundGain, thinkingSoundIntervalScale, thinkingSoundUrl, type ThinkingSound } from "./thinking-sounds";
 
 /* The thinking sound's player: the sound the person chose (services/thinking-sounds.ts), played now and then at its own
  * cadence stretched or shortened by the person's frequency, and at its level moved by the person's offset, in the page's
  * Web Audio. When it plays is not its business (features/call/PresenceSound.tsx decides, by Settings → Call and the
- * screen); Settings' Try plays it here too.
+ * screen); Settings' Try plays it here too. Where
+ * an app plays the sound itself (`host.cue`), only the Try is played here.
  *
  * A browser lets a page start its audio only from a gesture: WebKit keeps an AudioContext made later suspended, silent
  * for good, and the sound starts when the agent starts working, never in a gesture (sidevoice-web#439). So the page's
  * one context for it is begun in the Join tap (`primeThinkingSound`, beside the lock screen's element), and every play
  * of the call is in it; where the page made none in a gesture (an app's webview, which lets a page start its audio at
- * any time), it is made when the sound first plays.
- *
- * An app that plays the cue itself (`host.cue`: the phone's native call holds the audio session, and a webview's Web Audio
- * is not sure to come out through it) is asked to, with the sound, the offset and the frequency (`intervalScale`), and the
- * page's context is never made. An app before the frequency drops it and plays the sound's own cadence: still the app's,
- * not the page's, which may not be heard there. An app that holds the cue for the lock (`thinkingSoundHeldForLock`) may be
- * asked to play it only while the screen is locked (`whileLocked`): "only with the screen off" on a phone whose page may be
- * suspended once the screen locks.
- * An app whose `host.cue` does not take them (one before the sounds) would play its own sound, not the chosen one: the
- * page plays the chosen one itself there. */
+ * any time), it is made when the sound first plays. */
 
 /** Each play goes through the person's offset, then a limiter that keeps a raised sound from clipping (the settings it was
  *  approved with: a threshold just under full scale, a hard knee and a high ratio, quick to act). */
@@ -30,9 +21,8 @@ const LIMITER = { threshold: -2, knee: 0, ratio: 20, attack: 0.003, release: 0.1
 const TAIL_SECONDS = 0.15;
 const RELEASE_MS = 400;
 
-/** The sound, the person's offset in dB, and their frequency (a factor on the sound's gaps; none: 1, its own cadence).
- *  `whileLocked`: only while the screen is locked, for an app that holds the cue for it (`thinkingSoundHeldForLock`). */
-export interface ThinkingSoundChoice { sound: string; gainDb: number; intervalScale?: number; whileLocked?: boolean }
+/** The sound, the person's offset in dB, and their frequency (a factor on the sound's gaps; none: 1, its own cadence). */
+export interface ThinkingSoundChoice { sound: string; gainDb: number; intervalScale?: number }
 
 let context: AudioContext | null = null;
 let playing = 0;
@@ -47,23 +37,10 @@ function audioContext(): AudioContext | null {
   return context;
 }
 
-/** The app's player where it plays the chosen sound itself: its start takes the sound and the offset. */
-function hostCue(): CueBridge | null {
-  const cue = host().cue;
-  const options = cue?.options;
-  return cue && Array.isArray(options) && options.includes("sound") && options.includes("gainDb") ? cue : null;
-}
-
-/** Whether the app plays the cue itself and holds it for the lock: started with `whileLocked`, it plays only while the
- *  screen is locked, starting and stopping by itself (an app that does not list it would play at once). */
-export function thinkingSoundHeldForLock(): boolean {
-  return hostCue()?.options?.includes("whileLocked") ?? false;
-}
-
 /** Begins the page's context for the sound, inside the Join gesture: resumed there, it may resume again later. Quiet
  *  until a sound plays: it is suspended again once the gesture's resume is through. */
 export function primeThinkingSound(): void {
-  if (hostCue()) return;
+  if (host().cue) return;
   const made = audioContext();
   if (!made) return;
   made.resume().then(() => { if (!playing && made.state === "running") void made.suspend().catch(() => undefined); }, () => undefined);
@@ -101,8 +78,8 @@ export interface ThinkingSoundLoop {
   setGain(gainDb: number): void;
   /** The person's frequency: the play waiting on the clock is moved to where it puts it. */
   setIntervalScale(scale: number): void;
-  /** Stops it. The page's own copy fades out (TAIL_SECONDS) and says when it has: what follows it (the app's cue taking
-   *  over) starts then, never over it. Nothing to wait for where it stops at once (the app's cue, nothing played yet). */
+  /** Stops it. It fades out (TAIL_SECONDS) and says when it has: what follows it starts then, never over it. Nothing to wait
+   *  for where it stops at once (nothing played yet). */
   stop(): Promise<void> | void;
 }
 
@@ -207,32 +184,6 @@ function startLoop(made: AudioContext, sound: ThinkingSound, gainDb: number, int
   };
 }
 
-/** The host's own player, started and stopped as the page's would be. A host that throws is not worth a call's failing, and
- *  is still asked to stop. */
-function playInHost(cue: CueBridge, options: CueOptions & { gainDb: number; intervalScale: number }): ThinkingSoundLoop {
-  // A start that throws may have begun to play: its cleanup still asks the host to stop.
-  try { cue.start("thinking", options); } catch { /* Stopped below. */ }
-  let stopped = false;
-  let current = options;
-  return {
-    setGain(gainDb) {
-      if (stopped || thinkingSoundGain(gainDb) === current.gainDb) return;
-      current = { ...current, gainDb: thinkingSoundGain(gainDb) };
-      try { cue.start("thinking", current); } catch { /* It plays what it played. */ }
-    },
-    setIntervalScale(scale) {
-      if (stopped || thinkingSoundIntervalScale(scale) === current.intervalScale) return;
-      current = { ...current, intervalScale: thinkingSoundIntervalScale(scale) };
-      try { cue.start("thinking", current); } catch { /* It plays what it played. */ }
-    },
-    stop() {
-      if (stopped) return;
-      stopped = true;
-      try { cue.stop("thinking"); } catch { /* Nothing to stop. */ }
-    },
-  };
-}
-
 /** The page's own loop, kept in the count of what plays: the context is suspended again only once nothing does. */
 function playInPage(choice: ThinkingSoundChoice, random: () => number): ThinkingSoundLoop | null {
   const made = audioContext();
@@ -265,23 +216,9 @@ function playInPage(choice: ThinkingSoundChoice, random: () => number): Thinking
 
 const SILENT: ThinkingSoundLoop = { setGain: () => undefined, setIntervalScale: () => undefined, stop: () => undefined };
 
-/** Plays the chosen sound at its cadence until the returned loop is stopped: in the app where it plays the chosen sound
- *  itself, else in the page. Nothing where the page has no Web Audio. `whileLocked` goes to an app that holds the cue for
- *  the lock, and nowhere else: the page's own player has no lock to wait for, and its caller decides by the screen instead. */
+/** Plays the chosen sound at its cadence, in the page, until the returned loop is stopped: a call's, or Settings' Try, started
+ *  by the person's press (which lets the page's audio start). Nothing where the page has no Web Audio. */
 export function playThinkingSound(choice: ThinkingSoundChoice, random: () => number = Math.random): ThinkingSoundLoop {
-  const cue = hostCue();
-  if (cue) {
-    return playInHost(cue, {
-      sound: thinkingSound(choice.sound).id, gainDb: thinkingSoundGain(choice.gainDb), intervalScale: thinkingSoundIntervalScale(choice.intervalScale),
-      ...(choice.whileLocked && thinkingSoundHeldForLock() ? { whileLocked: true } : {}),
-    });
-  }
-  return playInPage(choice, random) ?? SILENT;
-}
-
-/** Settings' Try: the chosen sound in the page, at its cadence and the frequency set, started by the person's press (which
- *  lets the page's audio start). Always the page's: the app plays its cue only in a call. */
-export function previewThinkingSound(choice: ThinkingSoundChoice, random: () => number = Math.random): ThinkingSoundLoop {
   return playInPage(choice, random) ?? SILENT;
 }
 
