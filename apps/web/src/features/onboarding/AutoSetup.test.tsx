@@ -101,6 +101,8 @@ test("Set up waits until this device's models are read and the recommendation kn
   expect(actions.setUpRecommendedVoice).not.toHaveBeenCalled();
   catalogue("failed", { error: "Couldn't read the models." });
   expect(go()).toHaveAttribute("aria-disabled", "true");
+  // Its error put away, Retry stays.
+  await click(document.querySelector(".wizard-mode .ui-alert-dismiss")!);
   await click(wizard().getByRole("button", { name: "Retry" }));
   expect(actions.loadVoiceCatalogue).toHaveBeenCalled();
   // Custom is not held, and its steps say the failure themselves.

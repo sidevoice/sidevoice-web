@@ -149,6 +149,9 @@ const NOTHING_YET = absent("smart-turn-v3", "whisper-base", "kokoro-82m-v1.0");
  *  models can be changed later. */
 export const Mode: Story = { name: "How to get the voice ready", render: () => <Setup step="WM" record={REMOTE} facts={NOTHING_YET} app={computer()} /> };
 export const ModePhone: Story = onAPhone({ name: "How to get the voice ready · phone", render: () => <Setup step="WM" record={REMOTE} facts={NOTHING_YET} app={phone()} /> });
+/** This device's models could not be read: Set up is held, with the error and its Retry; Custom goes on. */
+export const ModeFailedPhone: Story = onAPhone({ name: "How to get the voice ready · models not read · phone",
+  render: () => <Setup step="WM" record={REMOTE} facts={{ voiceCatalogue: { state: "failed", catalogs: [], error: "The models could not be read. Try again.", details: "The engine did not answer" } }} app={phone()} /> });
 /** Every recommended model already here: it says there is nothing to download. */
 export const ModeDownloaded: Story = { name: "How to get the voice ready · models already here", render: () => <Setup step="WM" record={REMOTE} app={computer()} /> };
 const RECOMMENDED = { ...REMOTE, voice_mode: "recommended" as const };

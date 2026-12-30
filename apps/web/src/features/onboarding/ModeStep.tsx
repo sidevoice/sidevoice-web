@@ -43,6 +43,8 @@ export function ModeStep({ mode, onChange, note, t }: { mode: VoiceMode; onChang
   const retry = <Button type="button" variant="secondary" size="sm" id="wizard-mode-retry" onClick={load}><RefreshIcon />{t("voice.retry")}</Button>;
   return <section className="wizard-mode">
     <div className="wizard-mode-hero"><MicrophoneHero state="prompt" className="perm-hero-figure" /></div>
+    {/* Over the cards, so its Retry is on screen on a phone too; put away, Retry stays: nothing else reads them again here. */}
+    {mode === "recommended" && catalogue.state === "failed" && <Alert tone="danger" live className="voice-catalogue-error" title={catalogue.error} details={catalogue.details} action={retry} remains={retry} />}
     <RadioGroup<VoiceMode> id="wizard-mode" className="machine-choices wizard-mode-choices" label={t("autoSetup.mode.intro")} value={mode} onValueChange={onChange}>
       <ChoiceCard value="recommended" id="wizard-mode-recommended" className="machine-choice">
         <SidevoiceMark size={20} />
@@ -57,7 +59,6 @@ export function ModeStep({ mode, onChange, note, t }: { mode: VoiceMode; onChang
         <Text as="span" size="sm" className="machine-choice-note">{t("autoSetup.mode.customNote")}</Text>
       </ChoiceCard>
     </RadioGroup>
-    {mode === "recommended" && catalogue.state === "failed" && <Alert tone="danger" live className="voice-catalogue-error" title={catalogue.error} details={catalogue.details} action={retry} />}
     {note && <Text size="sm">{note}</Text>}
   </section>;
 }
