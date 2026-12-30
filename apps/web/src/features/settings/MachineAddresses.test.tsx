@@ -6,7 +6,7 @@ import type { MachineView } from "../../state/room-types";
 
 afterEach(cleanup);
 
-const NUC = "https://nuc.example", LAN = "http://192.168.1.20:10829";
+const NUC = "https://nuc.example", LAN = "https://192.168.1.20:10829";
 const machine = (extra: Partial<MachineView> = {}): MachineView => ({ id: "fp-nuc", pairingId: "fp-nuc", host: "NUC", revoked: false, reach: "direct", state: "connected",
   addresses: [NUC, LAN], lastUrl: LAN, urls: [NUC, LAN], ...extra });
 const hostMismatch = (signedHost = "internal.lan", usedHost = "proxy.example") => Object.assign(pairingError("x", "host-mismatch"), { signedHost, usedHost });
@@ -23,20 +23,16 @@ const add = (text: string) => {
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
 };
 
-test("each address is a row of plain text, https:// left out and http:// shown, with two icon buttons at its end", () => {
+test("each address is a row of plain text, https:// left out, with two icon buttons at its end; a public name says its server reads what passes", () => {
   actions();
   render(<MachineAddresses machine={machine()} />);
-  const https = rowOf(NUC), http = rowOf(LAN);
-  expect(within(https).getByText("nuc.example").tagName).toBe("CODE");
-  expect(within(http).getByText("http://192.168.1.20:10829").tagName).toBe("CODE");
-  // Edit and Remove only: no Check.
-  for (const row of [https, http]) expect(within(row).getAllByRole("button").map((button) => button.getAttribute("data-action"))).toEqual(["edit", "remove"]);
-  expect(screen.queryByRole("button", { name: /^Check/ })).toBeNull();
-  expect(within(https).getByRole("button", { name: "Edit nuc.example" })).toBeTruthy();
-  expect(within(http).getByRole("button", { name: "Remove http://192.168.1.20:10829" })).toBeTruthy();
-  // Add address is in the section's head, and it is a list.
-  expect(screen.getByRole("heading", { name: "Addresses" }).closest(".address-head")?.contains(screen.getByRole("button", { name: "Add address" }))).toBe(true);
-  expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  const proxy = rowOf(NUC), own = rowOf(LAN), label = "The server at this name can read everything that passes through it.";
+  expect(within(proxy).getByText("nuc.example").tagName).toBe("CODE");
+  expect(within(proxy).getByText(label)).toBeInTheDocument();
+  expect(within(own).getByText("192.168.1.20:10829").tagName).toBe("CODE");
+  expect(within(own).queryByText(label)).toBeNull();
+  expect(within(own).getByRole("button", { name: "Edit 192.168.1.20:10829" })).toBeTruthy();
+  expect(within(own).getByRole("button", { name: "Remove 192.168.1.20:10829" })).toBeTruthy();
 });
 
 test("the only status is an Active tag, on the address in use (the one that answered last); no word and no dot for anything else", () => {
@@ -109,7 +105,7 @@ test("a list full of hidden loopback addresses is full too: Add address is block
   expect(screen.getByText("A machine can keep up to 16 addresses. Remove one to add another.").id).toBe(button.getAttribute("aria-describedby"));
 });
 
-test("edit in place sends the address it replaces; public plain http and a full list say why, in the form's words", async () => {
+test("edit in place sends the address it replaces; plain http and a full list say why, in the form's words", async () => {
   const done = actions({ addMachineAddress: vi.fn().mockRejectedValueOnce(pairingError("x", "address-insecure")).mockRejectedValueOnce(pairingError("x", "address-full")) });
   render(<MachineAddresses machine={machine()} />);
   fireEvent.click(screen.getByRole("button", { name: "Edit nuc.example" }));
@@ -118,7 +114,7 @@ test("edit in place sends the address it replaces; public plain http and a full 
   expect(rowOf(NUC)).toBeNull();
   fireEvent.change(screen.getByLabelText("Address"), { target: { value: "http://203.0.113.5" } });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
-  await screen.findByText(/Unencrypted http:\/\/ is only for addresses on a private network/);
+  await screen.findByText(/Sidevoice never connects to another computer without encryption/);
   expect(done.addMachineAddress).toHaveBeenLastCalledWith("fp-nuc", "http://203.0.113.5", { replacing: NUC });
   fireEvent.click(screen.getByRole("button", { name: "Save" }));
   await screen.findAllByText("A machine can keep up to 16 addresses. Remove one to add another.");
@@ -136,21 +132,24 @@ test("Cancel and Escape put the row back", () => {
   expect(screen.queryByLabelText("Address")).toBeNull();
 });
 
-test("consent for private plain http is asked once and sent as insecure", async () => {
-  const done = actions({ addMachineAddress: vi.fn().mockRejectedValueOnce(pairingError("x", "pairing-http-private")).mockResolvedValue({ url: "http://192.168.1.30:10829" }) });
+test("what answered there instead is said under the field, and nothing offers to go on", async () => {
+  const done = actions({ addMachineAddress: vi.fn().mockRejectedValueOnce(pairingError("x", "machine-unencrypted")).mockRejectedValueOnce(pairingError("x", "machine-untrusted")) });
   render(<MachineAddresses machine={machine()} />);
   add("192.168.1.30");
-  fireEvent.click(await screen.findByRole("button", { name: "Use it without encryption" }));
-  await waitFor(() => expect(done.addMachineAddress).toHaveBeenLastCalledWith("fp-nuc", "192.168.1.30", { replacing: null, insecure: true }));
+  await screen.findByText(/^This address answered without encryption\..*Update Sidevoice on that computer\.$/);
+  expect(screen.queryByRole("button", { name: /anyway|without encryption/i })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await screen.findByText(/^Something else answered at this address, not this machine\./);
+  expect(done.addMachineAddress).toHaveBeenLastCalledWith("fp-nuc", "192.168.1.30", { replacing: null });
 });
 
 test("Remove is one press and asks nothing; it says what went, and Undo puts the exact entry back without proving it again", async () => {
   const entry = { url: LAN, index: 1, last: true };
   const done = actions({ removeMachineAddress: vi.fn().mockResolvedValue(entry) });
   const { rerender } = render(<MachineAddresses machine={machine()} />);
-  fireEvent.click(within(rowOf(LAN)).getByRole("button", { name: "Remove http://192.168.1.20:10829" }));
+  fireEvent.click(within(rowOf(LAN)).getByRole("button", { name: "Remove 192.168.1.20:10829" }));
   expect(screen.queryByRole("dialog")).toBeNull();
-  await screen.findByText(/Removed http:\/\/192\.168\.1\.20:10829\./);
+  await screen.findByText(/Removed 192\.168\.1\.20:10829\./);
   expect(done.removeMachineAddress).toHaveBeenCalledWith("fp-nuc", LAN);
   // The app took it out of the list.
   rerender(<MachineAddresses machine={machine({ addresses: [NUC], urls: [NUC], lastUrl: null })} />);
@@ -161,23 +160,11 @@ test("Remove is one press and asks nothing; it says what went, and Undo puts the
   await waitFor(() => expect(screen.queryByRole("button", { name: "Undo" })).toBeNull());
 });
 
-test("with one address there is no Remove; with one usable address among several, Remove is blocked and the row says why", async () => {
-  const done = actions();
-  const { unmount } = render(<MachineAddresses machine={machine({ addresses: [NUC], urls: [NUC] })} />);
+test("with one address there is no Remove", () => {
+  actions();
+  render(<MachineAddresses machine={machine({ addresses: [NUC], urls: [NUC] })} />);
   expect(within(rowOf(NUC)).queryByRole("button", { name: /Remove/ })).toBeNull();
   expect(within(rowOf(NUC)).getByRole("button", { name: "Edit nuc.example" })).toBeTruthy();
-  unmount();
-  // The plain-http one is stored but not usable (no consent): the https one is the only way in.
-  render(<MachineAddresses machine={machine({ urls: [NUC] })} />);
-  const row = rowOf(NUC), remove = within(row).getByRole("button", { name: "Remove nuc.example" });
-  const why = within(row).getByText("The only address that works now: add another before removing it.");
-  expect(remove.getAttribute("aria-disabled")).toBe("true");
-  expect(remove.getAttribute("aria-describedby")).toBe(why.id);
-  fireEvent.click(remove);
-  expect(done.removeMachineAddress).not.toHaveBeenCalled();
-  // The one that does not work can go.
-  expect(within(rowOf(LAN)).getByRole("button", { name: /Remove http:/ }).getAttribute("aria-disabled")).toBeNull();
-  expect(within(rowOf(LAN)).queryByText(/The only address that works/)).toBeNull();
 });
 
 test("a removal the store refuses says why, and the list at 16 cannot add", async () => {

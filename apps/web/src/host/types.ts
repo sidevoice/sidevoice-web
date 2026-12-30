@@ -95,11 +95,6 @@ export interface ScreenAwake {
 }
 
 /** The lock screen and the screen's lock, three separate responsibilities. */
-/** What the host's transport can do, and only that. */
-export interface ReachTransport {
-  /** Whether this host can send plain http to a private address at all. A page served over https cannot (mixed content). */
-  readonly plainHttpPrivate: boolean;
-}
 
 export interface HostPresence {
   /** Who owns the lock screen's media: `app` when the app answers the headset and shows Now Playing itself (macOS), so the
@@ -603,13 +598,27 @@ export interface CallSocket {
 export interface CallLink {
   /** Who holds the socket: the page, or the app. */
   readonly runs: "page" | "app";
-  /** Opens the socket to `url` with the subprotocols `protocols`. */
-  open(url: string, protocols: string[]): CallSocket;
+  /** Opens the socket to `url` with the subprotocols `protocols`; `machine`: the fingerprint of the paired machine it is to. */
+  open(url: string, protocols: string[], machine: string): CallSocket;
 }
 
 /** What an app offers as `host.callLink`. */
 export interface CallLinkBridge {
-  open(url: string, protocols: string[]): CallSocket;
+  open(url: string, protocols: string[], machine: string): CallSocket;
+}
+
+/** What this page asks a paired machine with: `fetch(machine)` is a `fetch` for the machine of that fingerprint. In an app the
+ *  request is the app's, which sends nothing before the other end proves it is the machine; it fails with a `code`,
+ *  `machine_untrusted` and `machine_unencrypted` among them. In a browser it is the browser's own. */
+export interface MachineTransport {
+  fetch(machine: string): typeof fetch;
+}
+
+/** What an app offers as `host.machines` (sidevoice-desktop docs/BRIDGE.md → "The machine requests"): answers whatever the status,
+ *  and rejects with the `key` of why nothing came back. */
+export interface MachinesBridge {
+  request(request: { url: string; machine: string; method: string; headers: [string, string][]; body: string | null; timeout: number }, signal?: AbortSignal):
+    Promise<{ status: number; headers: [string, string][]; body: string }>;
 }
 
 /** The app's own log in pages (sidevoice-desktop `app_log_read`; docs/BRIDGE.md): the same read as the core's `GET /api/logs`.
@@ -662,7 +671,8 @@ export interface Host {
    *  WebKit's `-apple-system-body`: 17 at the default size); null elsewhere. lib/text-scale.ts turns it into a scale. */
   systemTextSize(): number | null;
   exclusive<T>(name: string, run: () => T | Promise<T>, options?: { ifAvailable?: boolean }): Promise<T | undefined>;
-  reach: ReachTransport;
+  /** What this page asks a machine with. */
+  machines: MachineTransport;
   localHost: LocalHostBridge | null;
   reset: ResetBridge | null;
   muteShortcut: MuteShortcutBridge | null;

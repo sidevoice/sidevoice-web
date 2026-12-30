@@ -777,32 +777,9 @@ test("this computer is not among the remote machines; stopped, its card says Not
 });
 
 
-test("a machine paired without encryption shows exactly what the same machine paired with it shows: its entry, its page", async () => {
-  // The same machine, paired over https or — as the person agreed when pairing — over plain http on a private network.
-  const lab = { fp: "fp-lab", host: "Lab box" };
-  const encrypted = paired({ ...lab, urls: ["https://lab.example", "http://192.168.1.20:8768"] });
-  const unencrypted = paired({ ...lab, insecure: true, urls: ["http://192.168.1.20:8768"] });
-  // What the person meets under Machines, with Lab box's page open; React's own ids are counted afresh each render.
-  const shown = async (pairing: PairingSummary) => {
-    actions();
-    room([pairing, paired()], { remoteHostStatus: { "fp-lab": { state: "connected", checkedAt: 1_700_000_000_000 } },
-      machineLinks: { "fp-lab": { reach: "ok", via: "node" }, "fp-nuc": { reach: "ok", via: "node" } } });
-    await act(async () => { entry("Lab box").click(); });
-    expect(screen.getByRole("region", { name: "Lab box" })).toBeInTheDocument();
-    const html = document.getElementById("machines")!.outerHTML.replace(/«r[0-9a-z]+»|:r[0-9a-z]+:|_r_[0-9a-z]+_/g, "«id»");
-    cleanup();
-    return html;
-  };
-  const plain = await shown(unencrypted);
-  expect(plain).toBe(await shown(encrypted));
-  // And nothing in it speaks of encryption: no words, no open lock, no (i) about the connection.
-  expect(plain).not.toMatch(/encrypt|data-icon-key="lock|insecure|About this connection/i);
-  expect(plain).toContain("Lab box, Online");
-});
-
 test("a machine's page says the port its Core listens on, as its pairing advertises it, and nothing when no address carries one", async () => {
   actions();
-  const lab = paired({ fp: "fp-lab", host: "Lab box", urls: ["https://lab.example", "http://192.168.1.20:9000"] });
+  const lab = paired({ fp: "fp-lab", host: "Lab box", urls: ["https://lab.example", "https://192.168.1.20:9000"] });
   room([lab, paired()], { remoteHostStatus: { "fp-lab": { state: "connected", checkedAt: 1_700_000_000_000 } },
     machineLinks: { "fp-lab": { reach: "ok", via: "node" }, "fp-nuc": { reach: "ok", via: "node" } } });
   await act(async () => { entry("Lab box").click(); });
@@ -1044,7 +1021,7 @@ test("a core whose API this app cannot use is said on the card, as it was in Upd
 });
 
 /** A remote machine's page, with its service as it says it. */
-async function remotePage(version: string | null | undefined, extra: Record<string, unknown> = {}, pairing: PairingSummary = paired({ urls: ["https://nuc.example", "http://192.168.1.20:9000"] })) {
+async function remotePage(version: string | null | undefined, extra: Record<string, unknown> = {}, pairing: PairingSummary = paired({ urls: ["https://nuc.example", "https://192.168.1.20:9000"] })) {
   const done = { ...actions(), machineDevices: vi.fn().mockResolvedValue([]), loadHostAgents: vi.fn(), loadMachineInfo: vi.fn() };
   window.sidevoiceActions = done as unknown as typeof window.sidevoiceActions;
   const store = room([pairing], { remoteHostStatus: version === undefined ? {} : { [pairing.fp]: { state: "connected", checkedAt: 1, version } },
@@ -1112,7 +1089,7 @@ test("a remote machine that does not answer: the same card, Offline at the right
   localStorage.setItem("sidevoice.service-last-seen", JSON.stringify({ "fp-nuc": "0.22.9" }));
   actions();
   window.sidevoiceActions = { ...actions(), machineDevices: vi.fn().mockResolvedValue([]), loadHostAgents: vi.fn(), loadMachineInfo: vi.fn() } as unknown as typeof window.sidevoiceActions;
-  room([paired({ urls: ["http://192.168.1.20:9000"] })], { machineLinks: { "fp-nuc": { reach: "offline", via: "" } } });
+  room([paired({ urls: ["https://192.168.1.20:9000"] })], { machineLinks: { "fp-nuc": { reach: "offline", via: "" } } });
   await act(async () => { entry("NUC").click(); });
   const card = cardOf(screen.getByRole("region", { name: "NUC" }));
   expect(card.querySelector(".host-status-head .host-status-state")).toHaveTextContent("Offline");
@@ -1125,7 +1102,7 @@ test("a remote machine that does not answer: the same card, Offline at the right
   localStorage.removeItem("sidevoice.service-last-seen");
   actions();
   window.sidevoiceActions = { ...actions(), machineDevices: vi.fn().mockResolvedValue([]), loadHostAgents: vi.fn(), loadMachineInfo: vi.fn() } as unknown as typeof window.sidevoiceActions;
-  room([paired({ urls: ["http://192.168.1.20:9000"] })], { machineLinks: { "fp-nuc": { reach: "offline", via: "" } } });
+  room([paired({ urls: ["https://192.168.1.20:9000"] })], { machineLinks: { "fp-nuc": { reach: "offline", via: "" } } });
   await act(async () => { entry("NUC").click(); });
   expect(cardFacts(screen.getByRole("region", { name: "NUC" }).parentElement!)).toEqual([["Port", "9000", null]]);
 });
@@ -1176,10 +1153,12 @@ test("this computer, where the app makes pairing codes: Pair a device at its Pai
   const dialog = await screen.findByRole("dialog", { name: "Pair a device" });
   expect(pairingCode).toHaveBeenCalledOnce();
   await waitFor(() => expect(dialog.querySelector(".pair-device-text code")?.textContent).toBe("SV1.for-the-phone"));
+  // The dialog reads who is paired already, to tell a device that joins from the ones that were there.
+  expect(done.localHostDevices).toHaveBeenCalledTimes(2);
   // Closed, the device it paired shows: the list read again, quietly (no Working… over it).
   await act(async () => { fireEvent.click(within(dialog).getByRole("button", { name: "Close" })); });
   await waitFor(() => expect(within(thisDevice()).getByText("Phone")).toBeInTheDocument());
-  expect(done.localHostDevices).toHaveBeenCalledTimes(2);
+  expect(done.localHostDevices).toHaveBeenCalledTimes(3);
 });
 
 test("this computer not answering: Pair a device stays, unavailable, and says why", async () => {

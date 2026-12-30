@@ -1,5 +1,5 @@
-import { describe, expect, onTestFinished, test, vi } from "vitest";
-import { cardSeam, host, reachOfOrigin } from ".";
+import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
+import { cardSeam, host } from ".";
 import { browserDeviceName, browserShortcutModifier } from "./identity";
 import { translator } from "../i18n/translator";
 import { nativeHost, watchHostMember } from "./native";
@@ -159,15 +159,6 @@ describe("the shortcut modifier and the transport", () => {
     withHost({ os: "ios" });
     expect(host().identity).not.toHaveProperty("os");
     expect(host().identity.shortcutModifier).toBe(browserShortcutModifier());
-  });
-
-  test("an app says whether its transport sends plain http to a private address, and the browser's stands where it does not", () => {
-    withHost({ reach: { plainHttpPrivate: true } });
-    expect(host().reach.plainHttpPrivate).toBe(true);
-    withHost({ reach: { plainHttpPrivate: false } });
-    expect(host().reach.plainHttpPrivate).toBe(false);
-    withHost({ reach: { plainHttpPrivate: "yes" } });
-    expect(host().reach.plainHttpPrivate).toBe(reachOfOrigin(window.location.origin).plainHttpPrivate);
   });
 });
 
@@ -437,13 +428,61 @@ describe("the call link", () => {
     withHost({ callLink: { open } });
     const link = host().callLink;
     expect(link.runs).toBe("app");
-    expect(link.open("wss://core.example/api/presentation/ws", ["sidevoice", "sidevoice.token.t"])).toBe(socket);
-    expect(open).toHaveBeenCalledWith("wss://core.example/api/presentation/ws", ["sidevoice", "sidevoice.token.t"]);
+    expect(link.open("wss://core.example/api/presentation/ws", ["sidevoice", "sidevoice.token.t"], "fp-mac")).toBe(socket);
+    expect(open).toHaveBeenCalledWith("wss://core.example/api/presentation/ws", ["sidevoice", "sidevoice.token.t"], "fp-mac");
   });
 
   test("an app's member without `open` is no link: the page keeps its own", () => {
     withHost({ callLink: {} });
     expect(host().callLink.runs).toBe("page");
+  });
+});
+
+describe("the way to a machine", () => {
+  afterEach(() => { vi.unstubAllGlobals(); });
+  const URL_ = "https://192.168.1.20:10829/api/device/devices";
+
+  test("is the browser's own fetch outside an app", async () => {
+    const page = vi.fn(async () => new Response("{}"));
+    vi.stubGlobal("fetch", page);
+    withHost(undefined);
+    await host().machines.fetch("fp-mac")(URL_, { method: "DELETE" });
+    expect(page).toHaveBeenCalledWith(URL_, { method: "DELETE" });
+  });
+
+  test("in an app is the app's, with the machine's fingerprint, and answers as a fetch does; only this computer is asked by the page", async () => {
+    const page = vi.fn(async () => new Response("here"));
+    vi.stubGlobal("fetch", page);
+    let answer = { status: 401, headers: [["x-kind", "a"]], body: '{"error":"device.removed"}' };
+    const request = vi.fn(async () => answer);
+    withHost({ machines: { request } });
+    const ask = host().machines.fetch("fp-mac");
+    const refused = await ask(URL_, { method: "PATCH", headers: { Authorization: "Bearer t", "Content-Type": "application/json" }, body: "{}" });
+    expect(request).toHaveBeenCalledWith({ url: URL_, machine: "fp-mac", method: "PATCH", body: "{}", timeout: 60_000,
+      headers: [["authorization", "Bearer t"], ["content-type", "application/json"]] }, undefined);
+    expect([refused.status, refused.headers.get("x-kind"), await refused.json()]).toEqual([401, "a", { error: "device.removed" }]);
+    answer = { status: 204, headers: [], body: "" };
+    expect((await ask(URL_)).status).toBe(204);
+    // A redirect is not an answer.
+    answer = { status: 307, headers: [["location", "https://elsewhere.example"]], body: "" };
+    await expect(ask(URL_)).rejects.toThrow(TypeError);
+    expect(page).not.toHaveBeenCalled();
+    // An http address of another computer is the app's to refuse: never the page's to send.
+    for (const url of ["http://192.168.1.20:10829/a", "http://127.0.0.1.attacker.net/a", "http://localhost.attacker.net/a"]) await ask(url).catch(() => {});
+    expect(page).not.toHaveBeenCalled();
+    for (const url of ["http://127.0.0.1:43127/api/host/status", "http://localhost:10829/a", "http://[::1]:10829/a"]) expect(await (await ask(url)).text()).toBe("here");
+  });
+
+  test("a failure carries the app's key for it, and a request given up is an abort", async () => {
+    const request = vi.fn((_asked: unknown, signal?: AbortSignal) => new Promise((_, reject) => {
+      if (signal) signal.addEventListener("abort", () => reject({ key: "machine_cancelled" })); else reject({ key: "machine_untrusted" });
+    }));
+    withHost({ machines: { request } });
+    const ask = host().machines.fetch("fp-mac");
+    await expect(ask(URL_)).rejects.toMatchObject({ name: "TypeError", code: "machine_untrusted" });
+    const giveUp = new AbortController(), asked = ask(URL_, { signal: giveUp.signal });
+    giveUp.abort();
+    await expect(asked).rejects.toMatchObject({ name: "AbortError" });
   });
 });
 

@@ -76,11 +76,12 @@ test("out of a call, the reach note speaks of the machine of the conversation be
     machineLinks: { "fp-nuc": { reach: "offline", via: "" }, "fp-ws": { reach: "away", via: "" } } }).getState().facts)).toMatch(/^No machine available/);
 });
 
-test("a pairing kept without encryption by the person's choice is a machine like any other: its view says nothing of it", () => {
-  const machines = (insecure: boolean) => createRoomSessionStore({ pairings: [{ ...remote, urls: ["http://192.168.1.20:8768"], ...(insecure ? { insecure } : {}) }],
-    machineLinks: { "fp-nuc": { reach: "ok", via: "node" } } }).getState().machines;
-  expect(machines(true)).toEqual(machines(false));
-  expect(machines(true)[0]).not.toHaveProperty("insecure");
+test("something else answering in a machine's place is said, and the machine is offline, not gone", () => {
+  for (const [reach, words] of [["untrusted", /^Something else answered in place of “.+”/], ["unencrypted", /^“.+” answered without encryption.*Update Sidevoice/]] as const) {
+    const store = createRoomSessionStore({ pairings: [remote], callNode: remote.fp, machinesReady: true, machineLinks: { [remote.fp]: { reach, via: "" } } });
+    expect(store.getState().machines[0].state, reach).toBe("offline");
+    expect(reachNote(store.getState().facts), reach).toMatch(words);
+  }
 });
 
 test("a request to a machine that is away says so of that machine, never that no machine is available (web#362)", () => {

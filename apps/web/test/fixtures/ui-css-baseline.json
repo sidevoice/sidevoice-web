@@ -36,8 +36,8 @@
   "paint": 11
  },
  "features/pairing/pairing.css": {
-  "uiSelectors": 14,
-  "paint": 8
+  "uiSelectors": 10,
+  "paint": 7
  },
  "features/room/agent-message.css": {
   "uiSelectors": 2,
