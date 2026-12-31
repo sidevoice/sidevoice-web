@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.42.0](https://github.com/sidevoice/sidevoice-web/compare/v0.41.0...v0.42.0) (2026-12-31)
+
+
+### Features
+
+* **onboarding:** say how much Recommended downloads before it starts ([#731](https://github.com/sidevoice/sidevoice-web/issues/731)) ([3059fe8](https://github.com/sidevoice/sidevoice-web/commit/3059fe82d87f4526cc20a3f5513cd1ad064a1191))
+* **settings:** link the privacy policy and support from General ([#730](https://github.com/sidevoice/sidevoice-web/issues/730)) ([787e136](https://github.com/sidevoice/sidevoice-web/commit/787e136f798e3cdb5e593d3f0cfd8ef09bedf02b))
+* **settings:** say what a provider receives where its key is given ([#729](https://github.com/sidevoice/sidevoice-web/issues/729)) ([eb18b39](https://github.com/sidevoice/sidevoice-web/commit/eb18b39852689d44f37dbbfd519d25bbb1e89589))
+* **web:** the floating card and picture-in-picture are the call screen, small ([#716](https://github.com/sidevoice/sidevoice-web/issues/716)) ([7627623](https://github.com/sidevoice/sidevoice-web/commit/76276237c343c92fefc48c6fe52e07bd16a4f663))
+
+
+### Bug Fixes
+
+* **avatar:** the watering can's drops fall into the pot ([#711](https://github.com/sidevoice/sidevoice-web/issues/711)) ([cd7a394](https://github.com/sidevoice/sidevoice-web/commit/cd7a394a2df296e3dc2282b1674cbf1d6678a01f))
+* **call:** hand the thinking sound's settings to the app and let it decide when it plays ([#727](https://github.com/sidevoice/sidevoice-web/issues/727)) ([7624706](https://github.com/sidevoice/sidevoice-web/commit/76247060c2976a1f7e9b83fd529e5bcd25574102))
+* **settings:** offer OpenAI for transcription only ([#722](https://github.com/sidevoice/sidevoice-web/issues/722)) ([53a5b69](https://github.com/sidevoice/sidevoice-web/commit/53a5b6978e911cf1d99db9fac181b4b22741619f))
+* **web:** keep the desktop layout clear of a tablet's status bar ([#726](https://github.com/sidevoice/sidevoice-web/issues/726)) ([068731b](https://github.com/sidevoice/sidevoice-web/commit/068731b487bd6ee5fecdb8b5f7de14e9e623701b))
+
 ## [0.41.0](https://github.com/sidevoice/sidevoice-web/compare/v0.40.1...v0.41.0) (2026-12-24)
 
 
