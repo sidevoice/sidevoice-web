@@ -475,6 +475,8 @@ export const messages: Messages = {
   "settings.general.languageLabel": "言語",
   "settings.general.languageHint": "ページのテキストの言語です。音声と文字起こしの言語は「音声」で別に設定します。",
   "settings.general.languageAuto": "自動（このデバイスの言語）",
+  "settings.general.privacy": "プライバシーポリシー",
+  "settings.general.support": "サポート",
   "settings.general.device": "このデバイス",
   "settings.general.deviceHint": "設定はこのデバイスにのみ保存されます。ほかの場所にコピーは残らず、デバイスごとに別々の設定になります。",
   "settings.general.reset": "このデバイスの設定をすべてリセット",

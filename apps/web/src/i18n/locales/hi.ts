@@ -467,6 +467,8 @@ export const messages: Messages = {
   "settings.general.languageLabel": "भाषा",
   "settings.general.languageHint": "पेज के टेक्स्ट की भाषा। आवाज़ और ट्रांसक्रिप्शन की अपनी भाषा आवाज़ सेक्शन में तय होती है।",
   "settings.general.languageAuto": "अपने आप (इस डिवाइस की भाषा)",
+  "settings.general.privacy": "गोपनीयता नीति",
+  "settings.general.support": "सहायता",
   "settings.general.device": "यह डिवाइस",
   "settings.general.deviceHint": "सेटिंग सिर्फ़ इसी डिवाइस पर सहेजी जाती हैं: कहीं और उनकी कोई कॉपी नहीं रखी जाती, और हर डिवाइस की अपनी सेटिंग होती हैं।",
   "settings.general.reset": "इस डिवाइस की सारी सेटिंग रीसेट करें",

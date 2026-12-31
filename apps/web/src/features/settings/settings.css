@@ -26,6 +26,8 @@
 @keyframes settings-pane-out { to { opacity: 0; } }
 @keyframes settings-pane-fade-in { from { opacity: 0; } }
 @keyframes settings-pane-slide-in { from { translate: 0 calc(8px * var(--pane-way, 1)); } }
+/* General's two links to the site start where the rows of the card above do (a Row's inset, not a ListRow's). */
+a.settings-site-link { --row-pad-inline: var(--sv-space-5); }
 .settings-build { font-size: var(--sv-font-sm); }
 /* The build of a nightly is a Pressable (the way into Developer options): it looks as the text did, with no pointer of a
  * button's. */

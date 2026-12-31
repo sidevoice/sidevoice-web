@@ -467,6 +467,8 @@ export const messages: Messages = {
   "settings.general.languageLabel": "언어",
   "settings.general.languageHint": "페이지 텍스트의 언어예요. 음성과 받아쓰기는 음성 설정에서 따로 정해요.",
   "settings.general.languageAuto": "자동(이 기기의 언어)",
+  "settings.general.privacy": "개인정보 처리방침",
+  "settings.general.support": "지원",
   "settings.general.device": "이 기기",
   "settings.general.deviceHint": "설정은 이 기기에만 저장돼요. 다른 곳에는 사본이 없고, 기기마다 설정이 따로 있어요.",
   "settings.general.reset": "이 기기의 모든 설정 초기화",
