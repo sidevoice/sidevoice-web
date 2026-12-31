@@ -21,7 +21,7 @@ import { hostStatusText, localHostActionIcon, localHostRecovery, runLocalHostAct
 import { useOnboarding } from "./onboarding-context";
 import { DeviceNameField } from "../settings/DeviceNameField";
 import { ReadyStep } from "./ReadyStep";
-import { ModeStep } from "./ModeStep";
+import { ModeStep, useRecommendedWait } from "./ModeStep";
 import { ModelsProgress, useModelsProgress } from "./ModelsProgress";
 import { MicrophoneContinue, PermissionsStep } from "./PermissionsStep";
 import "./onboarding.css";
@@ -255,6 +255,8 @@ export function Wizard() {
   const [choice, setChoice] = useState<"agents" | "remote" | null>(onboarding.record.choice);
   // How the models are got ready, as the two cards say it now; the record keeps it once the person goes on (Recommended by default).
   const [mode, setMode] = useState<VoiceMode>(onboarding.record.voice_mode ?? "recommended");
+  const recommendedWait = useRecommendedWait(t);
+  const modeWait = mode === "recommended" ? recommendedWait : "";
   const [completing, setCompleting] = useState(false);
   const touched = useRef(false);
   const localMachine = machines.find((machine) => machine.local && machine.state === "connected" && machine.pairingId);
@@ -458,8 +460,12 @@ export function Wizard() {
       {/* The choice's own caption, beside the button that commits it: it says the choice is not final. With large text
           it is in the body (ModeStep): the footer would take half the screen. */}
       {step === "WM" && !largeText && <Text size="sm" data-bar="note">{t("autoSetup.mode.later")}</Text>}
-      {step === "WM" && <Button type="button" variant="primary" id="wizard-mode-continue" onClick={() => void finishMode()}>
-        <TextSwap show={mode} faces={{ recommended: t("autoSetup.start"), custom: t("wizard.continue") }} /><ArrowRightIcon /></Button>}
+      {/* Recommended waits, saying why, until it can say what it downloads; Custom never does. */}
+      {step === "WM" && <Tooltip content={modeWait || null}>
+        <Button type="button" variant="primary" id="wizard-mode-continue" waiting={!!modeWait} disabled={!!modeWait} blockedBy={modeWait ? "wizard-mode-continue-why" : undefined} onClick={() => void finishMode()}>
+          <TextSwap show={mode} faces={{ recommended: t("autoSetup.start"), custom: t("wizard.continue") }} /><ArrowRightIcon /></Button>
+      </Tooltip>}
+      {step === "WM" && modeWait && <VisuallyHidden id="wizard-mode-continue-why">{modeWait}</VisuallyHidden>}
       {/* Recommended waits for its models as a manual model step waits for its own: Enter is for when they are all ready, and
           meanwhile the quiet Skip for now says what is lost and goes on without waiting (the downloads go on; the call area shows them). */}
       {step === "WP" && !progress.ready && <SkipConfirm id="wizard-skip-models" title={t("autoSetup.skip.title")} body={progress.reasons} onSkip={() => void complete()} t={t} />}

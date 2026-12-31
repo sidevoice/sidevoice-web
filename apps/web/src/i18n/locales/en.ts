@@ -1291,6 +1291,7 @@ export const messages = {
   "autoSetup.skip.title": "Continue without waiting?",
   "autoSetup.group.mode": "Setup",
   "autoSetup.mode.intro": "How do you want to get your voice ready?",
+  "autoSetup.mode.download": "Download: {size}",
   "autoSetup.mode.custom": "Custom",
   "autoSetup.mode.customNote": "You choose the end-of-turn, speech-to-text and text-to-speech models yourself.",
   "autoSetup.mode.later": "You can change the models at any time in Settings.",

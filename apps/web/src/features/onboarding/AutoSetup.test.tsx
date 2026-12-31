@@ -15,10 +15,10 @@ vi.mock("../../services/room-session-controller.js", () => ({}));
 
 const WHOLE_APP_MS = 15_000;
 
-const catalogs = (installed: boolean) => [{ id: "local", name: null, status: { stale: false }, models: [
-  { id: "whisper-base", family: "whisper", capabilities: ["stt"], languages: ["es", "en"], voices: [], parametersM: 1, license: "MIT", installed, builds: [{ id: "whisper-base/int8", available: true, reasons: [], installed }] },
-  { id: "kokoro-82m-v1.0", family: "kokoro", capabilities: ["tts"], languages: ["es"], voices: [{ id: "ef_dora", languages: ["es"] }], speed: { min: 0.5, max: 2 }, parametersM: 1, license: "MIT", installed, builds: [{ id: "kokoro/int8", available: true, reasons: [], installed }] },
-  { id: "smart-turn-v3", family: "smart-turn", capabilities: ["end-of-turn"], languages: [], voices: [], parametersM: 1, license: "MIT", installed, builds: [{ id: "smart-turn-v3/fp32", available: true, reasons: [], installed }] },
+const catalogs = (installed: boolean, downloadBytes?: number) => [{ id: "local", name: null, status: { stale: false }, models: [
+  { id: "whisper-base", family: "whisper", capabilities: ["stt"], languages: ["es", "en"], voices: [], parametersM: 1, license: "MIT", installed, builds: [{ id: "whisper-base/int8", available: true, reasons: [], installed, downloadBytes }] },
+  { id: "kokoro-82m-v1.0", family: "kokoro", capabilities: ["tts"], languages: ["es"], voices: [{ id: "ef_dora", languages: ["es"] }], speed: { min: 0.5, max: 2 }, parametersM: 1, license: "MIT", installed, builds: [{ id: "kokoro/int8", available: true, reasons: [], installed, downloadBytes }] },
+  { id: "smart-turn-v3", family: "smart-turn", capabilities: ["end-of-turn"], languages: [], voices: [], parametersM: 1, license: "MIT", installed, builds: [{ id: "smart-turn-v3/fp32", available: true, reasons: [], installed, downloadBytes }] },
 ] }] as unknown as CatalogView[];
 const NUC = { fp: "fp-nuc", device_id: "d-1", urls: ["https://nuc.example"], host: "NUC", paired_at: 1_700_000_000, revoked: false };
 
@@ -36,7 +36,7 @@ afterEach(() => { delete window.sidevoiceActions; vi.restoreAllMocks(); localSto
 
 function room({ installed = false }: { installed?: boolean } = {}) {
   const store = createRoomStore();
-  act(() => store.patch({ machinesReady: true, speechLanguage: "es", voiceSettings: defaultVoiceSettings(),
+  act(() => store.patch({ machinesReady: true, speechLanguage: "es", voiceSettings: defaultVoiceSettings(), voiceRecommendation: null,
     voiceCatalogue: { state: "ready", catalogs: catalogs(installed), error: "" },
     pairings: [NUC], machineLinks: { [NUC.fp]: { reach: "ok", via: "node" } } }));
   render(<App store={store} />);
@@ -70,6 +70,94 @@ test("after the machine, the way to get the voice ready: Recommended is the defa
   await click(document.getElementById("wizard-mode-continue")!);
   expect(record().voice_mode).toBe("recommended");
   expect(title()).toHaveTextContent("Setting up Sidevoice");
+}, WHOLE_APP_MS);
+
+test("Recommended says how much it downloads once it is known, and that nothing is left to when it is all here", async () => {
+  const store = room();
+  act(() => store.patch({ voiceRecommendation: undefined }));
+  const card = () => document.getElementById("wizard-mode-recommended")!;
+  const read = (installed: boolean, bytes?: number) => act(() => store.patch({ voiceCatalogue: { state: "ready", catalogs: catalogs(installed, bytes), error: "" } }));
+  read(false, 200e6);
+  // The engine has not been asked what it recommends yet: nothing is claimed.
+  expect(card()).not.toHaveTextContent("MB");
+  act(() => store.patch({ voiceRecommendation: null }));
+  expect(card()).toHaveTextContent("Download: 600 MB");
+  expect(document.getElementById("wizard-mode-custom")).not.toHaveTextContent("Download");
+  read(true, 200e6);
+  expect(card()).toHaveTextContent("No download needed");
+  read(false);
+  expect(card()).not.toHaveTextContent("ownload");
+}, WHOLE_APP_MS);
+
+test("Set up waits until this device's models are read and the recommendation known, saying why; a failed read has Retry, and Custom never waits", async () => {
+  const store = room();
+  const go = () => document.getElementById("wizard-mode-continue")!;
+  const catalogue = (state: string, extra = {}) => act(() => store.patch({ voiceCatalogue: { state, catalogs: [], error: "", ...extra } } as never));
+  catalogue("loading");
+  expect(go()).toHaveAttribute("aria-disabled", "true");
+  expect(go()).toHaveAccessibleDescription("Loading the models…");
+  await click(go());
+  expect(record().voice_mode ?? null).toBeNull();
+  expect(actions.setUpRecommendedVoice).not.toHaveBeenCalled();
+  catalogue("failed", { error: "Couldn't read the models." });
+  expect(go()).toHaveAttribute("aria-disabled", "true");
+  // Its error put away, Retry stays.
+  await click(document.querySelector(".wizard-mode .ui-alert-dismiss")!);
+  await click(wizard().getByRole("button", { name: "Retry" }));
+  expect(actions.loadVoiceCatalogue).toHaveBeenCalled();
+  // Retry goes as the read starts: focus is on Set up, which says why it waits.
+  catalogue("loading");
+  expect(wizard().queryByRole("button", { name: "Retry" })).toBeNull();
+  expect(go()).toHaveFocus();
+  expect(go()).toHaveAccessibleDescription("Loading the models…");
+  catalogue("failed", { error: "Couldn't read the models." });
+  // Custom is not held, and its steps say the failure themselves.
+  fireEvent.click(wizard().getByRole("radio", { name: /Custom/ }));
+  expect(go()).not.toHaveAttribute("aria-disabled", "true");
+  expect(wizard().queryByRole("button", { name: "Retry" })).toBeNull();
+  fireEvent.click(wizard().getByRole("radio", { name: /Recommended/ }));
+  // Read again: held until the engine has said what it recommends too. No size in this catalogue: a blank line holds nothing.
+  act(() => store.patch({ voiceRecommendation: undefined }));
+  catalogue("ready", { catalogs: catalogs(false) });
+  expect(go()).toHaveAttribute("aria-disabled", "true");
+  act(() => store.patch({ voiceRecommendation: null }));
+  expect(wizard().queryByRole("button", { name: "Retry" })).toBeNull();
+  expect(document.getElementById("wizard-mode-recommended")).not.toHaveTextContent("MB");
+  expect(go()).not.toHaveAttribute("aria-disabled", "true");
+  await click(go());
+  expect(record().voice_mode).toBe("recommended");
+}, WHOLE_APP_MS);
+
+test("models that are not read, or a recommendation that never comes, offer Retry after a while; an answer that comes late is taken", async () => {
+  const store = room();
+  const go = () => document.getElementById("wizard-mode-continue")!;
+  const retry = () => wizard().queryByRole("button", { name: "Retry" });
+  const pass = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+  vi.useFakeTimers();
+  try {
+    act(() => store.patch({ voiceCatalogue: { state: "loading", catalogs: [], error: "" }, voiceRecommendation: undefined }));
+    pass(14_000);
+    expect(retry()).toBeNull();
+    pass(1_000);
+    expect(retry()).toBeInTheDocument();
+    // Asked again, the wait starts again, with focus on Set up; still held.
+    actions.loadVoiceCatalogue.mockClear();
+    act(() => { fireEvent.click(retry()!); });
+    expect(actions.loadVoiceCatalogue).toHaveBeenCalledTimes(1);
+    expect(go()).toHaveFocus();
+    expect(retry()).toBeNull();
+    // The models read, but the engine does not say which it recommends: Retry too.
+    act(() => store.patch({ voiceCatalogue: { state: "ready", catalogs: catalogs(false, 10e6), error: "" } }));
+    pass(15_000);
+    expect(retry()).toBeInTheDocument();
+    expect(go()).toHaveAttribute("aria-disabled", "true");
+    // It answers late, unasked: taken.
+    act(() => store.patch({ voiceRecommendation: null }));
+    expect(retry()).toBeNull();
+    expect(go()).not.toHaveAttribute("aria-disabled", "true");
+    pass(60_000);
+    expect(retry()).toBeNull();
+  } finally { vi.useRealTimers(); }
 }, WHOLE_APP_MS);
 
 test("Recommended waits for each model as a manual step does, by what it is for and never by its id; Skip for now asks first", async () => {

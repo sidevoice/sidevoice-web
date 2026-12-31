@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useMemo, useReducer, useRef, useStat
 import { Alert, Button, IconButton, IconSwap, Popover, Pressable, Spinner, Text, Textarea, TextSwap } from "@sidevoice/ui/primitives";
 import { useRoomStore } from "../../state/room-store";
 import { createMicLevelChannel } from "../../state/mic-level";
-import { endOfTurnModel, runs, type DeviceVoiceSettings as Settings } from "../../services/voice-settings.js";
+import { buildHere, endOfTurnModel, runs, type DeviceVoiceSettings as Settings } from "../../services/voice-settings.js";
 import type { Translate, MessageKey } from "../../i18n/translator";
 import type { PrepareStatus } from "./ModelPrepare";
 import { MAX_TAKE_MS } from "../../services/voice-trial.js";
@@ -42,9 +42,7 @@ export function useModelState(task: Task | "end-of-turn", draft: Settings | null
   // first that runs. A recommendation not on disk is offered as a download, never fetched unasked (sidevoice-web#449).
   // Only a build that runs here counts, installed or not: one chosen that no longer runs is not this model's state, and
   // the build that does is offered instead (its download); nothing is deleted.
-  const chosen = slot?.build ? model?.builds?.find((candidate) => candidate.id === slot.build && candidate.available) : undefined;
-  const build = chosen ?? model?.builds?.find((candidate) => candidate.id === model.recommendedBuild && candidate.available)
-    ?? model?.builds?.find((candidate) => candidate.available);
+  const build = buildHere(model, slot?.build);
   const installed = !!model && (!local || (model.builds?.some((candidate) => typeof candidate.installed === "boolean") ? !!build?.installed
     : model.installed === true && !!model.builds?.some((candidate) => candidate.available)));
   const mine = install && install.task === task && install.model === slot?.model ? install : null;
@@ -81,7 +79,7 @@ export function useModelState(task: Task | "end-of-turn", draft: Settings | null
     size: build?.downloadBytes ?? null,
     /** The build it runs as (or will, once downloaded), and whether it was chosen rather than the engine's. */
     build: build ?? null,
-    buildChosen: !!chosen,
+    buildChosen: !!build && build.id === slot?.build,
     installing,
     /** Waiting for another download to end: it starts by itself (asked for already, never to be asked for again). */
     queued: waiting,

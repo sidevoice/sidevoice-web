@@ -1277,6 +1277,7 @@ export const messages: Messages = {
   "autoSetup.skip.title": "¿Continuar sin esperar?",
   "autoSetup.group.mode": "Preparación",
   "autoSetup.mode.intro": "¿Cómo quieres preparar tu voz?",
+  "autoSetup.mode.download": "Descarga: {size}",
   "autoSetup.mode.custom": "Personalizado",
   "autoSetup.mode.customNote": "Eliges tú los modelos de fin de turno, de voz a texto y de texto a voz.",
   "autoSetup.mode.later": "Podrás cambiar los modelos en cualquier momento desde Configuración.",

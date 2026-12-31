@@ -1252,6 +1252,7 @@ export const messages: Messages = {
   "autoSetup.skip.title": "기다리지 않고 계속할까요?",
   "autoSetup.group.mode": "준비",
   "autoSetup.mode.intro": "음성을 어떻게 준비할까요?",
+  "autoSetup.mode.download": "다운로드: {size}",
   "autoSetup.mode.custom": "사용자 지정",
   "autoSetup.mode.customNote": "발화 종료 감지, 음성 → 텍스트, 텍스트 → 음성 모델을 직접 골라요.",
   "autoSetup.mode.later": "모델은 언제든 설정에서 바꿀 수 있어요.",
