@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import { useRoomStore } from "../../state/room-store";
 import { ConfirmDialog } from "@sidevoice/ui/composites";
 import { ExternalLinkIcon, EyeIcon, EyeOffIcon, LinkIcon, ProviderLogo, ReplaceKeyIcon, UnlinkIcon, WarningIcon } from "@sidevoice/ui/icons";
+import { providerOffers } from "../../services/voice-settings.js";
 import { errorMessage, type ErrorMessage } from "./error-message";
 import { translator, type Translate, type MessageKey } from "../../i18n/translator";
 import { uiLocale } from "../../i18n/locale";
@@ -13,7 +14,8 @@ import { uiLocale } from "../../i18n/locale";
  * with it first, and only a key it takes is kept — one it refuses, or that could not be checked because it could not be
  * reached, is said in the dialog, which stays open to fix it. Disconnecting forgets the key, after asking. The key goes
  * to the engine's host — the system keychain in the app, this browser's storage on the web — and is never read back:
- * its last four are the page's own note of it. */
+ * its last four are the page's own note of it. The dialog says what the provider will be sent, and pressing its button is
+ * allowing it (App Store guideline 5.1.2(i)): every way to give a key is this dialog, so none skips it. */
 
 /** Where each provider gives its keys. */
 const KEY_PAGES: Record<string, string> = {
@@ -64,6 +66,13 @@ export function keyError(t: Translate, error: unknown, name: string, typed = fal
   } });
 }
 
+/** What the provider will receive, and that pressing the button (`action`, its words) accepts it, by what it does
+ *  here: the voice (transcription), the replies' text (speech), or both — and both while nothing says which. */
+function dataNotice(t: Translate, offers: ("stt" | "tts")[], name: string, action: string) {
+  const sent = offers.length === 1 ? offers[0] : "both";
+  return t(("keys.notice." + sent) as MessageKey, { action, provider: name });
+}
+
 /** Where the key is really kept, then where to get one: two muted lines. */
 function KeyHelp({ provider, name, t }: { provider: string; name: string; t: Translate }) {
   const inApp = useRoomStore((state) => state.facts.inApp);
@@ -76,10 +85,10 @@ function KeyHelp({ provider, name, t }: { provider: string; name: string; t: Tra
 
 /** The key's box with an eye at its end that shows or hides it, as password fields have: the eye and the struck eye are
  *  one drawing, so only the slash comes and goes (IconSwap fade). Field gives the box its id and what describes it; they
- *  go to the input. */
-const KeyInput = forwardRef<HTMLInputElement, InputProps & { shown: boolean; onReveal: () => void; t: Translate }>(function KeyInput({ shown, onReveal, t, ...input }, ref) {
+ *  go to the input, and what the provider will be sent (`notice`, its id) describes it too. */
+const KeyInput = forwardRef<HTMLInputElement, InputProps & { notice: string; shown: boolean; onReveal: () => void; t: Translate }>(function KeyInput({ notice, shown, onReveal, t, ...input }, ref) {
   return <div className="provider-key-input">
-    <Input ref={ref} {...input} type={shown ? "text" : "password"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
+    <Input ref={ref} {...input} aria-describedby={[input["aria-describedby"], notice].filter(Boolean).join(" ")} type={shown ? "text" : "password"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
     <IconButton size="sm" className="provider-key-reveal" label={t(shown ? "keys.hideKey" : "keys.showKey")}
       aria-pressed={shown} onClick={onReveal}><IconSwap motion="fade" show={shown ? "hide" : "show"} faces={{ show: <EyeIcon />, hide: <EyeOffIcon /> }} /></IconButton>
   </div>;
@@ -108,6 +117,10 @@ export function KeyDialog({ provider, name, replacing, onDone, onCancel }: KeyDi
   const [testing, setTesting] = useState(false);
   const field = useRef<HTMLInputElement>(null);
   const titleId = useId();
+  const noticeId = useId();
+  const catalog = useRoomStore((state) => state.facts.voiceCatalogue.catalogs.find((entry) => entry.id === provider));
+  const action = t(replacing ? "keys.replace" : "keys.connect");
+  const notice = dataNotice(t, providerOffers(provider, catalog), name, action);
   async function submit() {
     const key = value.trim();
     if (!key || testing) return;
@@ -139,14 +152,15 @@ export function KeyDialog({ provider, name, replacing, onDone, onCancel }: KeyDi
       onClose={testing ? undefined : onCancel} status={testing ? t("keys.testingWith", { provider: name }) : ""}
       footer={<>
         <Button variant="secondary" disabled={testing} onClick={onCancel}>{t("hosts.cancel")}</Button>
-        <Button variant="primary" disabled={!value.trim()} loading={testing} onClick={() => void submit()}>{replacing ? <ReplaceKeyIcon /> : <LinkIcon />}{t(replacing ? "keys.replace" : "keys.connect")}</Button>
+        <Button variant="primary" disabled={!value.trim()} loading={testing} aria-describedby={noticeId} onClick={() => void submit()}>{replacing ? <ReplaceKeyIcon /> : <LinkIcon />}{action}</Button>
       </>}>
       {replacing && <Text className="provider-key-replacing" size="sm">{t("keys.replacing", { last4: replacing })}</Text>}
       <Field label={t("keys.apiKey")} error={error ? <>{error.text}{error.said && <span className="provider-key-detail" translate="no"> {error.said}</span>}</> : undefined} errorDetails={error?.details}
         hint={<KeyHelp provider={provider} name={name} t={t} />}>
-        <KeyInput ref={field} shown={shown} onReveal={() => setShown(!shown)} t={t} value={value} readOnly={testing} placeholder={t("keys.placeholder.new")}
+        <KeyInput ref={field} notice={noticeId} shown={shown} onReveal={() => setShown(!shown)} t={t} value={value} readOnly={testing} placeholder={t("keys.placeholder.new")}
           onChange={(event) => { setValue(event.target.value); setError(null); }} onKeyDown={enter} />
       </Field>
+      <Alert id={noticeId}>{notice}</Alert>
     </Dialog>, document.body);
 }
 

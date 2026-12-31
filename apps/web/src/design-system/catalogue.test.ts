@@ -192,8 +192,6 @@ const DRAWN_INSIDE: Record<string, { holder: string; story: string }> = {
   "features/settings/DangerZone": { holder: "features/settings/SettingsDialog", story: "Product/Settings/SettingsDialog/InTheAppAdvanced" },
   // An agent's readiness, in its row (Product/Settings/HostAgentRow).
   "features/settings/AgentReadiness": { holder: "features/settings/HostAgentsPanel", story: "Product/Settings/HostAgentRow/NeedsAttention" },
-  // A provider's Connect and Disconnect dialogs, opened from its row.
-  "features/settings/ProviderConnect": { holder: "features/settings/ProviderKeys", story: "Product/Settings/ProviderKeys/InItsSection" },
   // Preparing this computer by hand: its steps (Product/Disclosures).
   "features/pairing/ConnectorSteps": { holder: "features/pairing/PrepareThisComputer", story: "Product/Disclosures/PrepareHere" },
   // The pairing's viewfinder, opened by Scan QR code in the code's label row (the phone app's stand-in camera).
